@@ -230,13 +230,14 @@ kbd {
 .marque { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--encre); width: calc(var(--l-lieux) - 34px); flex: none; border-radius: 10px; }
 .marque-signe { width: 32px; height: 32px; flex: none; transition: transform .5s var(--ressort); }
 .marque:hover .marque-signe { transform: rotate(-8deg) scale(1.06); }
-.ms-fond { fill: var(--accent); }
-.ms-feuille { fill: var(--fond); }
-.ms-lignes { stroke: var(--accent); stroke-width: 1.3; stroke-linecap: round; fill: none; }
-.ms-comptoir { fill: #F2C9A8; }
-[data-theme="sombre"] .ms-comptoir { fill: #F09A6E; }
-.marque-mot { font: 700 23px/1 var(--f-titre); letter-spacing: -.01em; }
-.marque-deux { color: var(--accent); margin: 0 1px; display: inline-block; transform: translateY(-1px); }
+/* Marque : carré couleur d'encre (sombre en thème clair, crème en thème sombre), R ambre. */
+.marque { --marque-ambre: #f2b84b; --marque-deux: #9a5b00; }
+[data-theme="sombre"] .marque { --marque-deux: #f2b84b; }
+.ms-fond { fill: var(--encre); }
+.ms-r { fill: none; stroke: var(--marque-ambre); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.ms-point { fill: var(--marque-ambre); }
+.marque-mot { font: 600 27px/1 "Segoe UI Variable Display", "Segoe UI", var(--f-titre); letter-spacing: -.02em; }
+.marque-deux { color: var(--marque-deux); }
 
 .recherche {
   flex: 1; max-width: 560px; position: relative; display: flex; align-items: center;
@@ -1285,7 +1286,7 @@ html[data-sens="remonte"] .repli-vt { animation-name: vt-entre-g; }
   .app { grid-template-rows: var(--h-tete) minmax(0, 1fr); }
   .tete { gap: 6px; padding: 0 6px 0 4px; }
   .tete .btn-icone { width: 44px; height: 44px; }
-  .marque-mot { font-size: 21px; }
+  .marque-mot { font-size: 23px; }
   .recherche { display: none; }
   .recherche.ouverte { display: flex; position: absolute; inset: 8px 8px auto 8px; z-index: 6; max-width: none; }
   .recherche.ouverte input { height: 44px; box-shadow: var(--ombre-m); }

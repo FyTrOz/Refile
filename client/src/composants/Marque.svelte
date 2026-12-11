@@ -1,11 +1,13 @@
 <script>
-  /** Le signe (feuille posée sur un comptoir) et le wordmark « Re:File » de la maquette 09. */
+  /**
+   * Le signe (R ambre sur un carré couleur d'encre) et le wordmark « Re:File »,
+   * repris de la page d'index des maquettes.
+   */
 </script>
 
-<svg class="marque-signe" viewBox="0 0 32 32" aria-hidden="true">
-  <rect width="32" height="32" rx="9" class="ms-fond" />
-  <rect x="10.5" y="6.5" width="11" height="13" rx="2" transform="rotate(-10 16 13)" class="ms-feuille" />
-  <path d="M13.5 11.2l5.8-1M14 14.3l4-0.7" class="ms-lignes" transform="rotate(-10 16 13)" />
-  <rect x="6" y="22" width="20" height="3.2" rx="1.6" class="ms-comptoir" />
+<svg class="marque-signe" viewBox="0 0 44 44" aria-hidden="true">
+  <rect width="44" height="44" rx="11" class="ms-fond" />
+  <path d="M13 11h11.5a6.5 6.5 0 0 1 0 13H18l9.5 9" class="ms-r" />
+  <circle cx="18" cy="17.5" r="2" class="ms-point" />
 </svg>
 <span class="marque-mot">Re<span class="marque-deux">:</span>File</span>
