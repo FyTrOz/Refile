@@ -27,6 +27,8 @@ services:
       - /mnt/user/appdata/refile:/data
       # Partages exposés, en lecture seule par défaut. Un partage par ligne,
       # monté sous /srv puis déclaré dans REFILE_RACINES (fichier .env).
+      # Pour envoyer, renommer ou supprimer dans un partage : retirer « :ro »
+      # ici ET le déclarer « :rw » dans REFILE_RACINES.
       # Adapter les noms aux partages réels de LaTour.
       - /mnt/user/Documents:/srv/Documents:ro
       - /mnt/user/Photos:/srv/Photos:ro
@@ -57,6 +59,12 @@ services:
       REFILE_RACINES: ${REFILE_RACINES:?définir REFILE_RACINES dans .env}
       REFILE_MONTRER_CACHES: ${REFILE_MONTRER_CACHES:-false}
       REFILE_INDEX_MINUTES: ${REFILE_INDEX_MINUTES:-60}
+
+      # --- Envois, corbeille, quotas ---
+      REFILE_CORBEILLE_JOURS: ${REFILE_CORBEILLE_JOURS:-30}
+      REFILE_ENVOI_MORCEAU_MO: ${REFILE_ENVOI_MORCEAU_MO:-8}
+      REFILE_ENVOI_TAILLE_MAX_MO: ${REFILE_ENVOI_TAILLE_MAX_MO:-0}
+      REFILE_QUOTA_DEFAUT_GO: ${REFILE_QUOTA_DEFAUT_GO:-0}
 
       # --- Journaux : debug, info, avertissement, erreur ---
       REFILE_JOURNAL: ${REFILE_JOURNAL:-info}
