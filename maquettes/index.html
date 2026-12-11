@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refile : maquettes</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161513'/%3E%3Cpath d='M9 8h8.5a5 5 0 0 1 0 10H13l7 6' fill='none' stroke='%23f2b84b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23f2b84b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --fond: #f4f1ea;
+    --surface: #fffdf8;
+    --encre: #1c1a16;
+    --encre-2: #5b564c;
+    --filet: #d9d3c6;
+    --accent: #9a5b00;
+    --accent-doux: #f2b84b;
+    --ombre: 0 1px 2px rgb(28 26 22 / .06), 0 8px 24px -12px rgb(28 26 22 / .18);
+    --rayon: 14px;
+    --ressort: cubic-bezier(.34, 1.56, .64, 1);
+    --sortie: cubic-bezier(.2, .8, .2, 1);
+    color-scheme: light;
+  }
+  :root[data-theme="sombre"] {
+    --fond: #121110;
+    --surface: #1c1a18;
+    --encre: #f1ede4;
+    --encre-2: #b3ac9f;
+    --filet: #34302b;
+    --accent: #f2b84b;
+    --accent-doux: #f2b84b;
+    --ombre: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -12px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--encre);
+    font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    transition: background-color .3s var(--sortie), color .3s var(--sortie);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .saut { position: absolute; left: -999px; top: 8px; background: var(--encre); color: var(--fond); padding: 8px 14px; border-radius: 8px; z-index: 10; }
+  .saut:focus { left: 8px; }
+
+  header.tete {
+    max-width: 1320px; margin: 0 auto; padding: 40px 28px 8px;
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end;
+  }
+  .marque { display: flex; align-items: center; gap: 14px; }
+  .marque svg { width: 44px; height: 44px; flex: none; }
+  h1 {
+    margin: 0; font: 600 clamp(34px, 5vw, 56px)/1 "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -.02em;
+  }
+  h1 .deux { color: var(--accent); }
+  .chapo { grid-column: 1 / -1; max-width: 70ch; color: var(--encre-2); margin: 8px 0 0; font-size: 17px; }
+  .chapo kbd, td kbd { font: 13px "Cascadia Mono", ui-monospace, monospace; border: 1px solid var(--filet); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--surface); }
+
+  .bascule {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid var(--filet); background: var(--surface); color: var(--encre);
+    border-radius: 999px; padding: 8px 16px 8px 10px; font: inherit; font-size: 14px; cursor: pointer;
+    box-shadow: var(--ombre); transition: transform .2s var(--ressort);
+  }
+  .bascule:hover { transform: translateY(-1px); }
+  .bascule:active { transform: scale(.96); }
+  .bascule .astre { width: 22px; height: 22px; position: relative; }
+  .bascule .astre svg { position: absolute; inset: 0; transition: transform .5s var(--ressort), opacity .25s; }
+  :root[data-theme="sombre"] .bascule .soleil { transform: rotate(-90deg) scale(.4); opacity: 0; }
+  :root:not([data-theme="sombre"]) .bascule .lune { transform: rotate(90deg) scale(.4); opacity: 0; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 64px; }
+  .grille { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+
+  .carte {
+    background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon);
+    box-shadow: var(--ombre); overflow: hidden; display: flex; flex-direction: column;
+    opacity: 0; transform: translateY(14px) scale(.985);
+    animation: entree .6s var(--sortie) forwards; animation-delay: calc(var(--i) * 45ms);
+    transition: transform .35s var(--ressort), box-shadow .35s var(--sortie);
+  }
+  @keyframes entree { to { opacity: 1; transform: none; } }
+  .carte:hover { transform: translateY(-4px); }
+  .vignette { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--filet); }
+  .vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s var(--sortie), opacity .3s; }
+  .carte:hover .vignette img { transform: scale(1.035); }
+  .vignette .v-sombre { opacity: 0; }
+  :root[data-theme="sombre"] .vignette .v-sombre { opacity: 1; }
+  :root[data-theme="sombre"] .vignette .v-clair { opacity: 0; }
+  .vignette .num {
+    position: absolute; left: 14px; top: 12px; font: 600 13px "Cascadia Mono", ui-monospace, monospace;
+    background: rgb(0 0 0 / .62); color: #fff; padding: 3px 8px; border-radius: 6px; backdrop-filter: blur(6px);
+  }
+  .vignette .manque { position: absolute; inset: 0; display: grid; place-items: center; color: var(--encre-2); font-size: 14px; }
+  .corps { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .corps h2 { margin: 0; font: 600 22px/1.2 "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif; letter-spacing: -.01em; }
+  .corps h2 a { text-decoration: none; }
+  .corps p { margin: 0; color: var(--encre-2); }
+  .retenue { font: 600 12px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; vertical-align: middle; margin-left: 8px; padding: 4px 9px; border-radius: 999px; background: var(--accent); color: var(--surface); letter-spacing: .02em; }
+  .ecrans { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .ecrans a {
+    font-size: 13px; text-decoration: none; border: 1px solid var(--filet); border-radius: 999px; padding: 4px 11px;
+    transition: background-color .2s, border-color .2s, transform .2s var(--ressort);
+  }
+  .ecrans a:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .ecrans a:active { transform: scale(.95); }
+
+  section.comparatif { margin-top: 64px; }
+  section.comparatif h2 { font: 600 30px/1.2 "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif; margin: 0 0 6px; letter-spacing: -.01em; }
+  section.comparatif > p { color: var(--encre-2); margin: 0 0 18px; }
+  .defile { overflow-x: auto; border: 1px solid var(--filet); border-radius: var(--rayon); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--filet); }
+  thead th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-2); background: var(--fond); position: sticky; top: 0; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  td ul { margin: 0; padding-left: 18px; }
+  .niveau { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .niveau.faible { color: #1f7a3a; } .niveau.moyenne { color: #8a5a00; } .niveau.elevee { color: #b3261e; }
+  :root[data-theme="sombre"] .niveau.faible { color: #7fd69a; }
+  :root[data-theme="sombre"] .niveau.moyenne { color: #f2c46b; }
+  :root[data-theme="sombre"] .niveau.elevee { color: #ff9a8f; }
+  footer { max-width: 1320px; margin: 0 auto; padding: 0 28px 40px; color: var(--encre-2); font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+    .carte { opacity: 1; transform: none; }
+  }
+  @media (max-width: 640px) {
+    header.tete { grid-template-columns: 1fr; padding-top: 24px; }
+    .bascule { justify-self: start; }
+  }
+</style>
+</head>
+<body>
+<a class="saut" href="#galerie">Aller aux maquettes</a>
+<header class="tete">
+  <div>
+    <div class="marque">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <rect width="44" height="44" rx="11" fill="currentColor"/>
+        <path d="M13 11h11.5a6.5 6.5 0 0 1 0 13H18l9.5 9" fill="none" stroke="var(--accent-doux)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="18" cy="17.5" r="2" fill="var(--accent-doux)"/>
+      </svg>
+      <h1>Re<span class="deux">:</span>File <span style="font-weight:400;color:var(--encre-2)">maquettes</span></h1>
+    </div>
+  </div>
+  <button class="bascule" type="button" id="bascule" aria-pressed="false">
+    <span class="astre" aria-hidden="true">
+      <svg class="soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+      <svg class="lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    </span>
+    <span id="bascule-texte">Thème sombre</span>
+  </button>
+  <p class="chapo">Les maquettes terminées de la phase 1 (la 09 a été retenue ; les sept autres directions ont été interrompues et abandonnées après le choix), chacune autonome et cliquable : connexion, explorateur, partage, transfert, page publique, administration et mobile. Le thème choisi ici s'applique aussi dans les maquettes. Dans chacune : <kbd>Ctrl</kbd>+<kbd>K</kbd> pour la palette, <kbd>?</kbd> pour les raccourcis.</p>
+</header>
+
+<main id="galerie">
+  <ul class="grille" id="grille" aria-label="Maquettes"></ul>
+
+  <section class="comparatif" aria-labelledby="titre-comparatif">
+    <h2 id="titre-comparatif">Comparatif</h2>
+    <p>Concept, points forts, limites et complexité de mise en œuvre en production.</p>
+    <div class="defile" tabindex="0" role="region" aria-labelledby="titre-comparatif">
+      <table>
+        <thead><tr><th scope="col">Maquette</th><th scope="col">Concept</th><th scope="col">Points forts UX</th><th scope="col">Limites</th><th scope="col">Complexité</th></tr></thead>
+        <tbody id="tableau"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer>Données fictives. Maquettes en HTML, CSS et JavaScript sans dépendance : elles s'ouvrent par double-clic.</footer>
+
+<script>
+'use strict';
+/* Chaque maquette : dossier, nom, concept en une phrase, et ligne du comparatif. */
+var MAQUETTES = [
+  { dossier: '09-comptoir', nom: 'Le Comptoir', retenue: true, concept: 'Un comptoir toujours visible où l\'on pose des fichiers venus de partout, puis on les refile d\'un geste : lien, transfert, zip, rangement, ou glissés sur une personne.',
+    forts: ['Rassemble des fichiers de plusieurs dossiers pour un seul lien', 'Glisser sur un avatar pour refiler', 'Toutes les actions au même endroit, partage en 2 clics'],
+    limites: ['Un concept de plus à comprendre', 'Place à l\'écran sur petit portable', 'Pas de glisser tactile sur mobile (feuille du comptoir à la place)'], complexite: 'moyenne' },
+  { dossier: '05-editorial', nom: 'Éditorial', concept: 'Re:File composé comme un livre : les dossiers se lisent comme une table des matières, la page publique comme une lettre.',
+    forts: ['Très lisible et calme', 'Page publique mémorable', 'Partage en 2 clics malgré l\'épure'],
+    limites: ['Actions cachées au repos', 'Densité limitée', 'Pas de sélection au rectangle'], complexite: 'moyenne' }
+];
+var ECRANS = [['connexion', 'Connexion'], ['explorateur', 'Explorateur'], ['partage', 'Partage'], ['transfert', 'Transfert'], ['public', 'Page publique'], ['admin', 'Admin']];
+var NIVEAUX = { faible: 'Faible', moyenne: 'Moyenne', elevee: 'Élevée' };
+
+function echapper(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+var grille = document.getElementById('grille');
+grille.innerHTML = MAQUETTES.map(function (m, i) {
+  var lien = m.dossier + '/index.html';
+  return '<li class="carte" style="--i:' + i + '">' +
+    '<a class="vignette" href="' + lien + '" tabindex="-1" aria-hidden="true">' +
+      '<span class="manque">Vignette à venir</span>' +
+      '<img class="v-clair" src="vignettes/' + m.dossier + '-clair.png" alt="" loading="lazy" decoding="async" width="720" height="450" onerror="this.remove()">' +
+      '<img class="v-sombre" src="vignettes/' + m.dossier + '-sombre.png" alt="" loading="lazy" decoding="async" width="720" height="450" onerror="this.remove()">' +
+      '<span class="num">' + m.dossier.slice(0, 2) + '</span>' +
+    '</a>' +
+    '<div class="corps">' +
+      '<h2><a href="' + lien + '">' + echapper(m.nom) + '</a>' + (m.retenue ? ' <span class="retenue">Retenue</span>' : '') + '</h2>' +
+      '<p>' + echapper(m.concept) + '</p>' +
+      '<nav class="ecrans" aria-label="Écrans de ' + echapper(m.nom) + '">' +
+        ECRANS.map(function (e) { return '<a href="' + lien + '?ecran=' + e[0] + '">' + e[1] + '</a>'; }).join('') +
+      '</nav>' +
+    '</div></li>';
+}).join('');
+
+document.getElementById('tableau').innerHTML = MAQUETTES.map(function (m) {
+  return '<tr><th scope="row"><a href="' + m.dossier + '/index.html">' + m.dossier.slice(0, 2) + ' ' + echapper(m.nom) + '</a></th>' +
+    '<td>' + echapper(m.concept) + '</td>' +
+    '<td><ul>' + m.forts.map(function (f) { return '<li>' + echapper(f) + '</li>'; }).join('') + '</ul></td>' +
+    '<td><ul>' + m.limites.map(function (f) { return '<li>' + echapper(f) + '</li>'; }).join('') + '</ul></td>' +
+    '<td><span class="niveau ' + m.complexite + '">' + NIVEAUX[m.complexite] + '</span></td></tr>';
+}).join('');
+
+/* Thème partagé avec les maquettes : localStorage['refile-theme']. */
+var racine = document.documentElement, bouton = document.getElementById('bascule'), texte = document.getElementById('bascule-texte');
+function lireTheme() {
+  try { var t = localStorage.getItem('refile-theme'); if (t === 'clair' || t === 'sombre') return t; } catch (e) {}
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
+}
+function appliquer(t) {
+  racine.dataset.theme = t;
+  bouton.setAttribute('aria-pressed', String(t === 'sombre'));
+  texte.textContent = t === 'sombre' ? 'Thème clair' : 'Thème sombre';
+}
+appliquer(lireTheme());
+bouton.addEventListener('click', function () {
+  var t = racine.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+  var faire = function () { appliquer(t); try { localStorage.setItem('refile-theme', t); } catch (e) {} };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(faire); else faire();
+});
+addEventListener('storage', function (e) { if (e.key === 'refile-theme') appliquer(lireTheme()); });
+</script>
+</body>
+</html>

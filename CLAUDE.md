@@ -56,12 +56,15 @@ En tant qu'assistant de code, tu dois **strictement** respecter les règles suiv
 
 Explorateur de fichiers, gestion des droits et partage façon WeTransfer, auto-hébergé sur le serveur Unraid « LaTour ». Interface en français.
 
-* **État :** phase 1 (maquettes). Aucun code applicatif. Les phases suivantes (plan technique, puis lots 1 à 4) attendent la validation de l'utilisateur.
-* **Stack prévue (à confirmer en phase 2) :** Node.js 22 + Express 5 (ESM), SQLite via better-sqlite3, argon2 ; front compilé par Vite, servi en statique par Express ; un seul conteneur.
+* **État :** phase 2 (plan technique) présentée, en attente du « go » de l'utilisateur. Aucun code applicatif.
+* **Maquette retenue :** `maquettes/09-comptoir/` (« Le Comptoir »). Le signe (feuille sur un comptoir, carré sarcelle) et le wordmark « Re:File » sont à conserver tels quels. Elle est la référence visuelle et UX de l'application.
+* **Plan technique :** `docs/plan-technique.md` (stack, arborescence, schéma SQLite, modèle de droits, lots, divergences avec les conventions à trancher).
+* **Stack prévue :** Node.js 22 + Express 5 (ESM), SQLite via better-sqlite3 (FTS5), argon2, tus pour les uploads ; front Svelte 5 + Vite, servi en statique par Express ; un seul conteneur.
 * **Arborescence actuelle :**
-  * `maquettes/index.html` : galerie des maquettes (bascule clair/sombre).
-  * `maquettes/NN-nom/index.html` : une maquette autonome (HTML/CSS/JS vanilla, sans build ni CDN), avec sa copie locale de `donnees.js` et `qr.js`.
+  * `maquettes/index.html` : galerie (05 Éditorial et 09 Comptoir, seules terminées), vignettes dans `maquettes/vignettes/`.
+  * `maquettes/NN-nom/` : maquette autonome (HTML/CSS/JS vanilla, sans build ni CDN), avec sa copie locale de `donnees.js` et `qr.js`.
   * `maquettes/_commun/` : sources de référence des données fictives (`donnees.js`) et de l'encodeur QR (`qr.js`).
+  * `docs/plan-technique.md`.
 * **Dev :** ouvrir `maquettes/index.html` par double-clic, ou `npx serve maquettes`.
 * **Conventions reprises des autres apps (Quitus, SpotyMation) :**
   * Image `ghcr.io/fytroz/refile/refile` (privée, GHCR), tags `latest` et `X.Y.Z`. L'hôte Unraid est déjà authentifié sur ghcr.io (`docker login` avec un token `read:packages`).

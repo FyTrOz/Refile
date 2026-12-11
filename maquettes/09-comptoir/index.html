@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F2EA">
+<title>Re:File · Le Comptoir</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B6B66'/%3E%3Crect x='10.5' y='6.5' width='11' height='13' rx='2' transform='rotate(-10 16 13)' fill='%23F6F2EA'/%3E%3Crect x='6' y='22' width='20' height='3.2' rx='1.6' fill='%23F2C9A8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Sprite d'icônes maison (trait arrondi, 24 x 24) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.3l2 2h8.7A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M6.5 3h7.5l4.5 4.5v12A1.5 1.5 0 0 1 17 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3z"/><path d="M14 3v4.5h4.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6.5 3h7.5l4.5 4.5v12A1.5 1.5 0 0 1 17 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3z"/><path d="M14 3v4.5h4.5M8.5 12.5h7M8.5 15.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-texte" viewBox="0 0 24 24"><path d="M5 5h14M5 9.5h14M5 14h14M5 18.5h9"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7.5L3.5 12 8 16.5M16 7.5l4.5 4.5-4.5 4.5M13.5 5.5l-3 13"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M12 3v1.8M12 6.8v1.8M12 10.6v1.8"/><rect x="10.3" y="14" width="3.4" height="4" rx="1"/></symbol>
+  <symbol id="i-document" viewBox="0 0 24 24"><path d="M6.5 3h7.5l4.5 4.5v12A1.5 1.5 0 0 1 17 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3z"/><path d="M8.5 11l1.3 6 2.2-4.5 2.2 4.5 1.3-6"/></symbol>
+  <symbol id="i-tableur" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M4 14.8h16M10 4v16"/></symbol>
+  <symbol id="i-presentation" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7.5 12.5l3-3 2.5 2 3.5-4"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+  <symbol id="i-envoyer" viewBox="0 0 24 24"><path d="M20.5 3.5L10 14M20.5 3.5L14 20.5l-4-6.5-6.5-4z"/></symbol>
+  <symbol id="i-deplacer" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.3l2 2h8.7A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13.5h7.5M12.5 10.5l3 3-3 3"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.2a1.7 1.7 0 0 0-1.7-1.7H5.2a1.7 1.7 0 0 0-1.7 1.7v8.6a1.7 1.7 0 0 0 1.7 1.7h3.3"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l.9 12.6A1.5 1.5 0 0 0 8.4 21h7.2a1.5 1.5 0 0 0 1.5-1.4L18 7M9 7V4.5h6V7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-chevron-d" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-g" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-b" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-chevron-h" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+  <symbol id="i-grille" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".6"/><circle cx="4.8" cy="12" r=".6"/><circle cx="4.8" cy="17.5" r=".6"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-lune" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.3 6.3 0 0 0 10 10z"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-envoi" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></symbol>
+  <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-utilisateur" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-groupe" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19.5a6 6 0 0 1 12 0M15.5 15.2a4.6 4.6 0 0 1 6 4.3"/></symbol>
+  <symbol id="i-cle" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16.5 6.5l2.2 2.2M14.5 8.5l1.8 1.8"/></symbol>
+  <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.6-3 7.9-7 9.5-4-1.6-7-4.9-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+  <symbol id="i-disque" viewBox="0 0 24 24"><path d="M3 15l2.6-8.6A2 2 0 0 1 7.5 5h9a2 2 0 0 1 1.9 1.4L21 15"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M17 17h.01"/></symbol>
+  <symbol id="i-comptoir" viewBox="0 0 24 24"><path d="M2.5 13h19M4.5 13v7.5M19.5 13v7.5"/><path d="M6.5 13V9.5h7V13M10 9.5V6h7.5v7"/></symbol>
+  <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6.5L20 7"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z"/></symbol>
+  <symbol id="i-regenerer" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-nouveau-dossier" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.3l2 2h8.7A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 10.5v6M9 13.5h6"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></symbol>
+  <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M14.5 4h4A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M10.3 4.5L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-fleche-haut" viewBox="0 0 24 24"><path d="M12 19V5.5M6.5 11L12 5.5 17.5 11"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4.5 12H20"/></symbol>
+  <symbol id="i-clavier" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path d="M7.5 4.5v15M4.5 16.5l3 3 3-3M16.5 19.5v-15M13.5 7.5l3-3 3 3"/></symbol>
+  <symbol id="i-boite" viewBox="0 0 24 24"><path d="M3.5 13.5l2.7-7.6A1.5 1.5 0 0 1 7.6 5h8.8a1.5 1.5 0 0 1 1.4 1l2.7 7.5v5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-etincelle" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.3 5.6 1.7-5.6 1.7L12 17.5l-1.9-5.3-5.6-1.7 5.6-1.7z"/></symbol>
+  <symbol id="i-main" viewBox="0 0 24 24"><path d="M7 12.5V7a1.5 1.5 0 0 1 3 0v4.5M10 11V5.5a1.5 1.5 0 0 1 3 0V11M13 11V6.5a1.5 1.5 0 0 1 3 0V12M16 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L3.6 15.3a1.5 1.5 0 0 1 2.3-1.9L7 14.6"/></symbol>
+</svg>
+
+<a class="evitement" href="#zone-liste">Aller au contenu</a>
+
+<!-- ============ Écran de connexion ============ -->
+<div id="ecran-connexion" class="ecran ecran-connexion" hidden></div>
+
+<!-- ============ Application ============ -->
+<div id="ecran-app" class="app" hidden>
+  <header class="tete" role="banner">
+    <button class="btn-icone seulement-mobile" id="btn-tiroir" aria-label="Ouvrir les lieux" aria-expanded="false" aria-controls="lieux"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="marque" href="#" id="lien-accueil" aria-label="Re:File, retour à l'accueil">
+      <svg class="marque-signe" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" class="ms-fond"/><rect x="10.5" y="6.5" width="11" height="13" rx="2" transform="rotate(-10 16 13)" class="ms-feuille"/><path d="M13.5 11.2l5.8-1M14 14.3l4-0.7" class="ms-lignes" transform="rotate(-10 16 13)"/><rect x="6" y="22" width="20" height="3.2" rx="1.6" class="ms-comptoir"/></svg>
+      <span class="marque-mot">Re<span class="marque-deux">:</span>File</span>
+    </a>
+    <div class="recherche" role="search">
+      <svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg>
+      <label for="champ-recherche" class="vh">Rechercher un fichier ou un dossier</label>
+      <input id="champ-recherche" type="search" placeholder="Chercher partout sur LaTour" autocomplete="off" spellcheck="false">
+      <kbd class="raccourci-champ" aria-hidden="true">/</kbd>
+    </div>
+    <div class="tete-actions">
+      <button class="btn-icone" id="btn-recherche-mobile" aria-label="Rechercher"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+      <button class="btn-palette" id="btn-palette" aria-label="Palette de commandes (Ctrl+K)"><svg class="ico" aria-hidden="true"><use href="#i-etincelle"/></svg><span class="cache-mobile">Commandes</span><kbd class="cache-mobile">Ctrl K</kbd></button>
+      <button class="btn-icone" id="btn-aide" aria-label="Raccourcis clavier (?)"><svg class="ico" aria-hidden="true"><use href="#i-clavier"/></svg></button>
+      <button class="btn-icone btn-theme" id="btn-theme" aria-label="Passer en thème sombre" aria-pressed="false"><svg class="ico ico-soleil" aria-hidden="true"><use href="#i-soleil"/></svg><svg class="ico ico-lune" aria-hidden="true"><use href="#i-lune"/></svg></button>
+      <div class="moi">
+        <button class="avatar-btn" id="btn-moi" aria-haspopup="menu" aria-expanded="false" aria-label="Mon compte : Camille Laurent"><span class="avatar" id="avatar-moi">CL</span></button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="lieux" id="lieux" aria-label="Lieux et actions"></nav>
+  <div class="voile-tiroir" id="voile-tiroir" hidden></div>
+
+  <main class="centre" id="centre" tabindex="-1">
+    <section class="explorateur" id="explorateur" aria-labelledby="titre-dossier"></section>
+    <section class="admin" id="admin" aria-label="Administration" hidden></section>
+  </main>
+
+  <aside class="historique" id="historique" aria-labelledby="titre-historique"></aside>
+
+  <section class="comptoir" id="comptoir" aria-labelledby="titre-comptoir"></section>
+</div>
+
+<!-- ============ Pages publiques (vues par le destinataire) ============ -->
+<div id="ecran-public" class="ecran ecran-public" hidden></div>
+
+<!-- Comptoir déplié : lien, transfert, File-moi -->
+<dialog id="depliant" class="depliant" aria-labelledby="depliant-titre"></dialog>
+
+<!-- Aperçu de fichier -->
+<dialog id="apercu" class="apercu" aria-labelledby="apercu-titre"></dialog>
+
+<!-- Palette de commandes -->
+<dialog id="palette" class="palette" aria-label="Palette de commandes"></dialog>
+
+<!-- Aide des raccourcis -->
+<dialog id="aide" class="aide" aria-labelledby="aide-titre"></dialog>
+
+<!-- Choix d'un dossier (déplacer / copier) -->
+<dialog id="choix-dossier" class="choix" aria-labelledby="choix-titre"></dialog>
+
+<!-- Menu contextuel et menu du compte -->
+<div id="menu-ctx" class="menu" role="menu" hidden></div>
+
+<!-- Zone de dépôt plein écran (fichiers du bureau) -->
+<div id="depot-global" class="depot-global" hidden aria-hidden="true">
+  <div class="depot-zones">
+    <div class="depot-zone" data-zone="comptoir"><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg><strong>Poser sur le comptoir</strong><span>pour les refiler ensuite : lien, transfert, personne</span></div>
+    <div class="depot-zone" data-zone="dossier"><svg class="ico" aria-hidden="true"><use href="#i-envoi"/></svg><strong>Envoyer dans <em id="depot-nom-dossier">ce dossier</em></strong><span id="depot-sous">les fichiers seront rangés ici</span></div>
+  </div>
+</div>
+
+<!-- Fantôme de glisser -->
+<div id="fantome" class="fantome" aria-hidden="true"></div>
+
+<!-- Annonces et toasts -->
+<div id="toasts" class="toasts" aria-live="polite" aria-relevant="additions"></div>
+<div id="annonce" class="vh" aria-live="polite"></div>
+
+<!-- Sélecteur d'écrans de la maquette (hors design) -->
+<div class="maquette" id="maquette">
+  <button class="maquette-onglet" id="maquette-btn" aria-expanded="false" aria-controls="maquette-liste">Écrans de la maquette</button>
+  <div class="maquette-liste" id="maquette-liste" hidden>
+    <p>Navigation de démonstration (hors design)</p>
+    <ul>
+      <li><a href="?ecran=connexion">Connexion</a></li>
+      <li><a href="?ecran=explorateur">Explorateur + comptoir</a></li>
+      <li><a href="?ecran=partage">Création d'un lien</a></li>
+      <li><a href="?ecran=transfert">Transfert (upload)</a></li>
+      <li><a href="?ecran=public">Page publique : téléchargement</a></li>
+      <li><a href="?ecran=public&amp;lien=protege">Page publique : protégée</a></li>
+      <li><a href="?ecran=depot">Page publique : File-moi (dépôt)</a></li>
+      <li><a href="?ecran=admin">Administration</a></li>
+    </ul>
+    <p class="maquette-note">Connexion : tout identifiant marche, mot de passe vide = erreur, code 000000 = refus, 3 erreurs = blocage.</p>
+  </div>
+</div>
+
+<script src="donnees.js"></script>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
