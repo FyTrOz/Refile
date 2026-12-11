@@ -77,6 +77,8 @@ export function routesFichiers(ctx) {
     res.setHeader('Cache-Control', 'private, no-cache');
     if (telecharger) {
       activite.noter(req, 'telechargement', { racine: o.racine.id, chemin: o.chemin, detail: { taille: o.stat.size } });
+    } else if (!req.get('range') || /^bytes=0-/.test(req.get('range').trim())) {
+      activite.noter(req, 'consultation', { racine: o.racine.id, chemin: o.chemin });
     }
     res.sendFile(o.reel, { dotfiles: 'allow', cacheControl: false }, (erreur) => {
       if (erreur && !res.headersSent) next(erreur);

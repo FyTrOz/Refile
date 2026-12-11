@@ -31,6 +31,7 @@ export function profil(utilisateur) {
     email: utilisateur.email ?? null,
     role: utilisateur.role,
     totp: Boolean(utilisateur.totp_actif),
+    mdpProvisoire: Boolean(utilisateur.mdp_provisoire),
   };
 }
 

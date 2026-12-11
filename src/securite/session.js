@@ -40,7 +40,7 @@ export function creerSessions({ db, config }) {
     VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
   const lire = db.prepare(`
-    SELECT u.id, u.identifiant, u.nom, u.email, u.role, u.totp_actif, u.quota_octets, s.expire_le
+    SELECT u.id, u.identifiant, u.nom, u.email, u.role, u.totp_actif, u.quota_octets, u.mdp_provisoire, s.expire_le
     FROM sessions s JOIN utilisateurs u ON u.id = s.utilisateur_id
     WHERE s.id_hash = ? AND s.expire_le > ? AND u.actif = 1
   `);
