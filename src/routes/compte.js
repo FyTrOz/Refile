@@ -15,7 +15,7 @@ export function routesCompte(ctx) {
   routes.use(exigerConnexion);
 
   const lireComplet = db.prepare('SELECT * FROM utilisateurs WHERE id = ?');
-  const changerMdp = db.prepare('UPDATE utilisateurs SET hash_mdp = ? WHERE id = ?');
+  const changerMdp = db.prepare('UPDATE utilisateurs SET hash_mdp = ?, mdp_provisoire = 0 WHERE id = ?');
   const preparerTotp = db.prepare('UPDATE utilisateurs SET totp_secret_chiffre = ?, totp_actif = 0 WHERE id = ?');
   const activerTotp = db.prepare('UPDATE utilisateurs SET totp_actif = 1, totp_dernier_pas = ? WHERE id = ?');
   const retirerTotp = db.prepare(

@@ -8,6 +8,7 @@ import express from 'express';
 
 import { RACINE_PROJET } from './config.js';
 import { duree, journal } from './journal.js';
+import { routesAdmin } from './routes/admin.js';
 import { routesAuth } from './routes/auth.js';
 import { routesCompte } from './routes/compte.js';
 import { routesComptoir } from './routes/comptoir.js';
@@ -21,6 +22,7 @@ import { entetes } from './securite/entetes.js';
 import { creerChiffreur } from './securite/jetons.js';
 import { creerSessions } from './securite/session.js';
 import { creerActivite } from './services/activite.js';
+import { creerAdministration } from './services/administration.js';
 import { creerCourriel } from './services/courriel.js';
 import { creerDroits } from './services/droits.js';
 import { creerExplorateur } from './services/explorateur.js';
@@ -64,7 +66,8 @@ export async function creerContexte(config, db) {
   const operations = creerOperations(base);
   const partages = creerPartages(base);
   const televersements = creerTeleversements({ ...base, partages });
-  return { ...base, operations, partages, televersements, taches: creerTaches({ operations, televersements, partages }) };
+  const administration = creerAdministration(base);
+  return { ...base, administration, operations, partages, televersements, taches: creerTaches({ operations, televersements, partages }) };
 }
 
 function journalHttp(req, res, next) {
@@ -129,6 +132,7 @@ export function creerApp(ctx) {
   });
   api.use(routesAuth(ctx));
   api.use('/compte', routesCompte(ctx));
+  api.use('/admin', routesAdmin(ctx));
   api.use('/comptoir', routesComptoir(ctx));
   api.use('/televersements', routesTeleversements(ctx));
   api.use('/public', routesPubliques(ctx));
