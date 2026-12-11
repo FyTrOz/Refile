@@ -12,7 +12,7 @@
 //     mène à un sous-dossier autorisé.
 // =============================================================================
 
-import { segmentsDe } from '../securite/chemins.js';
+import { estInterne, segmentsDe } from '../securite/chemins.js';
 
 const AUCUN = Object.freeze({ lire: false, ecrire: false, supprimer: false, partager: false, herite: null });
 
@@ -52,6 +52,8 @@ export function creerDroits({ db, racines }) {
     const parRacine = new Map();
     if (!admin) {
       for (const regle of reglesDe.all(utilisateur.id, utilisateur.id)) {
+        // Règles d'un élément à la corbeille : en attente d'une restauration, sans effet.
+        if (estInterne(segmentsDe(regle.chemin)[0])) continue;
         if (!parRacine.has(regle.racine)) parRacine.set(regle.racine, new Map());
         const niveaux = parRacine.get(regle.racine);
         if (!niveaux.has(regle.chemin)) niveaux.set(regle.chemin, { utilisateur: null, groupes: [] });
@@ -161,7 +163,22 @@ export function creerDroits({ db, racines }) {
       return visible(racineId, cheminEnfant);
     }
 
-    return { admin, invite, effectifs, peutLire, visible, passages, enfantVisible };
+    /**
+     * Le droit vaut sur le chemin ET sur tout son contenu : aucune règle plus
+     * profonde ne le retire. Exigé pour retirer un dossier de sa place
+     * (corbeille, déplacement), qui emporte tout ce qu'il contient.
+     */
+    function sousArbre(racineId, chemin, droit) {
+      if (!effectifs(racineId, chemin)[droit]) return false;
+      const niveaux = parRacine.get(racineId);
+      if (admin || !niveaux) return true;
+      for (const c of niveaux.keys()) {
+        if (estSous(chemin, c) && !effectifs(racineId, c)[droit]) return false;
+      }
+      return true;
+    }
+
+    return { admin, invite, effectifs, peutLire, visible, passages, enfantVisible, sousArbre };
   }
 
   return { pour };

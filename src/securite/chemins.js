@@ -18,6 +18,14 @@ const log = journal('racines');
 
 /** Dossier caché de la corbeille, à la racine de chaque racine accessible en écriture. */
 export const DOSSIER_CORBEILLE = '.refile-corbeille';
+/** Dossier caché des envois en cours (morceaux tus), sur le même disque que leur destination. */
+export const DOSSIER_ENVOIS = '.refile-envois';
+const INTERNES = new Set([DOSSIER_CORBEILLE, DOSSIER_ENVOIS]);
+
+/** Nom réservé à Refile à la racine d'une racine : jamais affiché ni accessible. */
+export function estInterne(nom) {
+  return typeof nom === 'string' && INTERNES.has(nom.toLowerCase());
+}
 
 // eslint-disable-next-line no-control-regex -- on cherche justement les caractères de contrôle.
 const CONTROLE = /[\u0000-\u001f\u007f]/;
@@ -56,7 +64,7 @@ export function validerNomCreation(brut) {
   if (RESERVES_WINDOWS.test(nom)) throw new ErreurChemin('Nom réservé par Windows.');
   if (/[ .]$/.test(nom)) throw new ErreurChemin('Un nom ne peut pas finir par un espace ou un point.');
   if (nom.startsWith(' ')) throw new ErreurChemin('Un nom ne peut pas commencer par un espace.');
-  if (nom.toLowerCase() === DOSSIER_CORBEILLE) throw new ErreurChemin('Nom réservé.');
+  if (estInterne(nom)) throw new ErreurChemin('Nom réservé.');
   return nom;
 }
 
@@ -68,7 +76,7 @@ export function normaliserChemin(brut) {
   if (brut.includes('\\') || CONTROLE.test(brut)) throw new ErreurChemin('Chemin invalide : caractère interdit.');
   const segments = brut.split('/').filter((s) => s !== '');
   for (const segment of segments) validerSegment(segment);
-  if (segments[0]?.toLowerCase() === DOSSIER_CORBEILLE) throw new ErreurChemin('Introuvable.', 404);
+  if (estInterne(segments[0])) throw new ErreurChemin('Introuvable.', 404);
   return segments.length === 0 ? '/' : `/${segments.join('/')}`;
 }
 
@@ -154,6 +162,12 @@ export async function resoudre(racine, chemin) {
     throw erreur;
   }
   if (!estDans(racine.reel, reel)) throw new ErreurChemin('Accès refusé : en dehors de la racine.', 403);
-  if (estDans(path.join(racine.reel, DOSSIER_CORBEILLE), reel)) throw new ErreurChemin('Introuvable.', 404);
+  if (dansInterne(racine, reel)) throw new ErreurChemin('Introuvable.', 404);
   return { reel, cheminReel: cheminRelatif(racine, reel) };
+}
+
+/** Vrai si un chemin réel du disque est dans un dossier interne de Refile (corbeille, envois). */
+export function dansInterne(racine, reel) {
+  for (const nom of INTERNES) if (estDans(path.join(racine.reel, nom), reel)) return true;
+  return false;
 }

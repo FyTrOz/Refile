@@ -13,7 +13,7 @@ import path from 'node:path';
 
 import { lireParametre, ecrireParametre } from '../base/connexion.js';
 import { duree, journal } from '../journal.js';
-import { DOSSIER_CORBEILLE, joindre, segmentsDe } from '../securite/chemins.js';
+import { estInterne, joindre, nomDe, parentDe, segmentsDe } from '../securite/chemins.js';
 
 const log = journal('index');
 // eslint-disable-next-line no-control-regex -- on cherche justement les caractères de contrôle.
@@ -32,7 +32,8 @@ export function requeteRecherche(texte) {
   return mots.map((m) => `"${m.replace(/"/g, '""')}"*`).join(' ');
 }
 
-export function creerIndex({ db, racines, config }) {
+/** `surFin(ids)` est appelé après chaque parcours complet, avec les racines parcourues. */
+export function creerIndex({ db, racines, config, surFin = null }) {
   const inserer = db.prepare(`
     INSERT INTO index_fichiers (racine, chemin, nom, dossier, taille, modifie, generation)
     VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -41,6 +42,9 @@ export function creerIndex({ db, racines, config }) {
       modifie = excluded.modifie, generation = excluded.generation
   `);
   const purger = db.prepare('DELETE FROM index_fichiers WHERE racine = ? AND generation <> ?');
+  const retirerPrefixe = db.prepare(
+    `DELETE FROM index_fichiers WHERE racine = ? AND (chemin = ? OR substr(chemin, 1, length(?) + 1) = ? || '/')`,
+  );
   const purgerRacinesRetirees = db.prepare(
     `DELETE FROM index_fichiers WHERE racine NOT IN (SELECT value FROM json_each(?))`,
   );
@@ -64,12 +68,13 @@ export function creerIndex({ db, racines, config }) {
 
   function ignorer(nom, cheminParent) {
     if (CONTROLE.test(nom) || nom.includes('\\')) return true;
-    if (cheminParent === '/' && nom.toLowerCase() === DOSSIER_CORBEILLE) return true;
+    if (cheminParent === '/' && estInterne(nom)) return true;
     return !config.montrerCaches && nom.startsWith('.');
   }
 
-  async function parcourirRacine(racine, gen) {
-    const pile = ['/'];
+  /** Indexe tout ce qui se trouve sous `depart` (sans `depart` lui-même). */
+  async function parcourirDepuis(racine, gen, depart) {
+    const pile = [depart];
     let lot = [];
     let total = 0;
     while (pile.length > 0 && !arrete) {
@@ -105,8 +110,40 @@ export function creerIndex({ db, racines, config }) {
     }
     ecrireLot(lot);
     total += lot.length;
+    return total;
+  }
+
+  async function parcourirRacine(racine, gen) {
+    const total = await parcourirDepuis(racine, gen, '/');
     if (!arrete) purger.run(racine.id, gen);
     return total;
+  }
+
+  /** Retire un élément et tout son contenu de l'index (corbeille, ancien emplacement). */
+  function retirer(racineId, chemin) {
+    retirerPrefixe.run(racineId, chemin, chemin, chemin);
+  }
+
+  /**
+   * (Ré)indexe un élément et son contenu après une création, un envoi, un
+   * déplacement ou une restauration. La génération courante est utilisée :
+   * un parcours complet en cours ne les purgera pas.
+   */
+  async function indexer(racine, chemin) {
+    if (chemin === '/') return;
+    const nom = nomDe(chemin);
+    if (ignorer(nom, parentDe(chemin))) return;
+    let stat;
+    try {
+      stat = await fs.lstat(path.join(racine.reel, ...segmentsDe(chemin)));
+    } catch {
+      return;
+    }
+    if (stat.isSymbolicLink()) return;
+    const dossier = stat.isDirectory();
+    if (!dossier && !stat.isFile()) return;
+    ecrireLot([[racine.id, chemin, nom, dossier ? 1 : 0, dossier ? null : stat.size, Math.round(stat.mtimeMs), generation]]);
+    if (dossier) await parcourirDepuis(racine, generation, chemin);
   }
 
   /** Lance un parcours complet (un seul à la fois). */
@@ -119,11 +156,20 @@ export function creerIndex({ db, racines, config }) {
       ecrireParametre(db, 'index_generation', String(gen));
       purgerRacinesRetirees.run(JSON.stringify(racines.liste.map((r) => r.id)));
       let total = 0;
+      const parcourues = [];
       for (const racine of racines.disponibles()) {
         try {
           total += await parcourirRacine(racine, gen);
+          if (!arrete) parcourues.push(racine.id);
         } catch (erreur) {
           log.avertissement(`parcours de « ${racine.nom} » interrompu`, erreur);
+        }
+      }
+      if (surFin && parcourues.length > 0) {
+        try {
+          surFin(parcourues);
+        } catch (erreur) {
+          log.avertissement('après indexation', erreur);
         }
       }
       Object.assign(etat, { dernier: Date.now(), entrees: total, duree: Date.now() - debut });
@@ -157,5 +203,5 @@ export function creerIndex({ db, racines, config }) {
     return rechercher.all(requete, limite);
   }
 
-  return { reindexer, demarrer, arreter, chercher, etat, get enCours() { return Boolean(enCours); } };
+  return { reindexer, demarrer, arreter, chercher, retirer, indexer, etat, get enCours() { return Boolean(enCours); } };
 }

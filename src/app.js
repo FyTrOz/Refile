@@ -12,6 +12,8 @@ import { routesAuth } from './routes/auth.js';
 import { routesCompte } from './routes/compte.js';
 import { routesComptoir } from './routes/comptoir.js';
 import { routesFichiers } from './routes/fichiers.js';
+import { routesOperations } from './routes/operations.js';
+import { routesTeleversements } from './routes/televersements.js';
 import { ErreurChemin, Racines } from './securite/chemins.js';
 import { entetes } from './securite/entetes.js';
 import { creerChiffreur } from './securite/jetons.js';
@@ -21,6 +23,10 @@ import { creerDroits } from './services/droits.js';
 import { creerExplorateur } from './services/explorateur.js';
 import { creerIndex } from './services/index-fichiers.js';
 import { creerMiniatures } from './services/miniatures.js';
+import { creerOperations } from './services/operations.js';
+import { creerQuotas } from './services/quotas.js';
+import { creerTaches } from './services/taches.js';
+import { creerTeleversements } from './services/televersements.js';
 import { servirInterface } from './statique.js';
 
 const log = journal('http');
@@ -35,19 +41,24 @@ function codeAleatoire() {
 export async function creerContexte(config, db) {
   const racines = await new Racines(config.racines).initialiser();
   const installationRequise = db.prepare('SELECT COUNT(*) AS n FROM utilisateurs').get().n === 0;
-  return {
+  const quotas = creerQuotas({ db, config });
+  const base = {
     config,
     db,
     racines,
+    quotas,
     droits: creerDroits({ db, racines }),
     explorateur: creerExplorateur({ racines, config }),
-    index: creerIndex({ db, racines, config }),
+    index: creerIndex({ db, racines, config, surFin: (ids) => quotas.reconcilier(ids) }),
     miniatures: creerMiniatures({ config }),
     activite: creerActivite({ db }),
     sessions: creerSessions({ db, config }),
     chiffreur: creerChiffreur(config.sessionSecret),
     codeInstallation: installationRequise ? (config.codeInstallation || codeAleatoire()).toUpperCase() : null,
   };
+  const operations = creerOperations(base);
+  const televersements = creerTeleversements(base);
+  return { ...base, operations, televersements, taches: creerTaches({ operations, televersements }) };
 }
 
 function journalHttp(req, res, next) {
@@ -113,7 +124,9 @@ export function creerApp(ctx) {
   api.use(routesAuth(ctx));
   api.use('/compte', routesCompte(ctx));
   api.use('/comptoir', routesComptoir(ctx));
+  api.use('/televersements', routesTeleversements(ctx));
   api.use(routesFichiers(ctx));
+  api.use(routesOperations(ctx));
   api.use((req, res) => res.status(404).json({ erreur: 'Route inconnue.' }));
   api.use(gererErreurs);
   app.use('/api', api);
