@@ -1,0 +1,46 @@
+{
+  "name": "refile",
+  "version": "0.0.0",
+  "description": "Explorateur de fichiers, droits et partage façon WeTransfer, auto-hébergé",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/serveur.js",
+    "dev": "node --watch src/serveur.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "lint": "eslint . && svelte-check --threshold error --fail-on-warnings",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "argon2": "^0.45.2",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "otplib": "^13.6.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/cascadia-mono": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "dompurify": "^3.5.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "highlight.js": "^11.12.0",
+    "marked": "^18.4.1",
+    "pdfjs-dist": "^6.5.438",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
+  }
+}

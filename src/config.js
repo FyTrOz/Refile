@@ -1,0 +1,127 @@
+// =============================================================================
+// Refile : configuration lue dans l'environnement.
+// Toutes les variables sont documentées dans .env.example.
+// =============================================================================
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const RACINE_PROJET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// En développement, un fichier .env à la racine est chargé s'il existe.
+// Dans Docker, les variables viennent du compose.
+const fichierEnv = path.join(RACINE_PROJET, '.env');
+if (fs.existsSync(fichierEnv) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(fichierEnv);
+}
+
+function texte(env, nom, defaut = '') {
+  const valeur = env[nom];
+  return valeur === undefined || valeur.trim() === '' ? defaut : valeur.trim();
+}
+
+function entier(env, nom, defaut, min = -Infinity) {
+  const valeur = Number.parseInt(env[nom] ?? '', 10);
+  return Number.isFinite(valeur) ? Math.max(min, valeur) : defaut;
+}
+
+function booleen(env, nom, defaut) {
+  const valeur = texte(env, nom).toLowerCase();
+  if (valeur === '') return defaut;
+  return ['1', 'true', 'oui', 'yes'].includes(valeur);
+}
+
+/** « Médias » → « medias » : identifiant stable d'une racine, utilisé dans les URL et les droits. */
+export function identifiantRacine(nom) {
+  return nom
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Lit REFILE_RACINES : « Nom:/chemin:rw;Autre:/chemin:ro ».
+ * Le mode est facultatif (lecture seule par défaut). Le chemin peut contenir
+ * des « : » (chemins Windows en développement) : seuls le premier et le
+ * dernier séparent le nom et le mode.
+ */
+export function lireRacines(brut) {
+  const racines = [];
+  const vus = new Set();
+  for (const morceau of brut.split(';').map((m) => m.trim()).filter(Boolean)) {
+    const premier = morceau.indexOf(':');
+    if (premier <= 0) throw new Error(`REFILE_RACINES : « ${morceau} » doit avoir la forme Nom:/chemin[:ro|rw].`);
+    const nom = morceau.slice(0, premier).trim();
+    let reste = morceau.slice(premier + 1).trim();
+    let mode = 'ro';
+    const fin = reste.match(/:(ro|rw)$/i);
+    if (fin) {
+      mode = fin[1].toLowerCase();
+      reste = reste.slice(0, -fin[0].length);
+    }
+    const id = identifiantRacine(nom);
+    if (!id) throw new Error(`REFILE_RACINES : nom de racine invalide « ${nom} ».`);
+    if (vus.has(id)) throw new Error(`REFILE_RACINES : deux racines portent l'identifiant « ${id} ».`);
+    if (!path.isAbsolute(reste)) throw new Error(`REFILE_RACINES : le chemin de « ${nom} » doit être absolu.`);
+    vus.add(id);
+    racines.push({ id, nom, chemin: path.resolve(reste), lectureSeule: mode === 'ro' });
+  }
+  return racines;
+}
+
+export function chargerConfig(env = process.env) {
+  const dossierDonnees = path.resolve(RACINE_PROJET, texte(env, 'REFILE_DOSSIER_DONNEES', 'data'));
+  const urlPublique = texte(env, 'REFILE_URL_PUBLIQUE', 'http://127.0.0.1:3000').replace(/\/+$/, '');
+  const enProduction = env.NODE_ENV === 'production';
+
+  return {
+    enProduction,
+    port: entier(env, 'PORT', 3000),
+    hote: texte(env, 'HOST', '127.0.0.1'),
+    derriereProxy: booleen(env, 'REFILE_DERRIERE_PROXY', false),
+    urlPublique,
+    // Cookies Secure dès que l'adresse publique est en HTTPS.
+    cookiesSecure: booleen(env, 'REFILE_COOKIES_SECURISES', urlPublique.startsWith('https://')),
+
+    nomServeur: texte(env, 'REFILE_NOM_SERVEUR', 'LaTour'),
+    version: texte(env, 'REFILE_VERSION', 'dev'),
+
+    dossierDonnees,
+    cheminBase: path.join(dossierDonnees, 'refile.db'),
+    dossierMiniatures: path.join(dossierDonnees, 'miniatures'),
+
+    racines: lireRacines(texte(env, 'REFILE_RACINES')),
+    montrerCaches: booleen(env, 'REFILE_MONTRER_CACHES', false),
+    indexMinutes: entier(env, 'REFILE_INDEX_MINUTES', 60, 0),
+
+    sessionSecret: texte(env, 'SESSION_SECRET'),
+    sessionDureeJours: entier(env, 'SESSION_DUREE_JOURS', 30, 1),
+    codeInstallation: texte(env, 'REFILE_CODE_INSTALLATION'),
+
+    connexion: {
+      // Échecs tolérés par identifiant avant blocage, et durée du blocage.
+      essais: entier(env, 'REFILE_CONNEXION_ESSAIS', 5, 1),
+      blocageMinutes: entier(env, 'REFILE_CONNEXION_BLOCAGE_MINUTES', 15, 1),
+    },
+
+    journal: texte(env, 'REFILE_JOURNAL', 'info'),
+  };
+}
+
+export function verifierConfig(config) {
+  const erreurs = [];
+  if (!config.sessionSecret) {
+    if (config.enProduction) erreurs.push('SESSION_SECRET est obligatoire.');
+  } else if (config.sessionSecret.length < 32) {
+    erreurs.push('SESSION_SECRET doit faire au moins 32 caractères.');
+  }
+  if (config.racines.length === 0) {
+    erreurs.push('REFILE_RACINES doit déclarer au moins une racine (Nom:/chemin:ro).');
+  }
+  if (erreurs.length > 0) {
+    throw new Error(`Configuration invalide :\n  - ${erreurs.join('\n  - ')}\nVoir .env.example.`);
+  }
+}
