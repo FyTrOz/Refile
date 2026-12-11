@@ -4,8 +4,9 @@ import { categorie } from '../../../src/commun/types.js';
 import { telechargerUrl, urlContenu } from './api.js';
 import { comptoir } from './comptoir.svelte.js';
 import { ouvrirRefiler, peutRefiler } from './partages.svelte.js';
-import { toast, toastErreur, ui } from './etat.svelte.js';
+import { mouvementReduit, toast, toastErreur, ui } from './etat.svelte.js';
 import { ex, parentDe, urlLieu } from './explorateur.svelte.js';
+import { cibleComptoir, voler } from './vol.js';
 import { commencerRenommage, mettreALaCorbeille, peutRenommer, peutSupprimer, rangerVers } from './fichiers.svelte.js';
 
 /** @typedef {import('./explorateur.svelte.js').Element} Element */
@@ -64,14 +65,24 @@ export function telecharger(elements) {
   comptoir.zipper(elements);
 }
 
-/** @param {Element[]} elements */
-export function poser(elements) {
+/**
+ * Pose sur le comptoir, avec un vol en arc depuis la liste (ou depuis `depuis`).
+ * @param {Element[]} elements @param {{ depuis?: HTMLElement | null }} [options]
+ */
+export function poser(elements, { depuis = null } = {}) {
   const posables = elements.filter((e) => !e.estRacine);
   if (posables.length === 0) {
     toast('Choisissez un fichier ou un dossier à poser.', { ico: 'info' });
     return;
   }
-  comptoir.poser(posables);
+  const nouveaux = posables.filter((e) => !comptoir.contient(e));
+  const cible = cibleComptoir();
+  nouveaux.slice(0, 7).forEach((e, k) => {
+    const ligne = document.querySelector(`.liste .el[data-cle="${CSS.escape(e.cle)}"]`);
+    const source = ligne?.querySelector('.vg') ?? depuis ?? document.querySelector('.liste');
+    voler(source, cible, { nom: e.nom, vignette: ligne?.querySelector('.vg'), retard: k * 55, echelle: 0.8 });
+  });
+  comptoir.poser(posables, { retard: nouveaux.length > 0 && cible && !mouvementReduit() ? 470 : 0 });
 }
 
 /**

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
 
   import { comptoir } from '../lib/comptoir.svelte.js';
-  import { basculerTheme, toastErreur, ui } from '../lib/etat.svelte.js';
+  import { basculerTheme, session, toast, toastErreur, ui } from '../lib/etat.svelte.js';
   import { ex, lireUrl } from '../lib/explorateur.svelte.js';
   import { apercu, poser } from '../lib/actions.svelte.js';
   import Tete from '../composants/Tete.svelte';
@@ -22,15 +22,30 @@
   import Refiler from '../composants/Refiler.svelte';
   import { chargerPartages, chargerPersonnes, ouvrirRefiler, peutRefiler } from '../lib/partages.svelte.js';
   import { nouveauDossier, peutEcrireIci } from '../lib/fichiers.svelte.js';
+  import { estAdmin, ongletDeUrl, ouvrirAdmin } from '../lib/admin.svelte.js';
+  import Admin from '../composants/Admin.svelte';
 
   onMount(() => {
     const { racine, chemin } = lireUrl();
+    const onglet = estAdmin() ? ongletDeUrl() : null;
+    if (onglet) ouvrirAdmin(onglet, { historique: 'replace', animer: false });
     Promise.all([ex.chargerRacines(), comptoir.charger()])
       .catch(toastErreur)
-      .finally(() => ex.ouvrir(racine, chemin, { historique: 'replace' }));
+      .finally(() => {
+        if (!onglet) ex.ouvrir(racine, chemin, { historique: 'replace' });
+      });
+    if (session.utilisateur?.mdpProvisoire) {
+      ui.compte = true;
+      toast('Choisissez votre mot de passe', { sous: 'Celui que vous avez reçu est provisoire.', ico: 'cle', duree: 8000 });
+    }
     chargerPartages();
     chargerPersonnes();
     const surRetour = () => {
+      const o = estAdmin() ? ongletDeUrl() : null;
+      if (o) {
+        ouvrirAdmin(o, { historique: null });
+        return;
+      }
       const lieu = lireUrl();
       ex.ouvrir(lieu.racine, lieu.chemin, { historique: null });
     };
@@ -125,16 +140,16 @@
 
 <svelte:window onkeydown={surTouche} />
 
-<div class="app" class:sans-histo={!refile}>
+<div class="app" class:sans-histo={!refile} class:mode-admin={ui.admin}>
   <Tete />
   <Lieux />
   {#if ui.tiroir}
     <div class="voile-tiroir" aria-hidden="true" onclick={() => (ui.tiroir = false)}></div>
   {/if}
   <main class="centre" id="centre" tabindex="-1">
-    <Explorateur />
+    {#if ui.admin}<Admin />{:else}<Explorateur />{/if}
   </main>
-  {#if refile}<Historique />{/if}
+  {#if refile && !ui.admin}<Historique />{/if}
   <Comptoir />
 </div>
 

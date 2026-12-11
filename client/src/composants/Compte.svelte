@@ -61,6 +61,7 @@
     try {
       await api('/compte/mot-de-passe', { methode: 'POST', corps: { actuel, nouveau } });
       actuel = nouveau = confirmation = '';
+      if (session.utilisateur) session.utilisateur.mdpProvisoire = false;
       toast('Mot de passe changé', { sous: 'Vos autres sessions ont été déconnectées.', ico: 'cle' });
     } catch (err) {
       erreurMdp = { texte: /** @type {Error} */ (err).message, champ: /** @type {any} */ (err).donnees?.champ };
@@ -134,6 +135,9 @@
       <div class="compte-corps">
         <section class="compte-section" aria-labelledby="t-mdp">
           <h3 id="t-mdp"><Icone nom="cle" />Mot de passe</h3>
+          {#if moi.mdpProvisoire}
+            <p class="message-erreur" role="status"><Icone nom="cle" />Votre mot de passe est provisoire : remplacez-le par un mot de passe à vous.</p>
+          {/if}
           <form onsubmit={changerMotDePasse} novalidate>
             <input type="text" autocomplete="username" value={moi.identifiant} hidden readonly />
             {#if erreurMdp}<p class="message-erreur" role="alert"><Icone nom="alerte" />{erreurMdp.texte}</p>{/if}

@@ -259,6 +259,7 @@
           <div
             class="objet"
             class:pose={comptoir.arrivees.has(cle)}
+            style:--retard={comptoir.arrivees.has(cle) && comptoir.retard ? `${comptoir.retard}ms` : undefined}
             role="listitem"
             tabindex="0"
             style:--r="{inclinaison(cle)}deg"

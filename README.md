@@ -24,16 +24,17 @@ Disponibles :
 - **Refiler à** : un clic (ou un glisser) sur une personne ou un groupe lui partage le lot, visible dans ses « Partagés avec moi » ; un contact sans compte reçoit un lien.
 - **Pages publiques** soignées (`/r`, `/t`, `/d`), historique « Refilé récemment » avec vues et téléchargements comptés.
 - **Palette de commandes** (`Ctrl K`) et raccourcis partout (`?` pour la liste).
-- Thème clair et sombre, mouvement réduit respecté, interface mobile (le comptoir devient une feuille).
-
-Prévu ensuite : administration des comptes, groupes et droits par dossier (lot 4).
+- **Administration** (`/admin`, administrateurs seulement) : comptes (création avec mot de passe provisoire à changer à la première connexion, rôle, quota, désactivation, nouveau mot de passe, retrait de la double authentification), groupes et membres, matrice des droits par dossier (héritage visible, refus explicite, vérification des droits d'une personne), racines et espace disque, journal d'activité filtrable (type, personne, visiteurs, texte).
+- **Journal complet** : connexions, consultations, téléchargements, actions sur les fichiers, partages, dépôts et changements d'administration, gardés un an.
+- Thème clair et sombre, mouvement réduit respecté, vol en arc vers le comptoir, interface mobile (le comptoir devient une feuille, appui long pour le menu d'un élément).
 
 ## Sécurité
 
 - Aucun accès hors des racines déclarées : chemins normalisés puis résolus (`realpath`), liens symboliques suivis seulement s'ils restent dans la racine, noms malveillants refusés. Couvert par des tests automatisés.
 - Un fichier n'est jamais interprété par le navigateur : liste blanche de types affichables, `Content-Disposition: attachment` pour le reste, `X-Content-Type-Options: nosniff`, CSP `sandbox` sur les contenus.
 - En-têtes stricts sur l'application (CSP sans script ni style en ligne, `frame-ancestors 'none'`, HSTS en https), limitation de débit sur la connexion et l'installation.
-- Ce qu'un compte n'a pas le droit de voir répond 404, comme s'il n'existait pas.
+- Ce qu'un compte n'a pas le droit de voir répond 404, comme s'il n'existait pas. Les routes d'administration aussi, pour qui n'est pas administrateur.
+- Administration : un administrateur ne peut ni se rétrograder, ni se désactiver, ni se supprimer, et il reste toujours un administrateur actif. Désactiver un compte ou changer son mot de passe ferme ses sessions ; ses liens sont révoqués.
 - Envois : session et jeton CSRF exigés, un envoi n'est accessible qu'à son auteur, droits, nom, taille et quota vérifiés à la création puis à la fin. Les fichiers en cours (`.refile-envois`) et la corbeille (`.refile-corbeille`) sont invisibles et inaccessibles.
 - Partages : jetons aléatoires de 128 bits (seule leur empreinte sert à les retrouver), mot de passe Argon2id et cookie d'accès signé lié au partage, limitation de débit sur les routes publiques (10 essais de mot de passe par quart d'heure), `noindex` et `Referrer-Policy: no-referrer`. Les visiteurs d'un File-moi ne voient que leurs propres envois. Purge automatique des transferts expirés.
 

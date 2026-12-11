@@ -3,6 +3,7 @@
   import { ex } from '../lib/explorateur.svelte.js';
   import { taille } from '../lib/format.js';
   import { cibleDepot } from '../lib/fichiers.svelte.js';
+  import { estAdmin, ouvrirAdmin } from '../lib/admin.svelte.js';
   import Icone from './Icone.svelte';
 
   /** Icône d'un lieu, devinée d'après son nom. @param {string} nom */
@@ -37,7 +38,7 @@
     <p class="lieux-titre" id="t-lieux">Lieux</p>
     <ul aria-labelledby="t-lieux">
       <li>
-        <button class="lieu" aria-current={ex.racine === null && !ex.recherche.active ? 'page' : undefined} onclick={() => aller(null)}>
+        <button class="lieu" aria-current={ex.racine === null && !ex.recherche.active && !ui.admin ? 'page' : undefined} onclick={() => aller(null)}>
           <Icone nom="disque" classe="lieu-ico" />
           <span class="lieu-texte"
             >{session.serveur}{#if espace}<span class="lieu-badge">{taille(espace.total - espace.libre)} sur {taille(espace.total)}</span>{/if}</span
@@ -48,7 +49,7 @@
         <li>
           <button
             class="lieu"
-            aria-current={ex.racine === r.id && !ex.recherche.active ? 'page' : undefined}
+            aria-current={ex.racine === r.id && !ex.recherche.active && !ui.admin ? 'page' : undefined}
             disabled={!r.disponible}
             use:cibleDepot={r.disponible && !r.lectureSeule && r.droits.ecrire ? { racine: r.id, chemin: '/' } : null}
             onclick={() => aller(r.id)}
@@ -78,6 +79,14 @@
           <button class='lieu' onclick={() => ((ui.tiroir = false), (ui.corbeille = true))}>
             <Icone nom='corbeille' classe='lieu-ico' />
             <span class='lieu-texte'><span>Corbeille</span></span>
+          </button>
+        </li>
+      {/if}
+      {#if estAdmin()}
+        <li>
+          <button class="lieu" aria-current={ui.admin ? 'page' : undefined} onclick={() => ouvrirAdmin()}>
+            <Icone nom="bouclier" classe="lieu-ico" />
+            <span class="lieu-texte"><span>Administration</span></span>
           </button>
         </li>
       {/if}
