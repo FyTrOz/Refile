@@ -551,3 +551,106 @@ p.lecteur-note { display: flex; gap: 6px; align-items: center; text-transform: n
   .fd-grille { grid-template-columns: minmax(0, 1fr); }
   .fd-corps { padding: 4px 14px 18px; }
 }
+
+/* =============================================================================
+   Téléphone et tablette : tiroir « Refilé récemment », menu en feuille,
+   liste plus parlante, administration en cartes.
+   ============================================================================= */
+.seulement-etroit, .nom-meta, .histo-fermer, .menu-voile { display: none; }
+.tete > .btn-icone { flex: none; }
+
+@media (max-width: 1240px) {
+  .seulement-etroit { display: list-item; }
+  .historique.ouvert {
+    display: block; position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(380px, 92vw);
+    border-left: 1px solid var(--ligne); box-shadow: var(--ombre-l);
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    animation: histo-entre .4s var(--ressort-doux) both;
+  }
+  .historique.ouvert .histo-tete { align-items: center; gap: 6px; }
+  .historique.ouvert .histo-tete h2 { flex: 1; }
+  .historique.ouvert .histo-fermer { display: inline-grid; }
+  .voile-histo { z-index: 58; }
+}
+@keyframes histo-entre { from { transform: translateX(100%); } }
+
+@media (max-width: 600px) {
+  /* En-tête : plus d'air entre les boutons, pas de marge perdue à gauche. */
+  .tete { padding: 0 6px; gap: 2px; }
+  .tete-actions { gap: 0; }
+  .marque { margin-right: auto; }
+  .marque-mot { font-size: 21px; }
+
+  /* Liste : date et taille sous le nom, cases visibles dès qu'une sélection existe. */
+  .liste[data-vue="liste"] .nom-meta { display: block; font-size: 12.5px; color: var(--encre-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .liste[data-vue="grille"] .nom-meta { display: block; font-size: 11.5px; color: var(--encre-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .liste.avec-selection[data-vue="liste"] .case { display: grid; position: absolute; left: 36px; top: 36px; z-index: 2; opacity: 1; box-shadow: 0 0 0 2px var(--surface); }
+  .liste.avec-selection[data-vue="grille"] .case { display: grid; opacity: 1; }
+  .liste[data-vue="liste"] .el { position: relative; }
+
+  /* Barre d'outils pendant une sélection : fermer, compte, actions, plus. */
+  .barre { row-gap: 6px; }
+  .barre-outils { gap: 2px; }
+  .barre-outils:has(.selection-compte) .bascule { display: none; }
+  .barre-outils .selection-compte { flex: 1; font-weight: 650; }
+  .barre-outils .btn-s { min-width: 44px; justify-content: center; }
+
+  /* Menu d'actions : une feuille qui monte du bas, de grandes lignes. */
+  .menu-voile { display: block; position: fixed; inset: 0; z-index: 84; background: rgba(20, 14, 8, .4); animation: fondu .2s both; }
+  .menu {
+    left: 0 !important; right: 0; top: auto !important; bottom: 0; min-width: 0; max-height: 78dvh; overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 22px 22px 0 0; border-bottom: 0; padding: 18px 8px calc(10px + env(safe-area-inset-bottom));
+    animation: feuille-monte .32s var(--ressort-doux) both; transform-origin: 50% 100%;
+  }
+  .menu::before { content: ''; position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--ligne-forte, var(--encre-3)); }
+  .menu-titre { max-width: none; font-size: 13px; padding: 4px 14px 10px; }
+  .menu [role="menuitem"] { height: 50px; font-size: 15.5px; gap: 14px; padding: 0 14px; border-radius: 12px; }
+  .menu [role="menuitem"] .ico { width: 21px; height: 21px; }
+  .menu [role="menuitem"] kbd { display: none; }
+  .menu [role="separator"] { margin: 6px 14px; }
+
+  /* Aperçu : une seule ligne d'informations. */
+  .apercu-tete { padding: 8px 6px 8px 12px; gap: 6px; }
+  .apercu-tete .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+
+  /* Lecteur : durée totale visible, la puce « converti » passe dans l'annonce. */
+  .lecteur-heure { padding: 0 4px; font-size: 12px; }
+  .lecteur-heure span { display: inline; }
+  .lecteur-puce { display: none; }
+
+  /* Administration : onglets à icône, tableaux en cartes. */
+  .admin-onglets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; overflow: visible; }
+  .admin-onglets [role="tab"] { flex-direction: column; justify-content: center; gap: 3px; height: 54px; padding: 0 2px; font-size: 11.5px; }
+  .tableau-defile > .tableau.journal, .tableau-defile > .tableau.comptes { min-width: 0; }
+  .tableau.journal, .tableau.comptes, .tableau.journal tbody, .tableau.comptes tbody { display: block; }
+  .tableau.journal thead, .tableau.comptes thead { display: none; }
+  .tableau.journal tr, .tableau.comptes tr { display: grid; gap: 6px 12px; padding: 12px 14px; border-bottom: 1px solid var(--ligne); }
+  .tableau.journal tr:last-child, .tableau.comptes tr:last-child { border-bottom: 0; }
+  .tableau.journal td, .tableau.comptes td { display: block; padding: 0; border: 0; min-width: 0; }
+  .tableau.journal tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "qui quand" "action action" "sur sur"; }
+  .tableau.journal td:nth-child(1) { grid-area: quand; text-align: right; font-size: 12px; }
+  .tableau.journal td:nth-child(2) { grid-area: qui; }
+  .tableau.journal td:nth-child(3) { grid-area: action; }
+  .tableau.journal td:nth-child(4) { grid-area: sur; font-size: 13px; color: var(--encre-2); }
+  .tableau.comptes tr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "qui qui actions" "role tfa actif" "quota quota quota" "conn conn conn"; align-items: center; }
+  .tableau.comptes td:nth-child(1) { grid-area: qui; }
+  .tableau.comptes td:nth-child(2) { grid-area: role; }
+  .tableau.comptes td:nth-child(3) { grid-area: quota; }
+  .tableau.comptes td:nth-child(4) { grid-area: tfa; }
+  .tableau.comptes td:nth-child(5) { grid-area: conn; font-size: 12.5px; }
+  .tableau.comptes td:nth-child(5)::before { content: 'Dernière connexion : '; }
+  .tableau.comptes td:nth-child(6) { grid-area: actif; }
+  .tableau.comptes td:nth-child(7) { grid-area: actions; }
+  .tableau.comptes .select { width: 100%; }
+  /* Matrice des droits : la colonne « Qui » reste visible pendant le défilement
+     (le tableau ne coupe plus son débordement, sinon il retient la colonne collante). */
+  .tableau-defile > .matrice { overflow: visible; }
+  .matrice th:first-child, .matrice td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--ligne); }
+  .matrice thead th:first-child { background: var(--surface-2); }
+  .matrice td.c, .matrice th.c { width: 64px; padding-left: 4px; padding-right: 4px; }
+  .matrice .qui small { display: none; }
+}
+@keyframes feuille-monte { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .menu, .historique.ouvert { animation: none; }
+}

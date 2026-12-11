@@ -296,6 +296,12 @@
     ouvrirMenu(ev.clientX, ev.clientY, ex.cibles(), liste ?? null);
   }
 
+  /** Bouton « plus » de la barre de sélection (téléphone). @param {MouseEvent} ev */
+  function menuSelection(ev) {
+    const r = /** @type {HTMLElement} */ (ev.currentTarget).getBoundingClientRect();
+    ouvrirMenu(r.right - 236, r.bottom + 4, ex.cibles(), liste ?? null);
+  }
+
   /** @param {MouseEvent} ev @param {number} i @param {string} geste */
   function mini(ev, i, geste) {
     ev.stopPropagation();
@@ -351,6 +357,9 @@
         >
       {/if}
       {#if ex.selection.size > 0}
+        <button class="btn btn-s btn-fantome seulement-mobile" aria-label="Tout désélectionner" onclick={() => ex.deselectionner()}
+          ><Icone nom="croix" /></button
+        >
         <span class="selection-compte" aria-live="polite">{compte(ex.selection.size, 'sélectionné')}</span>
         <button class="btn btn-s btn-fantome" title="Poser la sélection sur le comptoir (C)" onclick={() => poser(ex.cibles())}
           ><Icone nom="comptoir" /><span class="btn-texte">Poser</span></button
@@ -363,6 +372,9 @@
           title="Mettre à la corbeille (Suppr)"
           disabled={!peutSupprimer(ex.cibles())}
           onclick={() => mettreALaCorbeille(ex.cibles())}><Icone nom="corbeille" /><span class="btn-texte">Corbeille</span></button
+        >
+        <button class="btn btn-s btn-fantome seulement-mobile" aria-label="Plus d'actions" aria-haspopup="menu" onclick={menuSelection}
+          ><Icone nom="points" /></button
         >
       {/if}
       <div class="bascule" role="group" aria-label="Affichage" data-v={ex.vue}>
@@ -540,6 +552,7 @@
                 <span class="nom-t">{e.nom}</span>
               {/if}
               {#if e.sous}<span class="nom-sous">{e.sous}</span>{/if}
+              {#if !e.estRacine}<span class="nom-meta" aria-hidden="true">{[date(e.modifie), texteTaille(e)].filter(Boolean).join(' · ')}</span>{/if}
             </span>
             <span class="col-date" title={e.modifie ? dateLongue(e.modifie) : undefined}>{date(e.modifie)}</span>
             <span class="col-taille">{texteTaille(e)}</span>
