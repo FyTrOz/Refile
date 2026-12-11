@@ -47,15 +47,25 @@ export function creerOperations({ db, racines, explorateur, index, activite, quo
   const suivreDroits = db.prepare(`UPDATE OR REPLACE droits SET racine = @rd, chemin = ${nouveau} WHERE ${prefixe}`);
   const suivreComptoir = db.prepare(`UPDATE OR REPLACE comptoir SET racine = @rd, chemin = ${nouveau} WHERE ${prefixe}`);
   const suivreEnvois = db.prepare(`UPDATE envois SET racine = @rd, chemin = ${nouveau} WHERE ${prefixe}`);
+  const suivrePartages = db.prepare(`UPDATE partage_elements SET racine = @rd, chemin = ${nouveau} WHERE ${prefixe}`);
+  const suivreDemandes = db.prepare(`
+    UPDATE partages SET depot_racine = @rd, depot_chemin = @cd || substr(depot_chemin, length(@cs) + 1)
+    WHERE depot_racine = @rs AND (depot_chemin = @cs OR substr(depot_chemin, 1, length(@cs) + 1) = @cs || '/')
+  `);
   const retirerComptoir = db.prepare(`DELETE FROM comptoir WHERE ${prefixe}`);
   const retirerDroits = db.prepare(`DELETE FROM droits WHERE ${prefixe}`);
   const retirerEnvois = db.prepare(`DELETE FROM envois WHERE ${prefixe}`);
 
-  /** Un élément change de place : ses règles, sa place au comptoir et son décompte le suivent. */
+  /**
+   * Un élément change de place : ses règles, sa place au comptoir, son
+   * décompte, ses liens de partage et ses demandes File-moi le suivent.
+   */
   const suivre = db.transaction((rs, cs, rd, cd, { comptoir = true } = {}) => {
     const p = { rs, cs, rd, cd };
     suivreDroits.run(p);
     suivreEnvois.run(p);
+    suivrePartages.run(p);
+    suivreDemandes.run(p);
     if (comptoir) suivreComptoir.run(p);
     else retirerComptoir.run({ rs, cs });
   });

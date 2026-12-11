@@ -94,6 +94,7 @@ export function chargerConfig(env = process.env) {
     dossierDonnees,
     cheminBase: path.join(dossierDonnees, 'refile.db'),
     dossierMiniatures: path.join(dossierDonnees, 'miniatures'),
+    dossierTransferts: path.join(dossierDonnees, 'transferts'),
 
     racines: lireRacines(texte(env, 'REFILE_RACINES')),
     montrerCaches: booleen(env, 'REFILE_MONTRER_CACHES', false),
@@ -105,6 +106,18 @@ export function chargerConfig(env = process.env) {
       morceauOctets: entier(env, 'REFILE_ENVOI_MORCEAU_MO', 8, 1) * MO,
       // Taille maximale d'un fichier envoyé (0 = illimitée).
       tailleMax: entier(env, 'REFILE_ENVOI_TAILLE_MAX_MO', 0, 0) * MO || null,
+    },
+    partage: {
+      // Durée de vie d'un transfert par défaut, et durée maximale qu'on peut choisir (jours).
+      transfertJours: entier(env, 'REFILE_TRANSFERT_JOURS', 7, 1),
+      transfertJoursMax: entier(env, 'REFILE_TRANSFERT_JOURS_MAX', 30, 1),
+      // Requêtes par minute et par adresse IP sur les pages publiques.
+      debitPublic: entier(env, 'REFILE_DEBIT_PUBLIC', 120, 10),
+    },
+    // E-mail facultatif (smtp(s)://utilisateur:mot-de-passe@hote:port). Sans lui, on copie le lien.
+    smtp: {
+      url: texte(env, 'REFILE_SMTP_URL'),
+      expediteur: texte(env, 'REFILE_SMTP_EXPEDITEUR'),
     },
     // Quota des comptes non administrateurs sans quota propre (0 = illimité).
     quotaDefaut: entier(env, 'REFILE_QUOTA_DEFAUT_GO', 0, 0) * 1024 * MO || null,

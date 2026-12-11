@@ -1,7 +1,9 @@
 // =============================================================================
-// Refile : point d'entrée tus des envois (/api/televersements).
-// Session et jeton CSRF obligatoires, comme toute requête qui modifie : le
-// client tus les envoie (cookie, en-tête X-CSRF-Token).
+// Refile : points d'entrée tus des envois.
+//   /api/televersements : utilisateurs connectés (dossier ou transfert) ;
+//   /api/public/<jeton>/televersements : dépôts d'une demande File-moi.
+// Jeton CSRF obligatoire, comme toute requête qui modifie : le client tus
+// l'envoie (en-tête X-CSRF-Token).
 // =============================================================================
 
 import { Router } from 'express';
@@ -10,11 +12,14 @@ import { ErreurChemin } from '../securite/chemins.js';
 import { exigerConnexion } from '../securite/session.js';
 
 const VERSION = '1.0.0';
-const CLES = new Set(['racine', 'dossier', 'nom', 'modifie']);
+const CLES = new Set(['racine', 'dossier', 'nom', 'modifie', 'transfert']);
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
-/** « racine ZG9j,nom cmFwcG9ydC5wZGY= » → { racine: 'doc', nom: 'rapport.pdf' }. */
-export function lireMetadonnees(entete) {
+/**
+ * « racine ZG9j,nom cmFwcG9ydC5wZGY= » → { racine: 'doc', nom: 'rapport.pdf' }.
+ * `requis(meta)` : les clés obligatoires, selon la destination.
+ */
+export function lireMetadonnees(entete, requis = (meta) => (meta.transfert !== undefined ? ['transfert', 'nom'] : ['racine', 'dossier', 'nom'])) {
   const meta = {};
   if (typeof entete !== 'string' || entete.length > 8192) throw new ErreurChemin('Upload-Metadata invalide.', 400);
   for (const paire of entete.split(',')) {
@@ -22,7 +27,7 @@ export function lireMetadonnees(entete) {
     if (!cle || reste.length > 0 || !BASE64.test(valeur)) throw new ErreurChemin('Upload-Metadata invalide.', 400);
     if (CLES.has(cle)) meta[cle] = Buffer.from(valeur, 'base64').toString('utf8');
   }
-  for (const cle of ['racine', 'dossier', 'nom']) {
+  for (const cle of requis(meta)) {
     if (!meta[cle]) throw new ErreurChemin(`Upload-Metadata : « ${cle} » manquant.`, 400);
   }
   return meta;
@@ -36,13 +41,22 @@ function entier(valeur, nom) {
 /** Où le fichier a fini : le client s'en sert pour son message et pour « Annuler ». */
 function entetesFin(res, r) {
   if (!r.fini) return;
-  res.setHeader('Refile-Racine', encodeURIComponent(r.racine));
-  res.setHeader('Refile-Chemin', encodeURIComponent(r.chemin));
+  if (r.racine !== undefined) {
+    res.setHeader('Refile-Racine', encodeURIComponent(r.racine));
+    res.setHeader('Refile-Chemin', encodeURIComponent(r.chemin));
+  }
+  if (r.fichier !== undefined) res.setHeader('Refile-Fichier', String(r.fichier));
+  if (r.nom !== undefined) res.setHeader('Refile-Nom', encodeURIComponent(r.nom));
 }
 
-export function routesTeleversements(ctx) {
+/**
+ * Routeur tus. `acces` : middlewares qui autorisent la requête (connexion, ou
+ * demande ouverte) ; `base(req)` : adresse de la collection ; `requis` : clés
+ * de métadonnées obligatoires.
+ */
+export function routeurTus(ctx, { acces, base, requis }) {
   const { televersements, config } = ctx;
-  const routes = Router();
+  const routes = Router({ mergeParams: true });
 
   routes.use((req, res, next) => {
     res.setHeader('Tus-Resumable', VERSION);
@@ -57,7 +71,7 @@ export function routesTeleversements(ctx) {
     res.status(204).end();
   });
 
-  routes.use(exigerConnexion);
+  routes.use(...acces);
   routes.use((req, res, next) => {
     if (req.get('tus-resumable') !== VERSION) {
       res.setHeader('Tus-Version', VERSION);
@@ -69,8 +83,8 @@ export function routesTeleversements(ctx) {
   routes.post('/', async (req, res) => {
     if (req.get('upload-defer-length') !== undefined) throw new ErreurChemin('La taille doit être connue dès le départ.', 400);
     const taille = entier(req.get('upload-length'), 'Upload-Length');
-    const r = await televersements.creer(req, taille, lireMetadonnees(req.get('upload-metadata')));
-    res.setHeader('Location', `/api/televersements/${r.id}`);
+    const r = await televersements.creer(req, taille, lireMetadonnees(req.get('upload-metadata'), requis));
+    res.setHeader('Location', `${base(req)}/${r.id}`);
     res.setHeader('Upload-Offset', String(r.fini ? taille : 0));
     entetesFin(res, r);
     res.status(201).end();
@@ -111,4 +125,8 @@ export function routesTeleversements(ctx) {
   });
 
   return routes;
+}
+
+export function routesTeleversements(ctx) {
+  return routeurTus(ctx, { acces: [exigerConnexion], base: () => '/api/televersements' });
 }
