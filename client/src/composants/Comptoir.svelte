@@ -3,6 +3,7 @@
   import { toast, ui } from '../lib/etat.svelte.js';
   import { compte, taille, teinte } from '../lib/format.js';
   import { retrouver, telecharger } from '../lib/actions.svelte.js';
+  import { rangerVers } from '../lib/fichiers.svelte.js';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -171,6 +172,8 @@
       <button class="act act-principale" aria-disabled={n === 0} onclick={() => n > 0 && telecharger(comptoir.elements)}>
         <Icone nom="archive" />{n === 1 && !comptoir.elements[0].dossier ? 'Télécharger' : 'Télécharger en zip'}
       </button>
+      <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && rangerVers(comptoir.elements, 'deplacer')}><Icone nom="deplacer" />Déplacer…</button>
+      <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && rangerVers(comptoir.elements, 'copier')}><Icone nom="copier" />Copier…</button>
       <button class="act" aria-disabled={n === 0} onclick={retrouverPremier}><Icone nom="oeil" />Retrouver</button>
       <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && comptoir.vider()}><Icone nom="croix" />Vider</button>
       <p class="comptoir-bientot">Liens de partage et transferts : bientôt sur ce comptoir.</p>

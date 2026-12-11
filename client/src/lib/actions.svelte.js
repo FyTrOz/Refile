@@ -5,6 +5,7 @@ import { telechargerUrl, urlContenu } from './api.js';
 import { comptoir } from './comptoir.svelte.js';
 import { toast, toastErreur, ui } from './etat.svelte.js';
 import { ex, parentDe, urlLieu } from './explorateur.svelte.js';
+import { commencerRenommage, mettreALaCorbeille, peutRenommer, peutSupprimer, rangerVers } from './fichiers.svelte.js';
 
 /** @typedef {import('./explorateur.svelte.js').Element} Element */
 
@@ -134,11 +135,22 @@ export function entreesMenu(cibles) {
     i: un && !un.dossier ? 'telecharger' : 'archive',
     faire: () => telecharger(cibles),
   });
+  if (!cibles.some((e) => e.estRacine)) {
+    const suppression = peutSupprimer(cibles);
+    entrees.push('-');
+    if (un) entrees.push({ t: 'Renommer', i: 'texte', k: 'F2', desactive: !peutRenommer(un), faire: () => commencerRenommage(un) });
+    entrees.push({ t: 'Déplacer vers…', i: 'deplacer', desactive: !suppression, faire: () => rangerVers(cibles, 'deplacer') });
+    entrees.push({ t: 'Copier vers…', i: 'copier', faire: () => rangerVers(cibles, 'copier') });
+  }
   if (un) {
     entrees.push('-');
     if (ex.recherche.active) entrees.push({ t: 'Afficher dans son dossier', i: 'dossier', faire: () => retrouver(un) });
     entrees.push({ t: 'Copier le chemin', i: 'copier', faire: () => copierChemin(un) });
     entrees.push({ t: "Copier l'adresse dans Refile", i: 'lien', faire: () => copierLienInterne(un) });
+  }
+  if (!cibles.some((e) => e.estRacine)) {
+    entrees.push('-');
+    entrees.push({ t: 'Mettre à la corbeille', i: 'corbeille', k: 'Suppr', danger: true, desactive: !peutSupprimer(cibles), faire: () => mettreALaCorbeille(cibles) });
   }
   return entrees;
 }

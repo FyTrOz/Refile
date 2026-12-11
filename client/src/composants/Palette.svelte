@@ -7,6 +7,8 @@
   import { basculerTheme, theme, ui } from '../lib/etat.svelte.js';
   import { cleDe, ex, parentDe } from '../lib/explorateur.svelte.js';
   import { ouvrirElement, poser, retrouver } from '../lib/actions.svelte.js';
+  import { choisirEtEnvoyer } from '../lib/envois.svelte.js';
+  import { nouveauDossier, peutEcrireIci, peutSupprimer, mettreALaCorbeille, rangerVers } from '../lib/fichiers.svelte.js';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -46,8 +48,30 @@
         k: 'Maj D',
         faire: basculerTheme,
       },
+      ...(peutEcrireIci()
+        ? [
+            { id: 'nouveau', groupe: 'Fichiers', t: 'Nouveau dossier', sous: 'Dans le dossier ouvert', i: 'nouveau-dossier', k: 'N', faire: nouveauDossier },
+            { id: 'envoyer', groupe: 'Fichiers', t: 'Envoyer des fichiers ici', i: 'envoi', faire: choisirEtEnvoyer },
+          ]
+        : []),
+      ...(ex.cibles().length > 0 && !ex.cibles().some((e) => e.estRacine)
+        ? [
+            { id: 'deplacer', groupe: 'Fichiers', t: 'Déplacer la sélection vers…', i: 'deplacer', faire: () => rangerVers(ex.cibles(), 'deplacer') },
+            { id: 'copier', groupe: 'Fichiers', t: 'Copier la sélection vers…', i: 'copier', faire: () => rangerVers(ex.cibles(), 'copier') },
+            ...(peutSupprimer(ex.cibles())
+              ? [{ id: 'corbeille-sel', groupe: 'Fichiers', t: 'Mettre la sélection à la corbeille', i: 'corbeille', k: 'Suppr', faire: () => mettreALaCorbeille(ex.cibles()) }]
+              : []),
+          ]
+        : []),
+      { id: 'corbeille', groupe: 'Fichiers', t: 'Ouvrir la corbeille', i: 'corbeille', faire: () => (ui.corbeille = true) },
       { id: 'tout', groupe: 'Sélection', t: 'Tout sélectionner', i: 'coche', k: 'Ctrl A', faire: () => ex.toutSelectionner() },
       { id: 'poser', groupe: 'Comptoir', t: 'Poser la sélection sur le comptoir', i: 'comptoir', k: 'C', faire: () => poser(ex.cibles()) },
+      ...(comptoir.elements.length > 0
+        ? [
+            { id: 'c-deplacer', groupe: 'Comptoir', t: 'Déplacer le comptoir vers…', i: 'deplacer', faire: () => rangerVers(comptoir.elements, 'deplacer') },
+            { id: 'c-copier', groupe: 'Comptoir', t: 'Copier le comptoir vers…', i: 'copier', faire: () => rangerVers(comptoir.elements, 'copier') },
+          ]
+        : []),
       { id: 'zip', groupe: 'Comptoir', t: 'Télécharger le comptoir en zip', i: 'archive', faire: () => comptoir.zipper() },
       { id: 'vider', groupe: 'Comptoir', t: 'Vider le comptoir', i: 'croix', k: 'Maj C', faire: () => comptoir.vider() },
       { id: 'aide', groupe: 'Aide', t: 'Raccourcis clavier', i: 'clavier', k: '?', faire: () => (ui.aide = true) },

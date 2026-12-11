@@ -6,6 +6,21 @@
   import { ex } from '../lib/explorateur.svelte.js';
   import { compte, date, dateLongue, taille } from '../lib/format.js';
   import { aApercu, ouvrirApercu, ouvrirElement, ouvrirMenu, poser, telecharger } from '../lib/actions.svelte.js';
+  import { choisirEtEnvoyer } from '../lib/envois.svelte.js';
+  import {
+    TYPE_GLISSE,
+    cibleDepot,
+    commencerRenommage,
+    debutGlissement,
+    deplacer,
+    finGlissement,
+    mettreALaCorbeille,
+    nouveauDossier,
+    peutEcrireIci,
+    peutRenommer,
+    peutSupprimer,
+  } from '../lib/fichiers.svelte.js';
+  import ChampNom from './ChampNom.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -99,6 +114,11 @@
       if (ex.focus > 0) assurerVisible(ex.focus);
     });
     return () => clearTimeout(minuteur);
+  });
+
+  // Élément créé, renommé ou arrivé : ramené à l'écran.
+  $effect(() => {
+    if (ex.revelation > 0) tick().then(() => assurerVisible(ex.focus));
   });
 
   // Rendre le focus à la liste sur demande (navigation clavier, fin d'un dialogue).
@@ -206,6 +226,14 @@
           ex.toutSelectionner();
         }
         return;
+      case 'F2':
+        ev.preventDefault();
+        if (courant && peutRenommer(courant)) commencerRenommage(courant);
+        return;
+      case 'Delete':
+        ev.preventDefault();
+        if (peutSupprimer(ex.cibles())) mettreALaCorbeille(ex.cibles());
+        return;
       case 'F10':
       case 'ContextMenu':
         if (ev.key === 'F10' && !ev.shiftKey) return;
@@ -279,9 +307,10 @@
       ev.preventDefault();
       return;
     }
-    ev.dataTransfer.setData('application/x-refile', JSON.stringify(cibles.map(({ racine, chemin, nom }) => ({ racine, chemin, nom }))));
+    ev.dataTransfer.setData(TYPE_GLISSE, JSON.stringify(cibles.map(({ racine, chemin, nom }) => ({ racine, chemin, nom }))));
     ev.dataTransfer.setData('text/plain', cibles.map((x) => x.nom).join('\n'));
-    ev.dataTransfer.effectAllowed = 'copy';
+    ev.dataTransfer.effectAllowed = 'copyMove';
+    debutGlissement(cibles);
     ui.glisse = true;
   }
 
@@ -300,6 +329,14 @@
       {/if}
     </h1>
     <div class="barre-outils">
+      {#if ex.racine && !ex.recherche.active && ex.selection.size === 0}
+        <button class="btn btn-s btn-fantome" disabled={!peutEcrireIci()} title="Nouveau dossier (N)" onclick={nouveauDossier}
+          ><Icone nom="nouveau-dossier" /><span class="btn-texte">Nouveau dossier</span></button
+        >
+        <button class="btn btn-s btn-fantome" disabled={!peutEcrireIci()} title="Envoyer des fichiers ici" onclick={choisirEtEnvoyer}
+          ><Icone nom="envoi" /><span class="btn-texte">Envoyer ici</span></button
+        >
+      {/if}
       {#if ex.selection.size > 0}
         <span class="selection-compte" aria-live="polite">{compte(ex.selection.size, 'sélectionné')}</span>
         <button class="btn btn-s btn-fantome" title="Poser la sélection sur le comptoir (C)" onclick={() => poser(ex.cibles())}
@@ -307,6 +344,12 @@
         >
         <button class="btn btn-s btn-fantome" title="Télécharger la sélection" onclick={() => telecharger(ex.cibles())}
           ><Icone nom="telecharger" /><span class="btn-texte">Télécharger</span></button
+        >
+        <button
+          class="btn btn-s btn-fantome"
+          title="Mettre à la corbeille (Suppr)"
+          disabled={!peutSupprimer(ex.cibles())}
+          onclick={() => mettreALaCorbeille(ex.cibles())}><Icone nom="corbeille" /><span class="btn-texte">Corbeille</span></button
         >
       {/if}
       <div class="bascule" role="group" aria-label="Affichage" data-v={ex.vue}>
@@ -326,6 +369,7 @@
       {#each ariane as etape, k (`${etape.racine}:${etape.chemin}:${k}`)}
         <li>
           <button
+            use:cibleDepot={etape.racine ? { racine: etape.racine, chemin: etape.chemin } : null}
             aria-current={k === ariane.length - 1 && !ex.recherche.active ? 'page' : undefined}
             onclick={() => (ex.recherche.active ? ex.fermerRecherche() : ex.ouvrir(etape.racine, etape.chemin))}>{etape.nom}</button
           >
@@ -408,7 +452,20 @@
         >
         {#if ex.racine}
           <h2 class="vide-titre">Ce dossier est vide</h2>
-          <p>Rien à afficher ici pour l'instant. L'envoi de fichiers arrive dans une prochaine version.</p>
+          {#if peutEcrireIci()}
+            <p>Glissez des fichiers ou des dossiers depuis votre ordinateur, ou choisissez-les.</p>
+            <div class="vide-actions">
+              <button class="btn btn-accent" onclick={choisirEtEnvoyer}><Icone nom="envoi" />Envoyer des fichiers</button>
+              <button class="btn" onclick={nouveauDossier}><Icone nom="nouveau-dossier" />Nouveau dossier</button>
+              {#if comptoir.elements.length > 0}
+                <button class="btn" onclick={() => ex.racine && deplacer(comptoir.elements, { racine: ex.racine, chemin: ex.chemin })}
+                  ><Icone nom="comptoir" />Ranger le comptoir ici</button
+                >
+              {/if}
+            </div>
+          {:else}
+            <p>Rien à afficher ici, et ce dossier est en lecture seule pour vous.</p>
+          {/if}
         {:else}
           <h2 class="vide-titre">Aucun dossier ouvert</h2>
           <p>Votre compte n'a encore accès à aucun dossier du serveur. Un administrateur peut vous en ouvrir.</p>
@@ -443,13 +500,14 @@
             aria-setsize={total}
             aria-posinset={i + 1}
             aria-label={etiquette(e)}
-            draggable={!e.estRacine}
+            draggable={!e.estRacine && ui.edition?.cle !== e.cle}
+            use:cibleDepot={e.dossier ? { racine: e.racine, chemin: e.chemin } : null}
             style:--i={i}
             onclick={(ev) => clic(ev, i)}
             ondblclick={() => ouvrirElement(e)}
             oncontextmenu={(ev) => menuSouris(ev, i)}
             ondragstart={(ev) => debutGlisse(ev, i)}
-            ondragend={() => (ui.glisse = false)}
+            ondragend={finGlissement}
           >
             <span
               class="case"
@@ -461,7 +519,11 @@
             >
             <Vignette element={e} />
             <span class="nom">
-              <span class="nom-t">{e.nom}</span>
+              {#if ui.edition?.cle === e.cle}
+                <ChampNom element={e} />
+              {:else}
+                <span class="nom-t">{e.nom}</span>
+              {/if}
               {#if e.sous}<span class="nom-sous">{e.sous}</span>{/if}
             </span>
             <span class="col-date" title={e.modifie ? dateLongue(e.modifie) : undefined}>{date(e.modifie)}</span>

@@ -2,6 +2,7 @@
   import { session, ui } from '../lib/etat.svelte.js';
   import { ex } from '../lib/explorateur.svelte.js';
   import { taille } from '../lib/format.js';
+  import { cibleDepot } from '../lib/fichiers.svelte.js';
   import Icone from './Icone.svelte';
 
   /** Icône d'un lieu, devinée d'après son nom. @param {string} nom */
@@ -49,6 +50,7 @@
             class="lieu"
             aria-current={ex.racine === r.id && !ex.recherche.active ? 'page' : undefined}
             disabled={!r.disponible}
+            use:cibleDepot={r.disponible && !r.lectureSeule && r.droits.ecrire ? { racine: r.id, chemin: '/' } : null}
             onclick={() => aller(r.id)}
           >
             <Icone nom={iconeDe(r.nom)} classe="lieu-ico" />
@@ -65,6 +67,14 @@
           </button>
         </li>
       {/each}
+      {#if ex.racines.length > 0}
+        <li>
+          <button class='lieu' onclick={() => ((ui.tiroir = false), (ui.corbeille = true))}>
+            <Icone nom='corbeille' classe='lieu-ico' />
+            <span class='lieu-texte'><span>Corbeille</span></span>
+          </button>
+        </li>
+      {/if}
     </ul>
     {#if ex.racines.length === 0}
       <p class="lieux-rien">Aucun dossier ne vous est encore ouvert. Demandez l'accès à un administrateur.</p>
@@ -79,6 +89,14 @@
       {taille(espace.libre)} libres ·
     {:else}
       <br />
+    {/if}
+    {#if session.quota?.limite}
+      <span class='quota-perso'>
+        Votre espace : {taille(session.quota.utilise)} sur {taille(session.quota.limite)}
+        <span class='jauge' class:alerte={session.quota.utilise / session.quota.limite > 0.9}
+          ><i style:--p={Math.min(1, session.quota.utilise / session.quota.limite)}></i></span
+        >
+      </span>
     {/if}
     {session.version === 'dev' ? 'dev' : `v${session.version}`}
   </div>

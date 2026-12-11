@@ -14,6 +14,10 @@
   import Aide from '../composants/Aide.svelte';
   import Compte from '../composants/Compte.svelte';
   import Menu from '../composants/Menu.svelte';
+  import ChoixDossier from '../composants/ChoixDossier.svelte';
+  import Corbeille from '../composants/Corbeille.svelte';
+  import DepotGlobal from '../composants/DepotGlobal.svelte';
+  import { nouveauDossier, peutEcrireIci } from '../lib/fichiers.svelte.js';
 
   onMount(() => {
     const { racine, chemin } = lireUrl();
@@ -28,7 +32,8 @@
     return () => removeEventListener('popstate', surRetour);
   });
 
-  const dialogueOuvert = () => ui.palette || ui.aide || ui.compte || apercu.index >= 0 || ui.menu !== null;
+  const dialogueOuvert = () =>
+    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.choix !== null || apercu.index >= 0 || ui.menu !== null;
 
   /** @param {EventTarget | null} cible */
   function estSaisie(cible) {
@@ -71,6 +76,13 @@
       case 'c':
         poser(ex.cibles());
         break;
+      case 'n':
+      case 'N':
+        if (peutEcrireIci()) {
+          e.preventDefault();
+          nouveauDossier();
+        }
+        break;
       case 'g':
       case 'G':
         ex.changerVue(ex.vue === 'liste' ? 'grille' : 'liste');
@@ -108,3 +120,6 @@
 <Aide />
 <Compte />
 <Menu />
+<ChoixDossier />
+<Corbeille />
+<DepotGlobal bloque={dialogueOuvert} />
