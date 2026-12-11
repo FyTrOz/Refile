@@ -20,6 +20,7 @@
     peutRenommer,
     peutSupprimer,
   } from '../lib/fichiers.svelte.js';
+  import { appuiLong } from '../lib/appui-long.js';
   import ChampNom from './ChampNom.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
@@ -275,6 +276,18 @@
     ex.selectionner(i, { ctrl: ev.ctrlKey || ev.metaKey || (grossier && ex.selection.size > 0), shift: ev.shiftKey });
   }
 
+  /** Écran tactile : le glisser vers le comptoir passe par le bouton « poser », l'appui long ouvre le menu. */
+  const tactile = window.matchMedia('(pointer: coarse)').matches;
+
+  /** @param {HTMLElement} ligne @param {number} x @param {number} y */
+  function appuiLigne(ligne, x, y) {
+    const i = Number(ligne.id.slice(3));
+    const e = ex.elements[i];
+    if (!e) return;
+    if (!ex.selection.has(e.cle)) ex.selectionner(i);
+    ouvrirMenu(x, y, ex.cibles(), liste ?? null);
+  }
+
   /** @param {MouseEvent} ev @param {number} i */
   function menuSouris(ev, i) {
     ev.preventDefault();
@@ -292,7 +305,7 @@
       const r = /** @type {HTMLElement} */ (ev.currentTarget).getBoundingClientRect();
       ouvrirMenu(r.right - 236, r.bottom + 4, ex.cibles(), liste ?? null);
     } else if (geste === 'comptoir') {
-      poser(ex.selection.has(e.cle) ? ex.cibles() : [e]);
+      poser(ex.selection.has(e.cle) ? ex.cibles() : [e], { depuis: /** @type {HTMLElement} */ (ev.currentTarget) });
     } else if (geste === 'telecharger') {
       telecharger([e]);
     }
@@ -484,6 +497,7 @@
         aria-activedescendant={ex.focus >= debut && ex.focus < fin ? `el-${ex.focus}` : undefined}
         data-vue={ex.vue}
         onkeydown={touche}
+        use:appuiLong={{ selecteur: '.el', rappel: appuiLigne }}
       >
         {#if avant > 0}<div class="espaceur" role="presentation" style:height="{avant - ecart}px"></div>{/if}
         {#each visibles as e, k (e.cle)}
@@ -491,6 +505,7 @@
           <!-- svelte-ignore a11y_interactive_supports_focus -->
           <div
             class="el"
+            data-cle={e.cle}
             class:cascade={cascade && i < CASCADE}
             class:actif={i === ex.focus}
             class:sur-comptoir={comptoir.contient(e)}
@@ -500,7 +515,7 @@
             aria-setsize={total}
             aria-posinset={i + 1}
             aria-label={etiquette(e)}
-            draggable={!e.estRacine && ui.edition?.cle !== e.cle}
+            draggable={!tactile && !e.estRacine && ui.edition?.cle !== e.cle}
             use:cibleDepot={e.dossier ? { racine: e.racine, chemin: e.chemin } : null}
             style:--i={i}
             onclick={(ev) => clic(ev, i)}

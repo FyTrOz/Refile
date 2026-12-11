@@ -10,6 +10,7 @@
   import { choisirEtEnvoyer } from '../lib/envois.svelte.js';
   import { ouvrirRefiler, peutRefiler } from '../lib/partages.svelte.js';
   import { nouveauDossier, peutEcrireIci, peutSupprimer, mettreALaCorbeille, rangerVers } from '../lib/fichiers.svelte.js';
+  import { ONGLETS, estAdmin, ouvrirAdmin } from '../lib/admin.svelte.js';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -35,6 +36,12 @@
       ...ex.racines
         .filter((r) => r.disponible)
         .map((r) => ({ id: `r-${r.id}`, groupe: 'Aller', t: `Ouvrir ${r.nom}`, i: 'disque', faire: () => ex.ouvrir(r.id, '/') })),
+      ...(estAdmin()
+        ? [
+            { id: 'admin', groupe: 'Administration', t: 'Administration', sous: 'Comptes, groupes, droits, racines, journal', i: 'bouclier', faire: () => ouvrirAdmin() },
+            ...ONGLETS.slice(1).map(([id, libelle, i]) => ({ id: `admin-${id}`, groupe: 'Administration', t: `Administration : ${libelle.toLowerCase()}`, i, faire: () => ouvrirAdmin(id) })),
+          ]
+        : []),
       { id: 'parent', groupe: 'Aller', t: 'Dossier parent', i: 'fleche-haut', k: 'Alt ↑', faire: () => ex.remonter() },
       { id: 'liste', groupe: 'Affichage', t: 'Vue liste', i: 'liste', k: 'G', faire: () => ex.changerVue('liste') },
       { id: 'grille', groupe: 'Affichage', t: 'Vue grille', i: 'grille', k: 'G', faire: () => ex.changerVue('grille') },

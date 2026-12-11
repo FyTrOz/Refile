@@ -5,6 +5,7 @@
   import { initiales, teinte } from '../lib/format.js';
   import Icone from './Icone.svelte';
   import Marque from './Marque.svelte';
+  import { estAdmin, ouvrirAdmin } from '../lib/admin.svelte.js';
 
   /** @type {HTMLInputElement | undefined} */
   let champ = $state();
@@ -55,6 +56,7 @@
       origine: bouton,
       entrees: [
         { t: 'Mon compte et sécurité', i: 'cle', faire: () => (ui.compte = true) },
+        ...(estAdmin() ? [{ t: 'Administration', i: 'bouclier', faire: () => ouvrirAdmin() }] : []),
         { t: theme.valeur === 'sombre' ? 'Thème clair' : 'Thème sombre', i: theme.valeur === 'sombre' ? 'soleil' : 'lune', k: 'Maj D', faire: basculerTheme },
         { t: 'Raccourcis clavier', i: 'clavier', k: '?', faire: () => (ui.aide = true) },
         '-',

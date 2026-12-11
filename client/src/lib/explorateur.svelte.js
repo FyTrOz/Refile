@@ -5,7 +5,7 @@
 import { SvelteSet } from 'svelte/reactivity';
 
 import { api } from './api.js';
-import { annoncer, session, toastErreur, transition } from './etat.svelte.js';
+import { annoncer, session, toastErreur, transition, ui } from './etat.svelte.js';
 
 /**
  * @typedef {{ cle: string, racine: string, chemin: string, nom: string, dossier: boolean,
@@ -139,6 +139,7 @@ class Explorateur {
    * @param {{ historique?: 'push' | 'replace' | null, focusNom?: string | null }} [options]
    */
   async ouvrir(racine, chemin = '/', { historique = 'push', focusNom = null } = {}) {
+    ui.admin = false;
     this.#controleur?.abort();
     const controleur = new AbortController();
     this.#controleur = controleur;
@@ -336,6 +337,7 @@ class Explorateur {
 
   /** @param {string} texte */
   chercher(texte, { immediat = false } = {}) {
+    if (ui.admin && texte.trim()) this.ouvrir(this.racine, this.chemin);
     this.recherche.texte = texte;
     clearTimeout(this.#minuteur);
     if (texte.trim().length === 0) {

@@ -3,7 +3,7 @@
 import { api, definirCsrf } from './api.js';
 
 /**
- * @typedef {{ id: number, identifiant: string, nom: string, email: string | null, role: string, totp: boolean }} Utilisateur
+ * @typedef {{ id: number, identifiant: string, nom: string, email: string | null, role: string, totp: boolean, mdpProvisoire?: boolean }} Utilisateur
  */
 
 export const session = $state({
@@ -167,6 +167,8 @@ export const ui = $state({
   refiler: null,
   /** « Partagés avec moi » ouvert. */
   recus: false,
+  /** Écran d'administration affiché à la place de l'explorateur. */
+  admin: false,
   /** Élément dont le nom est en cours de modification (`nouveau` : dossier qui vient d'être créé). */
   /** @type {{ cle: string, nouveau: boolean } | null} */
   edition: null,

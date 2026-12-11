@@ -132,7 +132,7 @@
             {taille(fichier.taille)} · modifié {date(fichier.modifie)}{#if apercu.fichiers.length > 1}{` · ${apercu.index + 1} sur ${apercu.fichiers.length}`}{/if}
           </p>
         </div>
-        <button class="btn btn-s" aria-pressed={comptoir.contient(fichier)} onclick={() => fichier && poser([fichier])}
+        <button class="btn btn-s" aria-pressed={comptoir.contient(fichier)} onclick={(ev) => fichier && poser([fichier], { depuis: ev.currentTarget })}
           ><Icone nom="comptoir" classe="ico-s" /><span class="cache-mobile">{comptoir.contient(fichier) ? 'Sur le comptoir' : 'Poser sur le comptoir'}</span></button
         >
         <button class="btn-icone" aria-label="Télécharger" title="Télécharger" onclick={() => fichier && telecharger([fichier])}

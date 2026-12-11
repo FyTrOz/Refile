@@ -21,6 +21,8 @@ class Comptoir {
   charge = $state(false);
   /** Objets qui viennent d'arriver (animation « pose »). */
   arrivees = new SvelteSet();
+  /** Délai avant la pose des objets arrivés (le temps du vol en arc). */
+  retard = $state(0);
 
   total = $derived(this.elements.reduce((s, e) => s + (e.taille ?? 0), 0));
   origines = $derived([...new Set(this.elements.map((e) => e.origine))]);
@@ -44,9 +46,9 @@ class Comptoir {
 
   /**
    * @param {{ racine: string, chemin: string }[]} elements
-   * @param {{ silencieux?: boolean }} [options]
+   * @param {{ silencieux?: boolean, retard?: number }} [options]
    */
-  async poser(elements, { silencieux = false } = {}) {
+  async poser(elements, { silencieux = false, retard = 0 } = {}) {
     const nouveaux = elements.filter((e) => !this.contient(e));
     if (nouveaux.length === 0) {
       if (!silencieux) toast('Déjà sur le comptoir.', { ico: 'comptoir' });
@@ -54,10 +56,11 @@ class Comptoir {
     }
     try {
       const r = await api('/comptoir', { methode: 'POST', corps: { elements: nouveaux.map(({ racine, chemin }) => ({ racine, chemin })) } });
+      this.retard = retard;
       for (const e of nouveaux) this.arrivees.add(cle(e));
       setTimeout(() => {
         for (const e of nouveaux) this.arrivees.delete(cle(e));
-      }, 1200);
+      }, 1200 + retard);
       this.elements = r.elements;
       if (!silencieux) {
         const texte = `${compte(nouveaux.length, 'élément posé', 'éléments posés')} sur le comptoir`;
