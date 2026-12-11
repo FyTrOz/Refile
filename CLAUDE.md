@@ -56,18 +56,21 @@ En tant qu'assistant de code, tu dois **strictement** respecter les règles suiv
 
 Explorateur de fichiers, gestion des droits et partage façon WeTransfer, auto-hébergé sur le serveur Unraid « LaTour ». Interface en français.
 
-* **État :** phase 2 (plan technique) présentée, en attente du « go » de l'utilisateur. Aucun code applicatif.
+* **État :** lot 1 livré (squelette, Docker, CI, installation, connexion + TOTP, explorateur en lecture, aperçus, zip, palette, comptoir). Prochain : lot 2 (envoi tus, gestion des fichiers), après validation de l'utilisateur.
 * **Maquette retenue :** `maquettes/09-comptoir/` (« Le Comptoir »). Le signe (feuille sur un comptoir, carré sarcelle) et le wordmark « Re:File » sont à conserver tels quels. Elle est la référence visuelle et UX de l'application.
-* **Plan technique :** `docs/plan-technique.md` (stack, arborescence, schéma SQLite, modèle de droits, lots, divergences avec les conventions à trancher).
-* **Stack prévue :** Node.js 22 + Express 5 (ESM), SQLite via better-sqlite3 (FTS5), argon2, tus pour les uploads ; front Svelte 5 + Vite, servi en statique par Express ; un seul conteneur.
-* **Arborescence actuelle :**
-  * `maquettes/index.html` : galerie (05 Éditorial et 09 Comptoir, seules terminées), vignettes dans `maquettes/vignettes/`.
-  * `maquettes/NN-nom/` : maquette autonome (HTML/CSS/JS vanilla, sans build ni CDN), avec sa copie locale de `donnees.js` et `qr.js`.
-  * `maquettes/_commun/` : sources de référence des données fictives (`donnees.js`) et de l'encodeur QR (`qr.js`).
-  * `docs/plan-technique.md`.
-* **Dev :** ouvrir `maquettes/index.html` par double-clic, ou `npx serve maquettes`.
+* **Plan technique :** `docs/plan-technique.md` (stack, arborescence, schéma SQLite, modèle de droits, lots).
+* **Stack :** Node.js 22 + Express 5 (ESM), SQLite via better-sqlite3 (FTS5), argon2, otplib, helmet, sharp, archiver ; front Svelte 5 (runes) + Vite 8, servi en statique par Express ; un seul conteneur.
+* **Arborescence :**
+  * `src/` : serveur (`serveur.js`, `app.js`, `config.js`, `base/` SQLite et migrations, `securite/` chemins, CSRF, en-têtes, `services/`, `routes/`, `commun/` partagé avec le client).
+  * `client/` : interface Svelte (`src/ecrans/`, `src/composants/`, `src/lib/` état et API, `src/styles/app.css` porté de la maquette + `complements.css`).
+  * `test/` : `node --test` (confinement, droits, sécurité HTTP, explorateur).
+  * `maquettes/` : maquettes de la phase 1 (référence) ; `docs/plan-technique.md`.
+  * Docker : `Dockerfile`, `docker-entrypoint.sh`, `docker-compose.yml` (Unraid), `docker-compose.dev.yml` (build local) ; CI : `.github/workflows/publier.yml`.
+* **Dev :** `npm run dev` (serveur, lit `.env`), `npm run dev:client` (Vite sur 5173, proxy /api), `npm run build` puis relancer le serveur, `npm test`, `npm run lint`.
+* **CSP stricte :** ni script ni attribut `style` en ligne. Côté Svelte, `style:` est autorisé (CSSOM), pas `style="..."` statique ; pas de gestionnaire `onerror=` dans du HTML injecté.
+* **Versions :** calculées par le workflow d'après les Gitmojis depuis la dernière étiquette (💥 majeure, ✨ mineure, sinon correctif), sans commit de version. Image taguée `latest`, `X.Y.Z`, `sha-<court>`. Les push ne touchant que `maquettes/`, `docs/` ou du Markdown ne publient rien.
 * **Conventions reprises des autres apps (Quitus, SpotyMation) :**
-  * Image `ghcr.io/fytroz/refile/refile` (privée, GHCR), tags `latest` et `X.Y.Z`. L'hôte Unraid est déjà authentifié sur ghcr.io (`docker login` avec un token `read:packages`).
+  * Image `ghcr.io/fytroz/refile/refile` (privée, GHCR), tags `latest`, `X.Y.Z` et `sha-<court>`. L'hôte Unraid est déjà authentifié sur ghcr.io (`docker login` avec un token `read:packages`).
   * Dockerfile multi-étapes `node:22-bookworm-slim`, `tini` + `gosu`, entrypoint qui chown `/data` puis bascule sur `PUID:PGID` (99:100 sur Unraid), `HEALTHCHECK` sur `/api/sante`.
   * Compose Unraid : `/mnt/user/appdata/refile:/data`, port hôte 3053 (3050 à 3052 pris), label `com.centurylinklabs.watchtower.enable=true`, `TZ=Europe/Paris`, logs json-file 10m x3, pas de réseau Docker dédié.
   * Variables préfixées et en français (`REFILE_DOSSIER_DONNEES`, `REFILE_DERRIERE_PROXY`...), `SESSION_SECRET` obligatoire, `.env` jamais versionné.
