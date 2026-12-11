@@ -29,6 +29,9 @@ export function definirCsrf(jeton) {
   jetonCsrf = jeton;
 }
 
+/** Jeton courant, pour les requêtes qui ne passent pas par api() (envois tus). */
+export const jetonCsrfActuel = () => jetonCsrf;
+
 /**
  * @param {string} chemin  adresse sous /api (« /dossier?racine=… »)
  * @param {{ methode?: string, corps?: any, signal?: AbortSignal }} [options]

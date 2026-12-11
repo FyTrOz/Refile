@@ -217,6 +217,47 @@ class Explorateur {
     return this.ouvrir(this.racine, this.chemin, { historique: null });
   }
 
+  /** Incrémenté quand l'élément mis en avant doit être ramené à l'écran. */
+  revelation = $state(0);
+
+  /**
+   * Relit le lieu courant après une action, sans animation ni retour en haut.
+   * `noms` : éléments à sélectionner (créés, renommés, arrivés).
+   * @param {{ noms?: string[] }} [options]
+   */
+  async actualiser({ noms = [] } = {}) {
+    if (this.recherche.active) {
+      this.chercher(this.recherche.texte, { immediat: true });
+      return;
+    }
+    if (!this.racine) return;
+    const racine = this.racine;
+    try {
+      const r = await api(`/dossier?racine=${encodeURIComponent(racine)}&chemin=${encodeURIComponent(this.chemin)}`);
+      if (racine !== this.racine || r.chemin !== this.chemin) return;
+      this.droits = r.droits;
+      this.brut = r.elements.map((/** @type {any} */ e) => ({ ...e, racine, chemin: joindre(r.chemin, e.nom), cle: cleDe(racine, joindre(r.chemin, e.nom)) }));
+      const liste = this.elements;
+      if (noms.length > 0) {
+        this.selection.clear();
+        const indices = noms.map((n) => liste.findIndex((e) => e.nom === n)).filter((i) => i >= 0);
+        for (const i of indices) this.selection.add(liste[i].cle);
+        if (indices.length > 0) {
+          this.focus = Math.min(...indices);
+          this.ancre = this.focus;
+          this.revelation += 1;
+        }
+      } else {
+        for (const cle of [...this.selection]) if (!liste.some((e) => e.cle === cle)) this.selection.delete(cle);
+        this.focus = Math.max(0, Math.min(this.focus, liste.length - 1));
+      }
+    } catch (erreur) {
+      // Le dossier courant a disparu (déplacé, mis à la corbeille) : retour à son parent.
+      if (/** @type {any} */ (erreur).statut === 404) await this.ouvrir(racine, parentDe(this.chemin), { historique: 'replace' });
+      else toastErreur(erreur);
+    }
+  }
+
   /** Dossier parent (ou accueil). */
   remonter() {
     if (this.recherche.active) {

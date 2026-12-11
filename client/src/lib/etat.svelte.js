@@ -14,6 +14,10 @@ export const session = $state({
   installationLocale: true,
   serveur: 'LaTour',
   version: '',
+  /** Envois : taille des morceaux et taille maximale d'un fichier (null : sans limite). */
+  envoi: { morceau: 8 * 1024 * 1024, /** @type {number | null} */ tailleMax: null },
+  /** @type {{ limite: number | null, utilise: number } | null} */
+  quota: null,
 });
 
 /** @param {any} donnees réponse de /api/session (ou d'une connexion) */
@@ -24,6 +28,8 @@ export function appliquerSession(donnees) {
   session.installationLocale = Boolean(donnees.installationLocale);
   session.serveur = donnees.serveur ?? session.serveur;
   session.version = donnees.version ?? session.version;
+  if (donnees.envoi) session.envoi = donnees.envoi;
+  session.quota = donnees.quota ?? null;
   session.charge = true;
 }
 
@@ -71,7 +77,7 @@ export function basculerTheme() {
 
 /**
  * @typedef {{ id: number, texte: string, sous?: string, ico?: string, action?: { libelle: string, faire: () => void },
- *   duree: number, sortie?: boolean }} Toast
+ *   duree: number, sortie?: boolean, progres?: number, persistant?: boolean }} Toast
  */
 
 let prochainToast = 1;
@@ -88,16 +94,30 @@ export function retirerToast(id) {
 }
 
 /**
- * Affiche un toast. Avec une action (« Annuler »), il reste 6 s.
+ * Affiche un toast. Avec une action (« Annuler »), il reste 8 s. `persistant` :
+ * reste jusqu'à retirerToast (envoi en cours, avec `progres` entre 0 et 1).
  * @param {string} texte
- * @param {{ sous?: string, ico?: string, action?: { libelle: string, faire: () => void }, duree?: number }} [options]
+ * @param {{ sous?: string, ico?: string, action?: { libelle: string, faire: () => void }, duree?: number,
+ *   progres?: number, persistant?: boolean }} [options]
  */
 export function toast(texte, options = {}) {
-  const duree = options.duree ?? (options.action ? 6000 : 3500);
+  const duree = options.duree ?? (options.action ? 8000 : 3500);
   const t = { id: prochainToast++, texte, duree, ...options };
-  toasts.liste = [...toasts.liste.slice(-3), t];
-  setTimeout(() => retirerToast(t.id), duree);
+  const persistants = toasts.liste.filter((x) => x.persistant);
+  const autres = toasts.liste.filter((x) => !x.persistant);
+  toasts.liste = [...persistants, ...autres.slice(-Math.max(1, 3 - persistants.length)), t];
+  if (!options.persistant) setTimeout(() => retirerToast(t.id), duree);
   return t.id;
+}
+
+/**
+ * Met à jour un toast affiché (progression d'un envoi).
+ * @param {number} id
+ * @param {{ texte?: string, sous?: string, progres?: number }} champs
+ */
+export function majToast(id, champs) {
+  const t = toasts.liste.find((x) => x.id === id);
+  if (t) Object.assign(t, champs);
 }
 
 /** @param {unknown} erreur */
@@ -137,4 +157,11 @@ export const ui = $state({
   focusRecherche: 0,
   /** Un glisser depuis la liste est en cours (le comptoir s'éclaire). */
   glisse: false,
+  /** Choix d'un dossier en cours (déplacer, copier) : résolu par le dialogue. */
+  /** @type {{ titre: string, verbe: string, exclure: { racine: string, chemin: string }[], resoudre: (d: { racine: string, chemin: string, nom: string } | null) => void } | null} */
+  choix: null,
+  corbeille: false,
+  /** Élément dont le nom est en cours de modification (`nouveau` : dossier qui vient d'être créé). */
+  /** @type {{ cle: string, nouveau: boolean } | null} */
+  edition: null,
 });
