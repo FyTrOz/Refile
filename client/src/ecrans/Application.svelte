@@ -24,6 +24,9 @@
   import { nouveauDossier, peutEcrireIci } from '../lib/fichiers.svelte.js';
   import { estAdmin, ongletDeUrl, ouvrirAdmin } from '../lib/admin.svelte.js';
   import Admin from '../composants/Admin.svelte';
+  import PanneauDetails from '../composants/PanneauDetails.svelte';
+  import FicheDetails from '../composants/FicheDetails.svelte';
+  import { ouvrirDetails } from '../lib/details.js';
 
   onMount(() => {
     const { racine, chemin } = lireUrl();
@@ -54,9 +57,11 @@
   });
 
   const refile = $derived(peutRefiler());
+  /** Une sélection : son panneau de détails remplace « Refilé récemment ». */
+  const panneau = $derived(ex.selection.size > 0 && !ui.admin);
 
   const dialogueOuvert = () =>
-    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.recus || ui.refiler !== null || ui.choix !== null || apercu.index >= 0 || ui.menu !== null;
+    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.recus || ui.refiler !== null || ui.choix !== null || apercu.index >= 0 || ui.menu !== null || ui.details !== null;
 
   /** @param {EventTarget | null} cible */
   function estSaisie(cible) {
@@ -120,6 +125,15 @@
           nouveauDossier();
         }
         break;
+      case 'i':
+      case 'I': {
+        const [cible] = ex.cibles();
+        if (cible) {
+          e.preventDefault();
+          ouvrirDetails(cible);
+        }
+        break;
+      }
       case 'g':
       case 'G':
         ex.changerVue(ex.vue === 'liste' ? 'grille' : 'liste');
@@ -140,7 +154,7 @@
 
 <svelte:window onkeydown={surTouche} />
 
-<div class="app" class:sans-histo={!refile} class:mode-admin={ui.admin}>
+<div class="app" class:sans-histo={!refile && !panneau} class:avec-panneau={panneau} class:mode-admin={ui.admin}>
   <Tete />
   <Lieux />
   {#if ui.tiroir}
@@ -149,7 +163,7 @@
   <main class="centre" id="centre" tabindex="-1">
     {#if ui.admin}<Admin />{:else}<Explorateur />{/if}
   </main>
-  {#if refile && !ui.admin}<Historique />{/if}
+  {#if panneau}<PanneauDetails />{:else if refile && !ui.admin}<Historique />{/if}
   <Comptoir />
 </div>
 
@@ -162,4 +176,5 @@
 <Corbeille />
 <PartagesRecus />
 <Refiler />
+<FicheDetails />
 <DepotGlobal bloque={dialogueOuvert} />

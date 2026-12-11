@@ -133,6 +133,12 @@ export function chargerConfig(env = process.env) {
       blocageMinutes: entier(env, 'REFILE_CONNEXION_BLOCAGE_MINUTES', 15, 1),
     },
 
+    // Vidéo : ffmpeg et ffprobe (images des films, son converti). Vide = désactivé.
+    ffmpeg: texte(env, 'REFILE_FFMPEG', 'ffmpeg') === 'non' ? '' : texte(env, 'REFILE_FFMPEG', 'ffmpeg'),
+    ffprobe: texte(env, 'REFILE_FFPROBE', 'ffprobe'),
+    // Lectures converties en même temps (chacune occupe un processus ffmpeg).
+    conversionsMax: entier(env, 'REFILE_CONVERSIONS_MAX', 3, 1),
+
     journal: texte(env, 'REFILE_JOURNAL', 'info'),
   };
 }

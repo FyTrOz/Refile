@@ -13,6 +13,7 @@ import { routesAuth } from './routes/auth.js';
 import { routesCompte } from './routes/compte.js';
 import { routesComptoir } from './routes/comptoir.js';
 import { routesFichiers } from './routes/fichiers.js';
+import { routesMedias } from './routes/medias.js';
 import { routesOperations } from './routes/operations.js';
 import { routesPartages } from './routes/partages.js';
 import { routesPubliques } from './routes/publiques.js';
@@ -28,6 +29,8 @@ import { creerDroits } from './services/droits.js';
 import { creerExplorateur } from './services/explorateur.js';
 import { creerIndex } from './services/index-fichiers.js';
 import { creerMiniatures } from './services/miniatures.js';
+import { creerMedias } from './services/medias.js';
+import { creerDetails } from './services/details.js';
 import { creerOperations } from './services/operations.js';
 import { creerPartages } from './services/partages.js';
 import { creerQuotas } from './services/quotas.js';
@@ -57,6 +60,7 @@ export async function creerContexte(config, db) {
     explorateur: creerExplorateur({ racines, config }),
     index: creerIndex({ db, racines, config, surFin: (ids) => quotas.reconcilier(ids) }),
     miniatures: creerMiniatures({ config }),
+    medias: creerMedias({ config }),
     activite: creerActivite({ db }),
     sessions: creerSessions({ db, config }),
     chiffreur: creerChiffreur(config.sessionSecret),
@@ -67,7 +71,9 @@ export async function creerContexte(config, db) {
   const partages = creerPartages(base);
   const televersements = creerTeleversements({ ...base, partages });
   const administration = creerAdministration(base);
-  return { ...base, administration, operations, partages, televersements, taches: creerTaches({ operations, televersements, partages }) };
+  const details = creerDetails({ ...base, partages, administration });
+  await base.medias.pret;
+  return { ...base, administration, details, operations, partages, televersements, taches: creerTaches({ operations, televersements, partages }) };
 }
 
 function journalHttp(req, res, next) {
@@ -138,6 +144,7 @@ export function creerApp(ctx) {
   api.use('/public', routesPubliques(ctx));
   api.use(routesPartages(ctx));
   api.use(routesFichiers(ctx));
+  api.use(routesMedias(ctx));
   api.use(routesOperations(ctx));
   api.use((req, res) => res.status(404).json({ erreur: 'Route inconnue.' }));
   api.use(gererErreurs);

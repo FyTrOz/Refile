@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Re:File · Aperçus en naviguant (3 pistes)</title>
+<link rel="stylesheet" href="../09-comptoir/styles.css">
+<style>
+  /* Page de comparaison : trois pistes d'aperçu, et le nouveau lecteur. */
+  body { overflow: auto; height: auto; min-height: 100vh; background: var(--fond); }
+  .page { max-width: 1320px; margin: 0 auto; padding: 32px 28px 80px; }
+  .page > header { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .page > header h1 { font-size: 34px; }
+  .page > header p { color: var(--encre-2); max-width: 70ch; }
+  .page > header .btn { margin-left: auto; }
+  .pistes { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--ligne); width: fit-content; margin: 10px 0 18px; }
+  .pistes button { height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 650; color: var(--encre-2); display: inline-flex; align-items: center; gap: 8px; }
+  .pistes button[aria-selected="true"] { background: var(--surface); color: var(--encre); box-shadow: var(--ombre-s); }
+  .pistes b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--accent); color: var(--sur-accent); font-size: 12px; }
+  .piste[hidden] { display: none; }
+  .piste > .explication { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .explication div { background: var(--surface); border: 1px solid var(--ligne); border-radius: 16px; padding: 14px 16px; font-size: 13.5px; color: var(--encre-2); }
+  .explication b { display: block; color: var(--encre); margin-bottom: 4px; font-size: 14px; }
+
+  /* Cadre d'application simplifié */
+  .cadre { display: grid; grid-template-columns: 210px minmax(0, 1fr); height: 640px; border-radius: 22px; overflow: hidden; border: 1px solid var(--ligne); background: var(--fond); box-shadow: var(--ombre-l); position: relative; }
+  .cadre.avec-panneau { grid-template-columns: 210px minmax(0, 1fr) 380px; }
+  .c-lieux { background: var(--surface); border-right: 1px solid var(--ligne); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .c-lieux p { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--encre-2); text-transform: uppercase; padding: 0 10px 8px; }
+  .c-lieu { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13.5px; font-weight: 550; }
+  .c-lieu .ico { width: 18px; height: 18px; color: var(--encre-2); }
+  .c-lieu.actif { background: var(--accent-doux); }
+  .c-lieu.actif .ico { color: var(--accent); }
+  .c-centre { padding: 18px 20px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .c-titre { display: flex; align-items: center; gap: 12px; }
+  .c-titre h2 { font-size: 24px; flex: 1; }
+  .c-ariane { font-size: 12.5px; color: var(--encre-2); }
+  .mq-bascule { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--ligne); }
+  .mq-bascule span { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--encre-2); }
+  .mq-bascule span.on { background: var(--surface); color: var(--encre); box-shadow: var(--ombre-s); }
+  .mq-bascule .ico { width: 17px; height: 17px; }
+
+  /* Images de vidéo fictives (dégradés) */
+  .img { position: relative; overflow: hidden; background: #111; }
+  .img-1 { background: radial-gradient(circle at 45% 48%, #fff35a 0 13%, #ffb347 14%, transparent 15%), linear-gradient(#f07a6a, #f6a77a 60%, #d9806b); }
+  .img-2 { background: radial-gradient(circle at 70% 30%, #ffd98a 0 3%, transparent 4%), linear-gradient(160deg, #0f2847, #1b4a7a 55%, #f0a35a 100%); }
+  .img-3 { background: linear-gradient(180deg, #8fc7e8 0 45%, #2f7a5b 46%, #1d4d3a 100%); }
+  .img-4 { background: radial-gradient(ellipse at 50% 110%, #e33 0 20%, transparent 50%), linear-gradient(135deg, #1a1a1a, #3a3a3a 50%, #151515); }
+  .img-5 { background: linear-gradient(180deg, #f3e6c8 0 55%, #c79a5b 56%, #8b5e34 100%); }
+  .img-6 { background: radial-gradient(circle at 30% 70%, #ff4fa3 0 8%, transparent 30%), radial-gradient(circle at 75% 35%, #4fc3ff 0 6%, transparent 28%), #120b2b; }
+  .img-7 { background: linear-gradient(90deg, #0a3d62 0 33%, #f8f8f8 33% 66%, #c0392b 66%); }
+  .img-8 { background: linear-gradient(200deg, #3c6382, #82ccdd 50%, #f8c291); }
+  .img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0, 0, 0, .45)); }
+  .duree { position: absolute; right: 8px; bottom: 8px; z-index: 1; font: 700 11.5px/1 var(--f-mono); color: #fff; background: rgba(0, 0, 0, .62); padding: 4px 6px; border-radius: 6px; }
+  .badge-son { position: absolute; left: 8px; bottom: 8px; z-index: 1; font: 650 10.5px/1 var(--f-texte); color: #fff; background: rgba(0, 0, 0, .62); padding: 4px 6px; border-radius: 6px; display: inline-flex; gap: 4px; align-items: center; }
+
+  /* Piste 1 : grille avec images */
+  .grille-v { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; overflow: hidden; }
+  .carte-v { border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ligne); padding: 8px; display: grid; gap: 8px; position: relative; }
+  .carte-v .img { aspect-ratio: 16 / 9; border-radius: 10px; }
+  .carte-v b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .carte-v small { font-size: 12px; color: var(--encre-2); }
+  .carte-v.mq-survol { transform: translateY(-3px); box-shadow: inset 0 0 0 2px var(--accent), var(--ombre-m); }
+  .carte-v .defile { position: absolute; left: 8px; right: 8px; top: calc(8px + (100% - 16px) * 0); }
+  .carte-v.mq-survol .img { box-shadow: 0 0 0 0 transparent; }
+  .barre-survol { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .25); z-index: 2; }
+  .barre-survol i { display: block; height: 100%; width: 38%; background: var(--accent); }
+  .mq-curseur { position: absolute; z-index: 3; width: 18px; height: 18px; pointer-events: none; }
+  .mq-curseur path { fill: #fff; stroke: #000; stroke-width: 1.2; }
+  .liste-v { display: grid; gap: 2px; }
+  .ligne-v { display: grid; grid-template-columns: 74px minmax(0, 1fr) 120px 80px; gap: 12px; align-items: center; padding: 6px 10px; border-radius: 12px; font-size: 13.5px; }
+  .ligne-v .img { width: 74px; aspect-ratio: 16 / 9; border-radius: 7px; }
+  .ligne-v .img .duree { font-size: 9.5px; right: 3px; bottom: 3px; padding: 2px 4px; }
+  .ligne-v span { color: var(--encre-2); font-size: 12.5px; }
+  .ligne-v b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ligne-v.sel { background: var(--accent-doux); }
+  .note { font-size: 12.5px; color: var(--encre-2); display: flex; gap: 6px; align-items: center; }
+  .note .ico { width: 15px; height: 15px; color: var(--accent); }
+
+  /* Piste 2 : panneau latéral */
+  .panneau { background: var(--surface); border-left: 1px solid var(--ligne); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .panneau .img { aspect-ratio: 16 / 9; border-radius: 14px; display: grid; place-items: center; }
+  .rond-lecture { position: relative; z-index: 2; width: 56px; height: 56px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; display: grid; place-items: center; backdrop-filter: blur(6px); }
+  .rond-lecture .ico { width: 26px; height: 26px; fill: currentColor; }
+  .panneau h3 { font-size: 18px; overflow-wrap: anywhere; }
+  .faits { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 13px; }
+  .faits dt { color: var(--encre-2); }
+  .faits dd { margin: 0; font-weight: 550; }
+  .bande-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .bande-mini .img { aspect-ratio: 16 / 9; border-radius: 7px; }
+  .panneau .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+  /* Piste 3 et lecteur : fenêtre d'aperçu */
+  .voile { position: absolute; inset: 0; background: rgba(10, 8, 6, .62); display: grid; place-items: center; z-index: 5; }
+  .apercu-m { width: min(860px, 92%); background: var(--surface); border-radius: 22px; overflow: hidden; box-shadow: var(--ombre-l); }
+  .apercu-m .mq-tete { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--ligne); }
+  .apercu-m .mq-tete .mq-t { flex: 1; min-width: 0; }
+  .apercu-m .mq-tete b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .apercu-m .mq-tete small { font-size: 12px; color: var(--encre-2); }
+  .apercu-m .mq-tete .vg { width: 34px; height: 34px; }
+  .mq-lecteur { position: relative; background: #000; aspect-ratio: 16 / 8.2; }
+  .mq-lecteur .img { position: absolute; inset: 0; }
+  .mq-lecteur .img::after { display: none; }
+  .mq-lecteur .mq-bulle .img { position: relative; inset: auto; }
+  .commandes { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); color: #fff; z-index: 2; display: grid; gap: 8px; }
+  .temps-barre { position: relative; height: 18px; display: flex; align-items: center; }
+  .temps-barre .rail { position: absolute; left: 0; right: 0; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .22); }
+  .temps-barre .charge { position: absolute; left: 0; height: 5px; width: 46%; border-radius: 5px; background: rgba(255, 255, 255, .38); }
+  .temps-barre .lu { position: absolute; left: 0; height: 5px; width: 27%; border-radius: 5px; background: var(--accent); }
+  .temps-barre .pouce { position: absolute; left: calc(27% - 7px); width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+  .temps-barre .chapitre { position: absolute; top: 6px; width: 2px; height: 5px; background: rgba(0, 0, 0, .6); }
+  .mq-bulle { position: absolute; bottom: 20px; z-index: 3; translate: -50% 0; display: grid; gap: 4px; justify-items: center; }
+  .mq-bulle .img { width: 168px; aspect-ratio: 16 / 9; border-radius: 9px; border: 2px solid #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, .5); }
+  .mq-bulle .img::after { display: none; }
+  .mq-bulle span { font: 700 12px/1 var(--f-mono); background: rgba(0, 0, 0, .7); padding: 4px 7px; border-radius: 6px; }
+  .rangee { display: flex; align-items: center; gap: 4px; }
+  .rangee .bt { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
+  .rangee .bt:hover, .rangee .bt.on { background: rgba(255, 255, 255, .14); }
+  .rangee .bt svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rangee .bt .mq-plein { fill: currentColor; stroke: none; }
+  .rangee .heure { font: 600 12.5px/1 var(--f-mono); padding: 0 8px; opacity: .9; }
+  .rangee .esp { flex: 1; }
+  .volume { display: inline-flex; align-items: center; gap: 6px; }
+  .volume .rail-v { width: 74px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .25); position: relative; }
+  .volume .rail-v i { position: absolute; inset: 0 30% 0 0; border-radius: 4px; background: #fff; }
+  .puce-l { font: 650 11.5px/1 var(--f-texte); padding: 5px 8px; border-radius: 7px; background: rgba(255, 255, 255, .14); }
+  .info-son { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .6); padding: 6px 10px; border-radius: 999px; }
+  .info-son .ico { width: 15px; height: 15px; color: #7be0d0; }
+  .bande { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--ligne); overflow: hidden; align-items: center; }
+  .bande .vgn { flex: none; width: 112px; display: grid; gap: 5px; opacity: .7; }
+  .bande .vgn .img { aspect-ratio: 16 / 9; border-radius: 8px; }
+  .bande .vgn small { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--encre-2); }
+  .bande .vgn.courant { opacity: 1; }
+  .bande .vgn.courant .img { box-shadow: 0 0 0 2.5px var(--accent); }
+  .bande .vgn.courant small { color: var(--encre); font-weight: 650; }
+  .bande .fleche-b { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); }
+  .bande .fleche-b .ico { width: 17px; height: 17px; }
+  .lecteur-seul { display: grid; gap: 14px; }
+  .lecteur-seul .apercu-m { width: 100%; }
+  .legende { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; }
+  .legende div { font-size: 13px; color: var(--encre-2); background: var(--surface); border: 1px solid var(--ligne); border-radius: 14px; padding: 10px 12px; }
+  .legende b { color: var(--encre); }
+  h2.section { font-size: 24px; margin: 38px 0 6px; }
+  p.section { color: var(--encre-2); margin-bottom: 14px; max-width: 75ch; }
+  @media (max-width: 980px) { .piste > .explication { grid-template-columns: 1fr; } .cadre, .cadre.avec-panneau { grid-template-columns: minmax(0, 1fr); height: auto; } .c-lieux, .panneau { display: none; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.3l2 2h8.7A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
+  <symbol id="i-disque" viewBox="0 0 24 24"><path d="M3 15l2.6-8.6A2 2 0 0 1 7.5 5h9a2 2 0 0 1 1.9 1.4L21 15"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M17 17h.01"/></symbol>
+  <symbol id="i-grille" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".6"/><circle cx="4.8" cy="12" r=".6"/><circle cx="4.8" cy="17.5" r=".6"/></symbol>
+  <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.01"/></symbol>
+  <symbol id="i-comptoir" viewBox="0 0 24 24"><path d="M2.5 13h19M4.5 13v7.5M19.5 13v7.5"/><path d="M6.5 13V9.5h7V13M10 9.5V6h7.5v7"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-chevron-d" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-g" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+</svg>
+
+<div class="page">
+  <header>
+    <div>
+      <h1>Aperçus en naviguant</h1>
+      <p>Trois pistes pour voir un fichier sans l'ouvrir, et le nouveau lecteur vidéo (en bas). Les images des vidéos sont figurées par des dégradés.</p>
+    </div>
+    <button class="btn" id="theme" type="button"><svg class="ico"><use href="#i-soleil"/></svg>Thème</button>
+  </header>
+
+  <div class="pistes" role="tablist" aria-label="Pistes">
+    <button role="tab" aria-selected="true" data-piste="1"><b>1</b>Miniatures et survol</button>
+    <button role="tab" aria-selected="false" data-piste="2"><b>2</b>Panneau latéral</button>
+    <button role="tab" aria-selected="false" data-piste="3"><b>3</b>Bande dans l'aperçu</button>
+  </div>
+
+  <!-- ===================== Piste 1 ===================== -->
+  <section class="piste" data-piste="1">
+    <div class="explication">
+      <div><b>Ce que ça fait</b>Chaque vidéo montre une image tirée du film à la place de l'icône, en grille comme en liste, avec sa durée. Comme pour les photos.</div>
+      <div><b>Au survol</b>En promenant la souris sur une carte, les images défilent (une dizaine prises dans le film) : on reconnaît l'épisode sans l'ouvrir.</div>
+      <div><b>Coût</b>Images calculées une fois par ffmpeg puis gardées en cache. Le premier passage dans un gros dossier prend quelques secondes.</div>
+    </div>
+    <div class="cadre">
+      <nav class="c-lieux">
+        <p>Lieux</p>
+        <span class="c-lieu"><svg class="ico"><use href="#i-disque"/></svg>LaTour</span>
+        <span class="c-lieu"><svg class="ico"><use href="#i-dossier"/></svg>Documents</span>
+        <span class="c-lieu actif"><svg class="ico"><use href="#i-dossier"/></svg>BibliothequePLEX</span>
+        <span class="c-lieu"><svg class="ico"><use href="#i-dossier"/></svg>Downloads</span>
+      </nav>
+      <div class="c-centre">
+        <div class="c-titre"><h2>Autres vidéos</h2><span class="mq-bascule"><span><svg class="ico"><use href="#i-liste"/></svg></span><span class="on"><svg class="ico"><use href="#i-grille"/></svg></span></span></div>
+        <div class="c-ariane">LaTour › BibliothequePLEX › Autres vidéos</div>
+        <div class="grille-v">
+          <div class="carte-v mq-survol">
+            <div class="img img-1"><span class="badge-son">E-AC3 · converti</span><span class="duree">1:42:02</span><span class="barre-survol"><i></i></span></div>
+            <b>F1.Grand.Prix.Abu.Dhabi.Les.Qualifications.2023.mkv</b><small>3,0 Go · 25 nov. 2023</small>
+            <svg class="mq-curseur" viewBox="0 0 24 24" style="left: 44%; top: 26%"><path d="M4 2l14 10-6.5 1.2L15 20l-3 1.5-3.4-7L4 18z"/></svg>
+          </div>
+          <div class="carte-v"><div class="img img-2"><span class="duree">2:11:45</span></div><b>Interstellar.2014.MULTi.1080p.mkv</b><small>11,2 Go · 3 janv.</small></div>
+          <div class="carte-v"><div class="img img-3"><span class="duree">48:12</span></div><b>Planète Terre S01E03 Montagnes.mp4</b><small>1,4 Go · 12 févr.</small></div>
+          <div class="carte-v"><div class="img img-4"><span class="duree">1:58:30</span></div><b>F1.Grand.Prix.Monaco.Course.2024.mkv</b><small>4,1 Go · 26 mai</small></div>
+          <div class="carte-v"><div class="img img-5"><span class="duree">3:04</span></div><b>Vacances Bretagne drone.mov</b><small>812 Mo · 14 août</small></div>
+          <div class="carte-v"><div class="img img-6"><span class="duree">1:32:10</span></div><b>Blade.Runner.2049.mkv</b><small>8,8 Go · 2 mars</small></div>
+          <div class="carte-v"><div class="img img-7"><span class="duree">1:47:22</span></div><b>Finale Coupe du monde 2018.mp4</b><small>2,6 Go · 16 juil.</small></div>
+          <div class="carte-v"><div class="img img-8"><span class="duree">22:41</span></div><b>2TONS (NE PAS SUPPRIMER) - VICTOR USER.mp4</b><small>402 Mo · 29 août 2023</small></div>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top: 12px"><svg class="ico"><use href="#i-info"/></svg>En liste, la même image remplace l'icône en petit :</p>
+    <div class="liste-v" style="max-width: 760px; margin-top: 8px">
+      <div class="ligne-v sel"><div class="img img-1"><span class="duree">1:42:02</span></div><b>F1.Grand.Prix.Abu.Dhabi.Les.Qualifications.2023.mkv</b><span>25 nov. 2023</span><span>3,0 Go</span></div>
+      <div class="ligne-v"><div class="img img-8"><span class="duree">22:41</span></div><b>2TONS (NE PAS SUPPRIMER) - VICTOR USER.mp4</b><span>29 août 2023</span><span>402 Mo</span></div>
+      <div class="ligne-v"><div class="img img-3"><span class="duree">48:12</span></div><b>Planète Terre S01E03 Montagnes.mp4</b><span>12 févr.</span><span>1,4 Go</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== Piste 2 ===================== -->
+  <section class="piste" data-piste="2" hidden>
+    <div class="explication">
+      <div><b>Ce que ça fait</b>Un panneau à droite montre en grand le fichier sélectionné : vidéo, photo, PDF, texte. Les flèches du clavier changent de fichier, le panneau suit.</div>
+      <div><b>Pour une vidéo</b>Une image du film, la durée, la définition, les pistes son (et si elles seront converties), quelques images prises au fil du film. Lecture sur place en un clic.</div>
+      <div><b>Coût</b>Prend la place de « Refilé récemment » quand il est ouvert (touche <kbd>Espace</kbd> ou bouton). Sur mobile, le panneau devient une feuille.</div>
+    </div>
+    <div class="cadre avec-panneau">
+      <nav class="c-lieux">
+        <p>Lieux</p>
+        <span class="c-lieu"><svg class="ico"><use href="#i-disque"/></svg>LaTour</span>
+        <span class="c-lieu"><svg class="ico"><use href="#i-dossier"/></svg>Documents</span>
+        <span class="c-lieu actif"><svg class="ico"><use href="#i-dossier"/></svg>BibliothequePLEX</span>
+        <span class="c-lieu"><svg class="ico"><use href="#i-dossier"/></svg>Downloads</span>
+      </nav>
+      <div class="c-centre">
+        <div class="c-titre"><h2>Autres vidéos</h2><span class="mq-bascule"><span class="on"><svg class="ico"><use href="#i-liste"/></svg></span><span><svg class="ico"><use href="#i-grille"/></svg></span></span></div>
+        <div class="c-ariane">LaTour › BibliothequePLEX › Autres vidéos</div>
+        <div class="liste-v">
+          <div class="ligne-v"><div class="img img-8"><span class="duree">22:41</span></div><b>2TONS (NE PAS SUPPRIMER) - VICTOR USER.mp4</b><span>29 août 2023</span><span>402 Mo</span></div>
+          <div class="ligne-v sel"><div class="img img-1"><span class="duree">1:42:02</span></div><b>F1.Grand.Prix.Abu.Dhabi.Les.Qualifications.2023.mkv</b><span>25 nov. 2023</span><span>3,0 Go</span></div>
+          <div class="ligne-v"><div class="img img-4"><span class="duree">1:58:30</span></div><b>F1.Grand.Prix.Monaco.Course.2024.mkv</b><span>26 mai</span><span>4,1 Go</span></div>
+          <div class="ligne-v"><div class="img img-2"><span class="duree">2:11:45</span></div><b>Interstellar.2014.MULTi.1080p.mkv</b><span>3 janv.</span><span>11,2 Go</span></div>
+          <div class="ligne-v"><div class="img img-3"><span class="duree">48:12</span></div><b>Planète Terre S01E03 Montagnes.mp4</b><span>12 févr.</span><span>1,4 Go</span></div>
+        </div>
+      </div>
+      <aside class="panneau">
+        <div class="img img-1"><span class="rond-lecture"><svg class="ico"><use href="#i-lecture"/></svg></span><span class="duree">1:42:02</span></div>
+        <h3>F1.Grand.Prix.Abu.Dhabi.Les.Qualifications.2023.FRENCH.1080p.WEB.x264-TFA.mkv</h3>
+        <dl class="faits">
+          <dt>Durée</dt><dd>1 h 42 min</dd>
+          <dt>Image</dt><dd>1920 × 1080 · H.264 · 50 i/s</dd>
+          <dt>Son</dt><dd>Français E-AC3 5.1 <span class="pastille accent" style="height: 20px; font-size: 11px">converti en AAC</span></dd>
+          <dt>Taille</dt><dd>3,0 Go</dd>
+          <dt>Modifié</dt><dd>25 nov. 2023</dd>
+        </dl>
+        <div class="bande-mini"><div class="img img-1"></div><div class="img img-4"></div><div class="img img-7"></div><div class="img img-2"></div></div>
+        <div class="actions">
+          <button class="btn btn-accent"><svg class="ico"><use href="#i-lecture"/></svg>Lire</button>
+          <button class="btn"><svg class="ico"><use href="#i-comptoir"/></svg>Poser</button>
+          <button class="btn"><svg class="ico"><use href="#i-lien"/></svg>Lien</button>
+          <button class="btn-icone" aria-label="Télécharger"><svg class="ico"><use href="#i-telecharger"/></svg></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== Piste 3 ===================== -->
+  <section class="piste" data-piste="3" hidden>
+    <div class="explication">
+      <div><b>Ce que ça fait</b>Dans la fenêtre d'aperçu, une bande de miniatures montre les fichiers voisins du dossier. Un clic (ou ← →) passe au suivant sans fermer.</div>
+      <div><b>Pour une série</b>Pratique pour enchaîner les épisodes ou feuilleter un dossier de photos : on voit où l'on est et ce qui vient.</div>
+      <div><b>Coût</b>Rien à changer dans la liste elle-même. Les miniatures vidéo de la bande demandent ffmpeg, comme la piste 1.</div>
+    </div>
+    <div class="cadre" style="grid-template-columns: 210px minmax(0, 1fr)">
+      <nav class="c-lieux"><p>Lieux</p><span class="c-lieu actif"><svg class="ico"><use href="#i-dossier"/></svg>BibliothequePLEX</span></nav>
+      <div class="c-centre"><div class="c-titre"><h2>Autres vidéos</h2></div></div>
+      <div class="voile">
+        <div class="apercu-m">
+          <div class="mq-tete">
+            <span class="vg vg-video" style="--h: 262"><svg class="ico"><use href="#i-video"/></svg></span>
+            <div class="mq-t"><b>F1.Grand.Prix.Abu.Dhabi.Les.Qualifications.2023.FRENCH.1080p.WEB.x264-TFA.mkv</b><small>3,0 Go · modifié 25 nov. 2023 · 2 sur 8</small></div>
+            <button class="btn btn-s"><svg class="ico ico-s"><use href="#i-comptoir"/></svg>Poser</button>
+            <button class="btn-icone" aria-label="Fermer"><svg class="ico"><use href="#i-croix"/></svg></button>
+          </div>
+          <div class="mq-lecteur" style="aspect-ratio: 16 / 7.4"><div class="img img-1"></div><div class="commandes"><div class="temps-barre"><span class="rail"></span><span class="charge"></span><span class="lu"></span><span class="pouce"></span></div></div></div>
+          <div class="bande">
+            <span class="fleche-b"><svg class="ico"><use href="#i-chevron-g"/></svg></span>
+            <div class="vgn"><div class="img img-8"></div><small>2TONS (NE PAS…</small></div>
+            <div class="vgn courant"><div class="img img-1"></div><small>F1 Abu Dhabi Qualifs</small></div>
+            <div class="vgn"><div class="img img-4"></div><small>F1 Monaco Course</small></div>
+            <div class="vgn"><div class="img img-2"></div><small>Interstellar</small></div>
+            <div class="vgn"><div class="img img-3"></div><small>Planète Terre E03</small></div>
+            <div class="vgn"><div class="img img-6"></div><small>Blade Runner 2049</small></div>
+            <span class="fleche-b"><svg class="ico"><use href="#i-chevron-d"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Lecteur ===================== -->
+  <h2 class="section">Le nouveau lecteur (commun aux trois pistes)</h2>
+  <p class="section">Commandes aux couleurs de Re:File à la place de celles du navigateur. Le son des MKV illisible par Chrome (E-AC3, AC3, DTS) est converti à la volée par le serveur : le bouton son fonctionne de nouveau.</p>
+  <div class="lecteur-seul">
+    <div class="apercu-m">
+      <div class="mq-lecteur">
+        <div class="img img-1"></div>
+        <span class="info-son"><svg class="ico"><use href="#i-son"/></svg>Son E-AC3 converti pour le navigateur</span>
+        <div class="commandes">
+          <div class="temps-barre">
+            <span class="rail"></span><span class="charge"></span><span class="lu"></span>
+            <span class="chapitre" style="left: 12%"></span><span class="chapitre" style="left: 55%"></span>
+            <span class="pouce"></span>
+            <div class="mq-bulle" style="left: 41%"><div class="img img-4"></div><span>41:52</span></div>
+          </div>
+          <div class="rangee">
+            <span class="bt"><svg viewBox="0 0 24 24"><path class="mq-plein" d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/></svg></span>
+            <span class="bt" title="Reculer de 10 s"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5V9H9"/></svg></span>
+            <span class="bt" title="Avancer de 10 s"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/></svg></span>
+            <span class="volume"><span class="bt"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span class="rail-v"><i></i></span></span>
+            <span class="heure">27:34 / 1:42:02</span>
+            <span class="esp"></span>
+            <span class="puce-l">1×</span>
+            <span class="bt" title="Image dans l'image"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><rect x="12" y="11" width="7" height="6" rx="1.2"/></svg></span>
+            <span class="bt" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="legende">
+      <div><b>Clavier</b> : <kbd>Espace</kbd> ou <kbd>K</kbd> lecture, <kbd>J</kbd> <kbd>L</kbd> ±10 s, <kbd>←</kbd> <kbd>→</kbd> ±5 s, <kbd>M</kbd> son, <kbd>F</kbd> plein écran, <kbd>&lt;</kbd> <kbd>&gt;</kbd> vitesse.</div>
+      <div><b>Mémoire</b> : le volume est retenu, et la lecture reprend où on l'avait laissée (par fichier).</div>
+      <div><b>Barre de temps</b> : la partie chargée est visible ; au survol, l'heure visée (et son image, si la piste 1 ou 3 est retenue).</div>
+      <div><b>Son converti</b> : seule la piste son est recodée en AAC, l'image passe telle quelle. Avancer dans la vidéo relance la conversion au bon endroit.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.pistes [role="tab"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.pistes [role="tab"]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('section.piste').forEach(function (s) { s.hidden = s.dataset.piste !== b.dataset.piste; });
+    });
+  });
+  document.getElementById('theme').addEventListener('click', function () {
+    var h = document.documentElement;
+    h.dataset.theme = h.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+  });
+</script>
+</body>
+</html>

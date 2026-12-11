@@ -88,6 +88,7 @@ export function routesAuth(ctx) {
         ? {
             envoi: { morceau: config.envoi.morceauOctets, tailleMax: config.envoi.tailleMax },
             quota: ctx.quotas.etat(req.utilisateur.id),
+            medias: ctx.medias.disponible,
           }
         : {}),
     };

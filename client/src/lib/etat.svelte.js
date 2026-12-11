@@ -1,6 +1,7 @@
 // État partagé de l'application : session, thème, toasts, dialogues.
 
 import { api, definirCsrf } from './api.js';
+import { capacites } from './capacites.svelte.js';
 
 /**
  * @typedef {{ id: number, identifiant: string, nom: string, email: string | null, role: string, totp: boolean, mdpProvisoire?: boolean }} Utilisateur
@@ -30,6 +31,7 @@ export function appliquerSession(donnees) {
   session.version = donnees.version ?? session.version;
   if (donnees.envoi) session.envoi = donnees.envoi;
   session.quota = donnees.quota ?? null;
+  capacites.medias = Boolean(donnees.medias);
   session.charge = true;
 }
 
@@ -169,6 +171,9 @@ export const ui = $state({
   recus: false,
   /** Écran d'administration affiché à la place de l'explorateur. */
   admin: false,
+  /** Fiche « Tous les détails » d'un élément. */
+  /** @type {{ racine: string, chemin: string, nom: string, dossier: boolean, modifie?: number | null } | null} */
+  details: null,
   /** Élément dont le nom est en cours de modification (`nouveau` : dossier qui vient d'être créé). */
   /** @type {{ cle: string, nouveau: boolean } | null} */
   edition: null,

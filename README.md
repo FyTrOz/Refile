@@ -61,6 +61,8 @@ Toutes sont décrites dans [`.env.example`](.env.example). Les principales :
 | `REFILE_TRANSFERT_JOURS` / `REFILE_TRANSFERT_JOURS_MAX` | Durée par défaut et maximale d'un transfert (jours). | `7` / `30` |
 | `REFILE_DEBIT_PUBLIC` | Requêtes par minute et par IP sur les pages publiques. | `120` |
 | `REFILE_SMTP_URL` / `REFILE_SMTP_EXPEDITEUR` | Envoi des e-mails (`smtps://…`) et expéditeur. Vide = pas d'e-mail. | vide |
+| `REFILE_FFMPEG` / `REFILE_FFPROBE` | Programmes ffmpeg (images des vidéos, son converti). `non` = désactivé. | `ffmpeg` / `ffprobe` |
+| `REFILE_CONVERSIONS_MAX` | Lectures vidéo converties en même temps. | `3` |
 | `SESSION_DUREE_JOURS` | Durée d'une session « Rester connecté ». | `30` |
 | `REFILE_JOURNAL` | Niveau des journaux : `debug`, `info`, `avertissement`, `erreur`. | `info` |
 | `PUID` / `PGID` | Utilisateur du conteneur (Unraid : `99` / `100`). | `1000` / `1000` |

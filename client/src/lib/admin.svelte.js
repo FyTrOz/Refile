@@ -49,6 +49,9 @@ export const adm = $state({
   /** Mot de passe provisoire à transmettre, montré une seule fois. */
   /** @type {{ nom: string, identifiant: string, motDePasse: string } | null} */
   secret: null,
+  /** Dossier à montrer dans l'onglet Droits (depuis le panneau de détails). */
+  /** @type {{ racine: string, chemin: string } | null} */
+  droitsCible: null,
 });
 
 export const estAdmin = () => session.utilisateur?.role === 'admin';

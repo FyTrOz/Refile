@@ -13,7 +13,7 @@ import sharp from 'sharp';
 
 sharp.cache(false);
 
-export const LARGEURS = [256, 1600];
+export const LARGEURS = [256, 640, 1600];
 const SIMULTANEES = 2;
 
 export function creerMiniatures({ config }) {

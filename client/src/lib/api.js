@@ -90,6 +90,23 @@ export function urlMiniature(racine, chemin, modifie, taille = 256) {
   return `/api/miniature?racine=${enc(racine)}&chemin=${enc(chemin)}&taille=${taille}&v=${modifie ?? 0}`;
 }
 
+/**
+ * Image d'une vidéo : miniature par défaut, ou à l'instant `t` (s).
+ * @param {string} racine @param {string} chemin @param {number | null | undefined} modifie
+ * @param {{ t?: number | null, taille?: number }} [options]
+ */
+export function urlImageMedia(racine, chemin, modifie, { t = null, taille = 256 } = {}) {
+  return `/api/media/image?racine=${enc(racine)}&chemin=${enc(chemin)}&taille=${taille}${t === null ? '' : `&t=${Math.round(t)}`}&v=${modifie ?? 0}`;
+}
+
+/**
+ * Flux converti (son AAC) à partir de `debut` (s), avec la piste son `piste`.
+ * @param {string} racine @param {string} chemin @param {{ debut?: number, piste?: number | null }} [options]
+ */
+export function urlFlux(racine, chemin, { debut = 0, piste = null } = {}) {
+  return `/api/media/flux?racine=${enc(racine)}&chemin=${enc(chemin)}&debut=${Math.max(0, Math.floor(debut))}${piste === null ? '' : `&piste=${piste}`}`;
+}
+
 /** Lance un téléchargement par le navigateur (gestionnaire de téléchargements, pas de mémoire). */
 export function telechargerUrl(url, nom = '') {
   const a = document.createElement('a');

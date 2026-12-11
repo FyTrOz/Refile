@@ -31,6 +31,7 @@
         ['Se déplacer', ['↑', '↓', '←', '→']],
         ['Ouvrir', ['Entrée']],
         ['Aperçu', ['Espace']],
+        ['Tous les détails', ['I']],
         ['Dossier parent', ['Retour']],
         ['Dossier parent', ['Alt', '↑']],
         ['Tout sélectionner', ['Ctrl', 'A']],
@@ -49,6 +50,17 @@
       lignes: [
         ['Fichier précédent / suivant', ['←', '→']],
         ['Fermer', ['Échap']],
+      ],
+    },
+    {
+      titre: 'Lecteur vidéo',
+      lignes: [
+        ['Lecture / pause', ['K']],
+        ['Reculer / avancer de 10 s', ['J', 'L']],
+        ['Reculer / avancer de 5 s', ['←', '→']],
+        ['Couper le son', ['M']],
+        ['Plein écran', ['F']],
+        ['Vitesse', ['<', '>']],
       ],
     },
   ];
