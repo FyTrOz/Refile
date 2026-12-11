@@ -223,18 +223,19 @@ kbd {
   grid-column: 1 / -1;
   display: flex; align-items: center; gap: 16px;
   padding: 0 14px 0 18px;
-  border-bottom: 1px solid var(--ligne);
+  /* Trait en ombre interne : la bordure retirerait 1 px et décentrerait le logo d'un demi-pixel (flou). */
+  box-shadow: inset 0 -1px 0 var(--ligne);
   background: var(--fond);
   position: relative; z-index: 5;
 }
 .marque { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--encre); width: calc(var(--l-lieux) - 34px); flex: none; border-radius: 10px; }
-.marque-signe { width: 32px; height: 32px; flex: none; transition: transform .5s var(--ressort); }
+.marque-signe { width: 32px; height: 32px; flex: none; display: block; transition: transform .5s var(--ressort); }
 .marque:hover .marque-signe { transform: rotate(-8deg) scale(1.06); }
 /* Marque : carré couleur d'encre (sombre en thème clair, crème en thème sombre), R ambre. */
 .marque { --marque-ambre: #f2b84b; --marque-deux: #9a5b00; }
 [data-theme="sombre"] .marque { --marque-deux: #f2b84b; }
 .ms-fond { fill: var(--encre); }
-.ms-r { fill: none; stroke: var(--marque-ambre); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.ms-r { fill: none; stroke: var(--marque-ambre); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .ms-point { fill: var(--marque-ambre); }
 .marque-mot { font: 600 27px/1 "Segoe UI Variable Display", "Segoe UI", var(--f-titre); letter-spacing: -.02em; }
 .marque-deux { color: var(--marque-deux); }

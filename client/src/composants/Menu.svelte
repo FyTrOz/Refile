@@ -30,6 +30,13 @@
     });
   });
 
+  let largeurFenetre = innerWidth;
+  function redimension() {
+    // Sur téléphone, la barre d'adresse change la hauteur : seule la largeur compte.
+    if (innerWidth !== largeurFenetre && ui.menu) fermer(false);
+    largeurFenetre = innerWidth;
+  }
+
   function fermer(rendreFocus = true) {
     const origine = ui.menu?.origine;
     ui.menu = null;
@@ -75,9 +82,10 @@
   }
 </script>
 
-<svelte:window onpointerdown={dehors} onresize={() => ui.menu && fermer(false)} onblur={() => ui.menu && fermer(false)} />
+<svelte:window onpointerdown={dehors} onresize={redimension} onblur={() => ui.menu && fermer(false)} />
 
 {#if ui.menu}
+  <div class="menu-voile" aria-hidden="true"></div>
   <div
     class="menu"
     role="menu"

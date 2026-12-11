@@ -143,7 +143,8 @@
         ex.remonter();
         break;
       case 'Escape':
-        if (ui.tiroir) ui.tiroir = false;
+        if (ui.histo) ui.histo = false;
+        else if (ui.tiroir) ui.tiroir = false;
         else if (ex.recherche.active) ex.fermerRecherche();
         else ex.deselectionner();
         break;
@@ -163,7 +164,10 @@
   <main class="centre" id="centre" tabindex="-1">
     {#if ui.admin}<Admin />{:else}<Explorateur />{/if}
   </main>
-  {#if panneau}<PanneauDetails />{:else if refile && !ui.admin}<Historique />{/if}
+  {#if ui.histo}
+    <div class="voile-tiroir voile-histo" aria-hidden="true" onclick={() => (ui.histo = false)}></div>
+  {/if}
+  {#if panneau && !ui.histo}<PanneauDetails />{:else if refile && !ui.admin}<Historique />{/if}
   <Comptoir />
 </div>
 

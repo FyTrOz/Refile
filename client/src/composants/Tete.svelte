@@ -113,7 +113,7 @@
     <button class="btn-palette" aria-label="Palette de commandes (Ctrl+K)" onclick={() => (ui.palette = true)}
       ><Icone nom="etincelle" /><span class="cache-mobile">Commandes</span><kbd class="cache-mobile">Ctrl K</kbd></button
     >
-    <button class="btn-icone" aria-label="Raccourcis clavier (?)" onclick={() => (ui.aide = true)}><Icone nom="clavier" /></button>
+    <button class="btn-icone cache-mobile" aria-label="Raccourcis clavier (?)" onclick={() => (ui.aide = true)}><Icone nom="clavier" /></button>
     <button
       class="btn-icone btn-theme"
       aria-label={theme.valeur === 'sombre' ? 'Passer en thème clair' : 'Passer en thème sombre'}

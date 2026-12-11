@@ -4,6 +4,7 @@
   import { taille } from '../lib/format.js';
   import { cibleDepot } from '../lib/fichiers.svelte.js';
   import { estAdmin, ouvrirAdmin } from '../lib/admin.svelte.js';
+  import { peutRefiler } from '../lib/partages.svelte.js';
   import Icone from './Icone.svelte';
 
   /** Icône d'un lieu, devinée d'après son nom. @param {string} nom */
@@ -68,6 +69,14 @@
           </button>
         </li>
       {/each}
+      {#if peutRefiler()}
+        <li class="seulement-etroit">
+          <button class="lieu" onclick={() => ((ui.tiroir = false), (ui.histo = true))}>
+            <Icone nom="comptoir" classe="lieu-ico" />
+            <span class="lieu-texte"><span>Refilé récemment</span></span>
+          </button>
+        </li>
+      {/if}
       <li>
         <button class='lieu' onclick={() => ((ui.tiroir = false), (ui.recus = true))}>
           <Icone nom='boite' classe='lieu-ico' />

@@ -4,6 +4,7 @@
   import Avatar from './Avatar.svelte';
   import BoutonCopier from './BoutonCopier.svelte';
   import Icone from './Icone.svelte';
+  import { ui } from '../lib/etat.svelte.js';
 
   /** « Refilé récemment » : les derniers liens, transferts et demandes. */
   const GROUPES = /** @type {const} */ ([
@@ -39,10 +40,11 @@
   }
 </script>
 
-<aside class="historique" aria-labelledby="titre-historique">
+<aside class="historique" class:ouvert={ui.histo} aria-labelledby="titre-historique">
   <div class="histo-tete">
     <h2 id="titre-historique">Refilé récemment</h2>
-    <button type="button" class="btn btn-s btn-fantome" onclick={() => ouvrirRefiler('lien')}>Tout voir</button>
+    <button type="button" class="btn btn-s btn-fantome" onclick={() => ((ui.histo = false), ouvrirRefiler('lien'))}>Tout voir</button>
+    <button type="button" class="btn-icone histo-fermer" aria-label="Fermer" onclick={() => (ui.histo = false)}><Icone nom="croix" /></button>
   </div>
   <p class="histo-sous">{compte(liensActifs, 'lien actif', 'liens actifs')} · {compte(transferts, 'transfert')}</p>
 

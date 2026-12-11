@@ -153,6 +153,8 @@ export const ui = $state({
   /** @type {{ x: number, y: number, titre?: string, entrees: EntreeMenu[], origine: HTMLElement | null } | null} */
   menu: null,
   tiroir: false,
+  /** « Refilé récemment » ouvert en tiroir (écrans étroits, où il n'a pas de colonne). */
+  histo: false,
   /** Incrémenté pour rendre le focus à la liste (après un dialogue, une navigation). */
   focusListe: 0,
   /** Incrémenté pour placer le curseur dans la recherche. */
