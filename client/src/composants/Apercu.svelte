@@ -8,6 +8,7 @@
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
   import ApercuPdf from './ApercuPdf.svelte';
+  import Lecteur from './Lecteur.svelte';
 
   /** Taille maximale lue pour un aperçu texte. */
   const LIMITE_TEXTE = 256 * 1024;
@@ -94,13 +95,16 @@
   /** @param {number} delta */
   function naviguer(delta) {
     const suivant = apercu.index + delta;
-    if (suivant >= 0 && suivant < apercu.fichiers.length) apercu.index = suivant;
+    if (suivant >= 0 && suivant < apercu.fichiers.length) {
+      apercu.debut = null;
+      apercu.index = suivant;
+    }
   }
 
   /** @param {KeyboardEvent} e */
   function touche(e) {
     const cible = /** @type {HTMLElement} */ (e.target);
-    if (cible.closest('video, audio, .apercu-texte, .pages')) return;
+    if (cible.closest('.lecteur, .apercu-texte, .pages')) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       naviguer(-1);
@@ -141,7 +145,7 @@
         <!-- svelte-ignore a11y_autofocus -->
         <button class="btn-icone" aria-label="Fermer l'aperçu (Échap)" onclick={fermerApercu} autofocus><Icone nom="croix" /></button>
       </div>
-      <div class="apercu-corps" class:apercu-media={cat === 'video'}>
+      <div class="apercu-corps" class:apercu-media={cat === 'video' || cat === 'audio'}>
         {#if apercu.index > 0}
           <button class="apercu-nav g" aria-label="Fichier précédent" onclick={() => naviguer(-1)}><Icone nom="chevron-g" /></button>
         {/if}
@@ -160,14 +164,9 @@
               }}
             />
           {:else if cat === 'video'}
-            <!-- svelte-ignore a11y_media_has_caption -->
-            <video class="apercu-video" src={urlContenu(fichier.racine, fichier.chemin)} controls autoplay preload="metadata"></video>
+            <Lecteur {fichier} debut={apercu.debut} />
           {:else if cat === 'audio'}
-            <div class="apercu-audio">
-              <span class="audio-pochette"><Icone nom="audio" /></span>
-              <p class="audio-nom">{fichier.nom.replace(/\.[^.]+$/, '')}</p>
-              <audio src={urlContenu(fichier.racine, fichier.chemin)} controls autoplay preload="metadata"></audio>
-            </div>
+            <Lecteur {fichier} audio />
           {:else if cat === 'pdf'}
             <ApercuPdf url={urlContenu(fichier.racine, fichier.chemin)} />
           {:else if cat === 'texte' || cat === 'code' || cat === 'markdown'}

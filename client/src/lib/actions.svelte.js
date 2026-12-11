@@ -7,6 +7,7 @@ import { ouvrirRefiler, peutRefiler } from './partages.svelte.js';
 import { mouvementReduit, toast, toastErreur, ui } from './etat.svelte.js';
 import { ex, parentDe, urlLieu } from './explorateur.svelte.js';
 import { cibleComptoir, voler } from './vol.js';
+import { ouvrirDetails } from './details.js';
 import { commencerRenommage, mettreALaCorbeille, peutRenommer, peutSupprimer, rangerVers } from './fichiers.svelte.js';
 
 /** @typedef {import('./explorateur.svelte.js').Element} Element */
@@ -23,10 +24,14 @@ export const apercu = $state({
   index: -1,
   /** @type {HTMLElement | null} */
   origine: null,
+  /** Instant de départ d'une vidéo (s), le temps d'une ouverture. */
+  /** @type {number | null} */
+  debut: null,
 });
 
-/** @param {Element} e */
-export function ouvrirApercu(e) {
+/** @param {Element} e @param {{ debut?: number | null }} [options] */
+export function ouvrirApercu(e, { debut = null } = {}) {
+  apercu.debut = debut;
   const fichiers = ex.elements.filter((x) => !x.dossier);
   const index = fichiers.findIndex((x) => x.cle === e.cle);
   apercu.origine = /** @type {HTMLElement | null} */ (document.activeElement);
@@ -162,6 +167,7 @@ export function entreesMenu(cibles) {
   if (un) {
     entrees.push('-');
     if (ex.recherche.active) entrees.push({ t: 'Afficher dans son dossier', i: 'dossier', faire: () => retrouver(un) });
+    entrees.push({ t: 'Tous les détails', i: 'info', k: 'I', faire: () => ouvrirDetails(un) });
     entrees.push({ t: 'Copier le chemin', i: 'copier', faire: () => copierChemin(un) });
     entrees.push({ t: "Copier l'adresse dans Refile", i: 'lien', faire: () => copierLienInterne(un) });
   }

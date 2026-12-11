@@ -47,7 +47,14 @@
   const nomRacine = (/** @type {string} */ id) => adm.resume?.racines.find((r) => r.id === id)?.nom ?? id;
 
   $effect(() => {
-    if (!sel && racines.length > 0) choisir(racines[0].id, '/');
+    if (racines.length === 0) return;
+    const demande = adm.droitsCible;
+    if (demande) {
+      adm.droitsCible = null;
+      choisir(demande.racine, demande.chemin);
+    } else if (!sel) {
+      choisir(racines[0].id, '/');
+    }
   });
 
   /** @param {string} racine @param {string} chemin */

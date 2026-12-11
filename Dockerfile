@@ -41,8 +41,9 @@ FROM node:22-bookworm-slim
 
 # tini : vrai PID 1, les signaux d'arrêt arrivent au serveur (fermeture propre
 # de SQLite). gosu : le point d'entrée abandonne root après avoir ajusté /data.
+# ffmpeg : images des vidéos et son converti pour le navigateur.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends tini gosu ca-certificates \
+ && apt-get install -y --no-install-recommends tini gosu ca-certificates ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
 # Version affichée dans l'interface, fournie par le workflow de publication.

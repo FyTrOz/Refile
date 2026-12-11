@@ -1,6 +1,7 @@
 <script>
   import { aMiniature, categorie, extension } from '../../../src/commun/types.js';
-  import { urlMiniature } from '../lib/api.js';
+  import { urlImageMedia, urlMiniature } from '../lib/api.js';
+  import { capacites } from '../lib/capacites.svelte.js';
   import { teinte } from '../lib/format.js';
   import Icone from './Icone.svelte';
 
@@ -26,6 +27,8 @@
   const h = $derived(element.dossier ? 150 + (teinte(element.nom) % 20) : TEINTES[cat] ?? 35);
   const ext = $derived(element.dossier ? '' : extension(element.nom).slice(0, 4).toUpperCase());
   const avecMiniature = $derived(miniature && !element.dossier && !echec && aMiniature(element.nom));
+  // Image du film (ffmpeg), dans l'explorateur seulement.
+  const imageVideo = $derived(miniature && !source && !element.dossier && !echec && capacites.medias && cat === 'video');
 </script>
 
 {#if element.dossier}
@@ -40,6 +43,18 @@
       draggable="false"
       onerror={() => (echec = true)}
     />
+  </span>
+{:else if imageVideo}
+  <span class="vg vg-photo vg-film" style:--h={h}>
+    <img
+      src={urlImageMedia(element.racine, element.chemin, element.modifie)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      onerror={() => (echec = true)}
+    />
+    <Icone nom="lecture" />
   </span>
 {:else if cat === 'video'}
   <span class="vg vg-video" style:--h={h}><Icone nom="lecture" /><span class="vg-ext">{ext}</span></span>
