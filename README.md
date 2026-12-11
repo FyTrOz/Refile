@@ -6,7 +6,7 @@ Le principe : **le comptoir**. On y pose des fichiers venus de n'importe quel do
 
 ## Fonctionnalités
 
-Disponibles (version 0.1) :
+Disponibles :
 
 - **Premier lancement guidé** : création du compte administrateur depuis le réseau local, ou avec un code affiché dans les journaux du conteneur.
 - **Connexion** : mots de passe Argon2id, cookie de session `HttpOnly` / `SameSite=Lax` (et `Secure` en https), protection CSRF, blocage après plusieurs échecs, double authentification TOTP facultative (QR code, protection contre le rejeu).
@@ -14,10 +14,14 @@ Disponibles (version 0.1) :
 - **Recherche** instantanée dans tous les lieux (index SQLite FTS5, insensible aux accents), filtrée par les droits.
 - **Aperçus** : images (miniatures WebP mises en cache), vidéo et audio en streaming (requêtes Range), PDF (pdf.js), texte, code coloré, Markdown nettoyé.
 - **Comptoir** : poser au clavier (`C`), au glisser-déposer ou depuis le menu ; retrouver l'origine d'un fichier ; **télécharger en zip** à la volée, sans fichier temporaire.
+- **Envoi de fichiers** : glisser des fichiers ou des dossiers entiers depuis le bureau, ou bouton « Envoyer ici ». Protocole tus : envoi par morceaux, repris après une coupure ou un rechargement de la page, date d'origine conservée, jamais d'écrasement (« photo (2).jpg »).
+- **Gestion des fichiers** : nouveau dossier (`N`), renommer sur place (`F2`), déplacer et copier (choix du dossier dans un arbre, glisser sur un dossier, le fil d'Ariane ou un lieu, `Ctrl` pour copier), corbeille (`Suppr`) avec restauration. Chaque action propose « Annuler ».
+- **Droits appliqués partout** : héritage par dossier, déplacer exige « supprimer » sur tout le contenu, copier ne prend que ce qui est lisible ; les droits d'un dossier le suivent quand il est renommé ou déplacé.
+- **Quotas** par compte (ce qu'il a envoyé ou copié), affichés dans la barre des lieux.
 - **Palette de commandes** (`Ctrl K`) et raccourcis partout (`?` pour la liste).
 - Thème clair et sombre, mouvement réduit respecté, interface mobile (le comptoir devient une feuille).
 
-Prévu ensuite : envoi de fichiers et gestion (lot 2), liens de partage, transferts et dépôts publics (lot 3), administration des comptes, groupes et droits par dossier (lot 4).
+Prévu ensuite : liens de partage, transferts et dépôts publics (lot 3), administration des comptes, groupes et droits par dossier (lot 4).
 
 ## Sécurité
 
@@ -25,6 +29,7 @@ Prévu ensuite : envoi de fichiers et gestion (lot 2), liens de partage, transfe
 - Un fichier n'est jamais interprété par le navigateur : liste blanche de types affichables, `Content-Disposition: attachment` pour le reste, `X-Content-Type-Options: nosniff`, CSP `sandbox` sur les contenus.
 - En-têtes stricts sur l'application (CSP sans script ni style en ligne, `frame-ancestors 'none'`, HSTS en https), limitation de débit sur la connexion et l'installation.
 - Ce qu'un compte n'a pas le droit de voir répond 404, comme s'il n'existait pas.
+- Envois : session et jeton CSRF exigés, un envoi n'est accessible qu'à son auteur, droits, nom, taille et quota vérifiés à la création puis à la fin. Les fichiers en cours (`.refile-envois`) et la corbeille (`.refile-corbeille`) sont invisibles et inaccessibles.
 
 ## Variables d'environnement
 
@@ -42,6 +47,10 @@ Toutes sont décrites dans [`.env.example`](.env.example). Les principales :
 | `REFILE_CONNEXION_ESSAIS` / `REFILE_CONNEXION_BLOCAGE_MINUTES` | Blocage après échecs de connexion. | `5` / `15` |
 | `REFILE_INDEX_MINUTES` | Rythme de réindexation de la recherche (0 = au démarrage seulement). | `60` |
 | `REFILE_MONTRER_CACHES` | Afficher les fichiers cachés (`.nom`). | `false` |
+| `REFILE_CORBEILLE_JOURS` | Jours avant que la corbeille se vide d'elle-même. | `30` |
+| `REFILE_ENVOI_MORCEAU_MO` | Taille des morceaux d'un envoi (Mo). | `8` |
+| `REFILE_ENVOI_TAILLE_MAX_MO` | Taille maximale d'un fichier envoyé (Mo, 0 = sans limite). | `0` |
+| `REFILE_QUOTA_DEFAUT_GO` | Quota des comptes non administrateurs (Go, 0 = sans limite). | `0` |
 | `SESSION_DUREE_JOURS` | Durée d'une session « Rester connecté ». | `30` |
 | `REFILE_JOURNAL` | Niveau des journaux : `debug`, `info`, `avertissement`, `erreur`. | `info` |
 | `PUID` / `PGID` | Utilisateur du conteneur (Unraid : `99` / `100`). | `1000` / `1000` |
@@ -52,7 +61,7 @@ L'image `ghcr.io/fytroz/refile/refile` est construite par GitHub Actions à chaq
 
 1. **Accès au registre** : l'hôte est déjà authentifié sur `ghcr.io` (jeton `read:packages`). Sinon : `echo <JETON> | docker login ghcr.io -u fytroz --password-stdin`.
 2. **Dossier de données** : `/mnt/user/appdata/refile` (créé automatiquement au premier démarrage).
-3. **Stack** : dans Compose Manager, créer une stack `refile` avec le contenu de [`docker-compose.yml`](docker-compose.yml). Adapter les lignes de volumes `/mnt/user/<partage>:/srv/<partage>:ro` aux partages réels.
+3. **Stack** : dans Compose Manager, créer une stack `refile` avec le contenu de [`docker-compose.yml`](docker-compose.yml). Adapter les lignes de volumes `/mnt/user/<partage>:/srv/<partage>:ro` aux partages réels ; retirer `:ro` (et déclarer `:rw` dans `REFILE_RACINES`) pour les partages où l'on peut envoyer et modifier.
 4. **Fichier `.env` de la stack** (à partir de `.env.example`) :
    ```env
    SESSION_SECRET=<64 caractères hexadécimaux>
@@ -88,7 +97,7 @@ Après `npm run build`, relancer le serveur : il recense les fichiers de l'inter
 
 ### Architecture
 
-- **Serveur** : Node.js 22, Express 5 (ESM), SQLite (`better-sqlite3`, FTS5), `argon2`, `sharp` pour les miniatures, `archiver` pour les zip.
+- **Serveur** : Node.js 22, Express 5 (ESM), SQLite (`better-sqlite3`, FTS5), `argon2`, `sharp` pour les miniatures, `archiver` pour les zip, serveur tus maison pour les envois (droits, CSRF et quotas sous contrôle).
 - **Interface** : Svelte 5 et Vite, servie en statique par Express ; polices Figtree et Cascadia Mono auto-hébergées.
 - **Conteneur** : `node:22-bookworm-slim`, `tini` et `gosu`, utilisateur non root, `HEALTHCHECK` sur `/api/sante`.
 
