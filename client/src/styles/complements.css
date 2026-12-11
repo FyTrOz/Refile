@@ -47,9 +47,9 @@
 .cx-illu .gens .scene-a4 { --h: 200; animation-delay: 570ms; }
 .cx-illu .gens .avatar .ico { width: 20px; height: 20px; }
 
-/* ---------- Grille de l'application : pas d'historique au lot 1 ---------- */
-.app { grid-template-columns: var(--l-lieux) minmax(0, 1fr); }
-@media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+/* ---------- Grille : sans historique pour un invité ---------- */
+.app.sans-histo { grid-template-columns: var(--l-lieux) minmax(0, 1fr); }
+@media (max-width: 900px) { .app.sans-histo { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- En-tête ---------- */
 .recherche-attente {
@@ -102,9 +102,8 @@
 
 /* ---------- Comptoir ---------- */
 @media (min-width: 601px) {
-  .comptoir .plateau { grid-row: 1 / -1; }
+  .comptoir:not(:has(.personnes)) .plateau { grid-row: 1 / -1; }
 }
-.comptoir-bientot { grid-column: 1 / -1; font-size: 11.5px; color: var(--comptoir-encre-2); text-align: center; margin-top: 2px; }
 .comptoir-bas .btn[aria-disabled="true"] { opacity: .5; }
 .objet .vg-photo img { border-radius: 9px; }
 
@@ -206,3 +205,48 @@
 /* ---------- Quota de l'utilisateur ---------- */
 .quota-perso { display: block; margin: 10px 0 6px; font-variant-numeric: tabular-nums; }
 .lieux-pied .quota-perso .jauge { display: block; margin: 6px 0 0; }
+
+/* ---------- Refiler : comptoir déplié, historique, partages reçus ---------- */
+.lot-note { margin-top: 12px; }
+.lien-note { margin: 8px 0 22px; }
+.lien-boite { min-height: 52px; }
+.lien-attente { color: var(--encre-3); font-weight: 500; }
+.lien-gestes { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+.lien-emails { margin-top: 12px; }
+.liens-titre { margin-top: 26px; }
+.partages-liste { display: flex; flex-direction: column; gap: 8px; }
+.partage-t { min-width: 0; flex: 1; }
+.partage-t b, .partage-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-attente { color: var(--encre-3); min-height: 200px; align-content: center; justify-items: center; text-align: center; }
+.qr-attente .ico { width: 48px; height: 48px; }
+.email-puce.invalide { border-color: var(--danger); color: var(--danger); }
+.fm-intro { margin: 0 0 16px; }
+.fm-dossier { width: 100%; justify-content: flex-start; }
+.fm-dossier span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demande-el.choisie { border-color: var(--accent); }
+.fin-lien { margin-top: 14px; }
+.fin-mot { margin: 14px 0 0; }
+.fin-gestes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.histo-el.inactif { opacity: .6; }
+.histo-vide { margin-top: 12px; }
+.recu-mot { font-style: italic; }
+
+/* ---------- Pages publiques ---------- */
+.pub-main { display: contents; }
+.pub-attente { flex: 1; min-height: 50vh; }
+.pub-scene-seule { grid-template-columns: minmax(0, 1fr); }
+.pub-scene-seule .depot-merci h1 { font-size: 34px; }
+.depot-cote { padding-bottom: 36px; }
+.depot-fin { width: 100%; margin-top: 16px; }
+.pub-el-t { min-width: 0; }
+.pub-el.absent { opacity: .55; }
+.pub-fichiers h2 .btn-icone { align-self: center; }
+.lien-texte { all: unset; cursor: pointer; display: block; max-width: 100%; }
+.lien-texte:hover b { text-decoration: underline; }
+.lien-texte:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.pub-fin .cadenas .ico { width: 40px; height: 40px; }
+a.btn { text-decoration: none; }
+.ecran-public { overflow-x: hidden; }
+.fin-transfert { align-content: start; padding-top: 24px; }
+.fin-transfert .lien-boite { width: 100%; max-width: 520px; }
+.zone-ajout .btn .ico { width: 16px; height: 16px; color: inherit; }

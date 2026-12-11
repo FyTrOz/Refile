@@ -18,6 +18,8 @@
       titre: 'Le comptoir',
       lignes: [
         ['Poser la sélection', ['C']],
+        ['Créer un lien', ['L']],
+        ['Transférer', ['T']],
         ['Vider le comptoir', ['Maj', 'C']],
         ['Retrouver un objet posé', ['Entrée']],
         ['Retirer un objet posé', ['Suppr']],

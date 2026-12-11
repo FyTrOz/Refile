@@ -76,12 +76,13 @@ export function lireRacines(brut) {
 
 export function chargerConfig(env = process.env) {
   const dossierDonnees = path.resolve(RACINE_PROJET, texte(env, 'REFILE_DOSSIER_DONNEES', 'data'));
-  const urlPublique = texte(env, 'REFILE_URL_PUBLIQUE', 'http://127.0.0.1:3000').replace(/\/+$/, '');
+  const port = entier(env, 'PORT', 3000);
+  const urlPublique = texte(env, 'REFILE_URL_PUBLIQUE', `http://127.0.0.1:${port}`).replace(/\/+$/, '');
   const enProduction = env.NODE_ENV === 'production';
 
   return {
     enProduction,
-    port: entier(env, 'PORT', 3000),
+    port,
     hote: texte(env, 'HOST', '127.0.0.1'),
     derriereProxy: booleen(env, 'REFILE_DERRIERE_PROXY', false),
     urlPublique,

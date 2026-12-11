@@ -47,6 +47,10 @@ export default defineConfig({
     // Rien en data: (les polices doivent venir de 'self' pour la CSP).
     assetsInlineLimit: 0,
     reportCompressedSize: false,
+    // Deux entrées : l'application, et les pages publiques (/r, /t, /d), plus légères.
+    rollupOptions: {
+      input: { index: path.resolve('client/index.html'), public: path.resolve('client/public.html') },
+    },
   },
   server: {
     host: '127.0.0.1',
