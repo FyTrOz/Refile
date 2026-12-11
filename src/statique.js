@@ -57,10 +57,19 @@ export function servirInterface(dossier) {
     });
   }
   const accueil = fichiers.get('/index.html');
+  // Pages publiques d'un partage : /r/<jeton> (lien), /t/<jeton> (transfert), /d/<jeton> (demande).
+  const publique = fichiers.get('/public.html');
+  const PAGE_PUBLIQUE = /^\/[rtd]\/[A-Za-z0-9_-]{22}\/?$/;
 
   return (req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     let entree = fichiers.get(req.path);
+    if (!entree && publique && PAGE_PUBLIQUE.test(req.path)) {
+      entree = publique;
+      // Le jeton est dans l'adresse : jamais transmis à un autre site, jamais indexé.
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     if (!entree) {
       // Fichier d'une ancienne version : 404 franc. Toute autre adresse est
       // une page de l'application (/f/photos/2026…), servie par index.html.

@@ -13,17 +13,21 @@ import { routesCompte } from './routes/compte.js';
 import { routesComptoir } from './routes/comptoir.js';
 import { routesFichiers } from './routes/fichiers.js';
 import { routesOperations } from './routes/operations.js';
+import { routesPartages } from './routes/partages.js';
+import { routesPubliques } from './routes/publiques.js';
 import { routesTeleversements } from './routes/televersements.js';
 import { ErreurChemin, Racines } from './securite/chemins.js';
 import { entetes } from './securite/entetes.js';
 import { creerChiffreur } from './securite/jetons.js';
 import { creerSessions } from './securite/session.js';
 import { creerActivite } from './services/activite.js';
+import { creerCourriel } from './services/courriel.js';
 import { creerDroits } from './services/droits.js';
 import { creerExplorateur } from './services/explorateur.js';
 import { creerIndex } from './services/index-fichiers.js';
 import { creerMiniatures } from './services/miniatures.js';
 import { creerOperations } from './services/operations.js';
+import { creerPartages } from './services/partages.js';
 import { creerQuotas } from './services/quotas.js';
 import { creerTaches } from './services/taches.js';
 import { creerTeleversements } from './services/televersements.js';
@@ -54,11 +58,13 @@ export async function creerContexte(config, db) {
     activite: creerActivite({ db }),
     sessions: creerSessions({ db, config }),
     chiffreur: creerChiffreur(config.sessionSecret),
+    courriel: creerCourriel({ config }),
     codeInstallation: installationRequise ? (config.codeInstallation || codeAleatoire()).toUpperCase() : null,
   };
   const operations = creerOperations(base);
-  const televersements = creerTeleversements(base);
-  return { ...base, operations, televersements, taches: creerTaches({ operations, televersements }) };
+  const partages = creerPartages(base);
+  const televersements = creerTeleversements({ ...base, partages });
+  return { ...base, operations, partages, televersements, taches: creerTaches({ operations, televersements, partages }) };
 }
 
 function journalHttp(req, res, next) {
@@ -125,6 +131,8 @@ export function creerApp(ctx) {
   api.use('/compte', routesCompte(ctx));
   api.use('/comptoir', routesComptoir(ctx));
   api.use('/televersements', routesTeleversements(ctx));
+  api.use('/public', routesPubliques(ctx));
+  api.use(routesPartages(ctx));
   api.use(routesFichiers(ctx));
   api.use(routesOperations(ctx));
   api.use((req, res) => res.status(404).json({ erreur: 'Route inconnue.' }));

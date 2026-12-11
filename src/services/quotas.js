@@ -2,7 +2,8 @@
 // Refile : quotas d'envoi.
 //
 // Le quota borne ce qu'un compte ajoute sur le serveur : fichiers envoyés et
-// copies, encore présents (corbeille comprise), plus les envois en cours.
+// copies, encore présents (corbeille comprise), fichiers de ses transferts
+// pas encore effacés, plus les envois en cours.
 //   - quota_octets du compte s'il est défini (réglé par l'administration) ;
 //   - sinon REFILE_QUOTA_DEFAUT_GO pour les comptes non administrateurs ;
 //   - sinon illimité.
@@ -15,6 +16,10 @@ export function creerQuotas({ db, config }) {
   const compte = db.prepare('SELECT role, quota_octets FROM utilisateurs WHERE id = ?');
   const ajoutes = db.prepare('SELECT COALESCE(SUM(taille), 0) AS n FROM envois WHERE utilisateur_id = ?');
   const enCours = db.prepare('SELECT COALESCE(SUM(taille), 0) AS n FROM televersements WHERE utilisateur_id = ?');
+  const transferts = db.prepare(`
+    SELECT COALESCE(SUM(f.taille), 0) AS n FROM transfert_fichiers f JOIN partages p ON p.id = f.partage_id
+    WHERE p.auteur_id = ? AND p.purge_le IS NULL
+  `);
   const inserer = db.prepare('INSERT INTO envois (utilisateur_id, racine, chemin, taille, quand) VALUES (?, ?, ?, ?, ?)');
   const lignesDe = db.prepare('SELECT id, chemin FROM envois WHERE racine = ?');
   const indexe = db.prepare('SELECT 1 FROM index_fichiers WHERE racine = ? AND chemin = ?');
@@ -31,7 +36,7 @@ export function creerQuotas({ db, config }) {
   function etat(utilisateurId) {
     return {
       limite: limite(utilisateurId),
-      utilise: ajoutes.get(utilisateurId).n + enCours.get(utilisateurId).n,
+      utilise: ajoutes.get(utilisateurId).n + transferts.get(utilisateurId).n + enCours.get(utilisateurId).n,
     };
   }
 

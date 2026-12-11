@@ -1,7 +1,7 @@
 // =============================================================================
 // Refile : tâches de fond. Peu après le démarrage puis toutes les heures :
 // corbeille vidée de ce qui a dépassé REFILE_CORBEILLE_JOURS, envois
-// abandonnés nettoyés.
+// abandonnés nettoyés, transferts expirés ou révoqués effacés.
 // =============================================================================
 
 import { journal } from '../journal.js';
@@ -9,7 +9,7 @@ import { journal } from '../journal.js';
 const log = journal('taches');
 const PERIODE_MS = 3600_000;
 
-export function creerTaches({ operations, televersements }) {
+export function creerTaches({ operations, televersements, partages }) {
   let depart = null;
   let minuteur = null;
   let enCours = null;
@@ -26,6 +26,11 @@ export function creerTaches({ operations, televersements }) {
         await televersements.purger();
       } catch (erreur) {
         log.erreur('nettoyage des envois', erreur);
+      }
+      try {
+        await partages.purger();
+      } catch (erreur) {
+        log.erreur('purge des transferts', erreur);
       }
     })().finally(() => {
       enCours = null;

@@ -28,8 +28,9 @@ function nomLibre(nom, pris) {
     return nom;
   }
   const point = nom.lastIndexOf('.');
-  const base = point > 0 ? nom.slice(0, point) : nom;
-  const ext = point > 0 ? nom.slice(point) : '';
+  const avecExt = point > nom.lastIndexOf('/') + 1;
+  const base = avecExt ? nom.slice(0, point) : nom;
+  const ext = avecExt ? nom.slice(point) : '';
   for (let i = 2; ; i += 1) {
     const essai = `${base} (${i})${ext}`;
     if (!pris.has(essai.toLowerCase())) {
@@ -45,14 +46,10 @@ export function disposition(type, nom) {
   return `${type}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(nom)}`;
 }
 
-/**
- * Écrit dans `res` un zip des éléments déjà ouverts (explorateur.ouvrir).
- * Renvoie le nombre de fichiers ajoutés.
- */
-export async function envoyerZip({ res, explorateur, droits, elements, nomArchive }) {
+/** Archive branchée sur la réponse, abandonnée si le client part. */
+function ouvrirArchive(res, nomArchive) {
   const archive = new ZipArchive({ zlib: { level: 6 } });
   const controleur = new AbortController();
-  let fichiers = 0;
 
   res.setHeader('Content-Type', 'application/zip');
   res.setHeader('Content-Disposition', disposition('attachment', nomArchive));
@@ -71,7 +68,16 @@ export async function envoyerZip({ res, explorateur, droits, elements, nomArchiv
     res.destroy(erreur);
   });
   archive.pipe(res);
+  return { archive, controleur };
+}
 
+/**
+ * Écrit dans `res` un zip des éléments déjà ouverts (explorateur.ouvrir).
+ * Renvoie le nombre de fichiers ajoutés.
+ */
+export async function envoyerZip({ res, explorateur, droits, elements, nomArchive }) {
+  const { archive, controleur } = ouvrirArchive(res, nomArchive);
+  let fichiers = 0;
   const pris = new Set();
   for (const e of elements) {
     if (controleur.signal.aborted) break;
@@ -101,4 +107,19 @@ export async function envoyerZip({ res, explorateur, droits, elements, nomArchiv
   }
   if (!controleur.signal.aborted) await archive.finalize();
   return fichiers;
+}
+
+/**
+ * Zip d'une liste de fichiers : { reel, nom (« Dossier/photo.jpg » permis),
+ * modifie }. Pour les transferts, stockés sous des noms neutres.
+ */
+export async function envoyerZipListe({ res, fichiers, nomArchive }) {
+  const { archive, controleur } = ouvrirArchive(res, nomArchive);
+  const pris = new Set();
+  for (const f of fichiers) {
+    if (controleur.signal.aborted) break;
+    const nom = nomLibre(f.nom, pris);
+    archive.file(f.reel, { name: nom, date: new Date(f.modifie ?? Date.now()), store: stocker(nom) });
+  }
+  if (!controleur.signal.aborted) await archive.finalize();
 }
