@@ -58,7 +58,8 @@ Explorateur de fichiers, gestion des droits et partage façon WeTransfer, auto-h
 
 * **État :** lot 1 livré (squelette, Docker, CI, installation, connexion + TOTP, explorateur en lecture, aperçus, zip, palette, comptoir). Lot 2 livré (envoi tus reprenable, nouveau dossier, renommer, déplacer, copier, corbeille, droits sur chaque action, quotas). Prochain : lot 3 (liens de partage, transferts, dépôts publics), après validation de l'utilisateur.
 * **Dossiers internes :** `.refile-corbeille` et `.refile-envois` en haut de chaque racine, cachés et inaccessibles (`src/securite/chemins.js`). Les règles de droits, le comptoir et les quotas suivent les éléments renommés ou déplacés.
-* **Maquette retenue :** `maquettes/09-comptoir/` (« Le Comptoir »). Le signe (feuille sur un comptoir, carré sarcelle) et le wordmark « Re:File » sont à conserver tels quels. Elle est la référence visuelle et UX de l'application.
+* **Maquette retenue :** `maquettes/09-comptoir/` (« Le Comptoir »), référence visuelle et UX de l'application.
+* **Marque :** celle de `maquettes/index.html`, à conserver telle quelle : R ambre (`#f2b84b`, trait arrondi, point) sur un carré couleur d'encre (crème en thème sombre, presque noir en thème clair), wordmark « Re:File » en 600 avec les deux-points ambre (`#9a5b00` en thème clair). Composant `client/src/composants/Marque.svelte`, icône `client/public/favicon.svg`.
 * **Plan technique :** `docs/plan-technique.md` (stack, arborescence, schéma SQLite, modèle de droits, lots).
 * **Stack :** Node.js 22 + Express 5 (ESM), SQLite via better-sqlite3 (FTS5), argon2, otplib, helmet, sharp, archiver ; front Svelte 5 (runes) + Vite 8, servi en statique par Express ; un seul conteneur.
 * **Arborescence :**
