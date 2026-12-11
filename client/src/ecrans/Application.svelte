@@ -1,0 +1,110 @@
+<script>
+  import { onMount } from 'svelte';
+
+  import { comptoir } from '../lib/comptoir.svelte.js';
+  import { basculerTheme, toastErreur, ui } from '../lib/etat.svelte.js';
+  import { ex, lireUrl } from '../lib/explorateur.svelte.js';
+  import { apercu, poser } from '../lib/actions.svelte.js';
+  import Tete from '../composants/Tete.svelte';
+  import Lieux from '../composants/Lieux.svelte';
+  import Explorateur from '../composants/Explorateur.svelte';
+  import Comptoir from '../composants/Comptoir.svelte';
+  import Apercu from '../composants/Apercu.svelte';
+  import Palette from '../composants/Palette.svelte';
+  import Aide from '../composants/Aide.svelte';
+  import Compte from '../composants/Compte.svelte';
+  import Menu from '../composants/Menu.svelte';
+
+  onMount(() => {
+    const { racine, chemin } = lireUrl();
+    Promise.all([ex.chargerRacines(), comptoir.charger()])
+      .catch(toastErreur)
+      .finally(() => ex.ouvrir(racine, chemin, { historique: 'replace' }));
+    const surRetour = () => {
+      const lieu = lireUrl();
+      ex.ouvrir(lieu.racine, lieu.chemin, { historique: null });
+    };
+    addEventListener('popstate', surRetour);
+    return () => removeEventListener('popstate', surRetour);
+  });
+
+  const dialogueOuvert = () => ui.palette || ui.aide || ui.compte || apercu.index >= 0 || ui.menu !== null;
+
+  /** @param {EventTarget | null} cible */
+  function estSaisie(cible) {
+    const el = /** @type {HTMLElement | null} */ (cible);
+    return Boolean(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
+  }
+
+  /** Raccourcis valables partout (la liste gère ses propres flèches). @param {KeyboardEvent} e */
+  function surTouche(e) {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      ui.menu = null;
+      ui.palette = !ui.palette;
+      return;
+    }
+    if (dialogueOuvert() || e.defaultPrevented) return;
+    if (estSaisie(e.target)) return;
+    if (e.altKey && e.key === 'ArrowUp') {
+      e.preventDefault();
+      ex.remonter();
+      return;
+    }
+    if (mod || e.altKey) return;
+    switch (e.key) {
+      case '/':
+        e.preventDefault();
+        ui.focusRecherche += 1;
+        break;
+      case '?':
+        e.preventDefault();
+        ui.aide = true;
+        break;
+      case 'D':
+        if (e.shiftKey) basculerTheme();
+        break;
+      case 'C':
+        if (e.shiftKey) comptoir.vider();
+        break;
+      case 'c':
+        poser(ex.cibles());
+        break;
+      case 'g':
+      case 'G':
+        ex.changerVue(ex.vue === 'liste' ? 'grille' : 'liste');
+        break;
+      case 'Backspace':
+        e.preventDefault();
+        ex.remonter();
+        break;
+      case 'Escape':
+        if (ui.tiroir) ui.tiroir = false;
+        else if (ex.recherche.active) ex.fermerRecherche();
+        else ex.deselectionner();
+        break;
+      default:
+    }
+  }
+</script>
+
+<svelte:window onkeydown={surTouche} />
+
+<div class="app">
+  <Tete />
+  <Lieux />
+  {#if ui.tiroir}
+    <div class="voile-tiroir" aria-hidden="true" onclick={() => (ui.tiroir = false)}></div>
+  {/if}
+  <main class="centre" id="centre" tabindex="-1">
+    <Explorateur />
+  </main>
+  <Comptoir />
+</div>
+
+<Apercu />
+<Palette />
+<Aide />
+<Compte />
+<Menu />
