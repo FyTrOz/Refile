@@ -12,12 +12,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import {
-  DOSSIER_CORBEILLE,
   ErreurChemin,
   cheminRelatif,
+  dansInterne,
   estDans,
+  estInterne,
   joindre,
+  nomDe,
   normaliserChemin,
+  parentDe,
   resoudre,
 } from '../securite/chemins.js';
 
@@ -55,7 +58,7 @@ export function creerExplorateur({ racines, config }) {
   /** Un nom d'entrée de dossier à montrer ? */
   function nomAffichable(nom, cheminParent) {
     if (CONTROLE.test(nom) || nom.includes('\\')) return false;
-    if (cheminParent === '/' && nom.toLowerCase() === DOSSIER_CORBEILLE) return false;
+    if (cheminParent === '/' && estInterne(nom)) return false;
     if (!config.montrerCaches && nom.startsWith('.')) return false;
     return true;
   }
@@ -85,6 +88,66 @@ export function creerExplorateur({ racines, config }) {
     return { racine, chemin, reel, cheminReel, stat, droits: effectifs };
   }
 
+  /**
+   * Dossier de destination d'une création, d'un envoi, d'un déplacement ou
+   * d'une copie : il doit exister et porter le droit demandé.
+   */
+  async function ouvrirDossier(droits, racineId, cheminBrut, droit = 'ecrire') {
+    const o = await ouvrir(droits, racineId, cheminBrut);
+    if (!o.stat.isDirectory()) throw new ErreurChemin("La destination n'est pas un dossier.", 400);
+    if (!o.droits[droit]) {
+      throw new ErreurChemin(
+        o.racine.lectureSeule ? `« ${o.racine.nom} » est en lecture seule.` : 'Vous ne pouvez pas modifier ce dossier.',
+        403,
+      );
+    }
+    return o;
+  }
+
+  /**
+   * Élément à modifier (renommer, déplacer, mettre à la corbeille) : l'entrée
+   * elle-même, dans un dossier parent confiné. Un lien symbolique est pris
+   * comme lien, jamais suivi : c'est lui qui est renommé ou déplacé, pas sa cible.
+   * `cheminDisque` est son chemin réel dans la racine (il diffère de `chemin`
+   * si un dossier parent est un lien interne) : les tables suivent celui-là.
+   */
+  async function ouvrirEntree(droits, racineId, cheminBrut) {
+    const racine = racines.get(racineId);
+    const chemin = normaliserChemin(cheminBrut);
+    if (chemin === '/') throw new ErreurChemin("Une racine ne se modifie pas depuis l'explorateur.", 400);
+    if (!droits.peutLire(racine.id, chemin)) throw new ErreurChemin('Introuvable.', 404);
+    const nom = nomDe(chemin);
+    const parent = await resoudre(racine, parentDe(chemin));
+    const cheminDisque = joindre(parent.cheminReel, nom);
+    if (cheminDisque !== chemin && !droits.peutLire(racine.id, cheminDisque)) throw new ErreurChemin('Introuvable.', 404);
+    if (!nomAffichable(nom, parent.cheminReel)) throw new ErreurChemin('Introuvable.', 404);
+
+    const absolu = path.join(parent.reel, nom);
+    let stat;
+    try {
+      stat = await fs.lstat(absolu);
+    } catch {
+      throw new ErreurChemin('Introuvable.', 404);
+    }
+    let dossier = stat.isDirectory();
+    const lien = stat.isSymbolicLink();
+    if (lien) {
+      // Même règle que la liste : un lien qui sort de la racine n'existe pas.
+      let cible;
+      try {
+        cible = await fs.realpath(absolu);
+      } catch {
+        throw new ErreurChemin('Introuvable.', 404);
+      }
+      if (!estDans(racine.reel, cible) || dansInterne(racine, cible)) throw new ErreurChemin('Introuvable.', 404);
+      if (!droits.enfantVisible(racine.id, cheminRelatif(racine, cible))) throw new ErreurChemin('Introuvable.', 404);
+      dossier = (await fs.stat(cible)).isDirectory();
+    } else if (!dossier && !stat.isFile()) {
+      throw new ErreurChemin('Introuvable.', 404);
+    }
+    return { racine, chemin, cheminDisque, nom, parentReel: parent.reel, cheminParentDisque: parent.cheminReel, absolu, stat, lien, dossier };
+  }
+
   /** Une entrée de dossier → élément de liste, ou null si elle doit rester cachée. */
   async function decrire(droits, racine, cheminParent, dossierReel, entree, parentLisible, passages) {
     const nom = entree.name;
@@ -102,7 +165,7 @@ export function creerExplorateur({ racines, config }) {
       } catch {
         return null;
       }
-      if (!estDans(racine.reel, reel) || estDans(path.join(racine.reel, DOSSIER_CORBEILLE), reel)) return null;
+      if (!estDans(racine.reel, reel) || dansInterne(racine, reel)) return null;
       const cheminReel = cheminRelatif(racine, reel);
       if (!droits.enfantVisible(racine.id, cheminReel)) return null;
     }
@@ -222,5 +285,5 @@ export function creerExplorateur({ racines, config }) {
     return resultat;
   }
 
-  return { ouvrir, lister, parcourir, listerRacines };
+  return { ouvrir, ouvrirDossier, ouvrirEntree, lister, parcourir, listerRacines, nomAffichable };
 }

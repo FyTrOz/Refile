@@ -145,3 +145,29 @@ describe('traversée', () => {
     assert.equal(d.enfantVisible('photos', '/prive'), false);
   });
 });
+
+describe('droits sur un sous-arbre (déplacer, corbeille)', () => {
+  test('une règle plus profonde qui retire le droit bloque tout le dossier', () => {
+    const famille = groupe('famille', alice);
+    ajouterDroit(db, 'photos', '/2026', 'utilisateur', alice.id, { lire: true, supprimer: true });
+    ajouterDroit(db, 'photos', '/2026/privé', 'groupe', famille, { lire: true });
+    const d = moteur.pour(alice);
+    assert.equal(d.effectifs('photos', '/2026').supprimer, true);
+    assert.equal(d.sousArbre('photos', '/2026', 'supprimer'), false, '/2026/privé ne se supprime pas');
+    assert.equal(d.sousArbre('photos', '/2026/autre', 'supprimer'), true);
+    assert.equal(d.sousArbre('photos', '/2026/privé', 'lire'), true);
+  });
+
+  test('admin : tout, sauf sur une racine en lecture seule', () => {
+    const d = moteur.pour(admin);
+    assert.equal(d.sousArbre('photos', '/x', 'supprimer'), true);
+    assert.equal(d.sousArbre('medias', '/x', 'supprimer'), false);
+  });
+
+  test('les règles d’un élément à la corbeille sont sans effet', () => {
+    ajouterDroit(db, 'photos', '/.refile-corbeille/3/projet', 'utilisateur', alice.id, { lire: true });
+    const d = moteur.pour(alice);
+    assert.equal(d.visible('photos', '/'), false, 'la racine ne devient pas visible');
+    assert.equal(d.peutLire('photos', '/.refile-corbeille/3/projet'), false);
+  });
+});

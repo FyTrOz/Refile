@@ -83,6 +83,12 @@ export function routesAuth(ctx) {
       installationLocale: adresseLocale(req.ip),
       serveur: config.nomServeur,
       version: config.version,
+      ...(req.utilisateur
+        ? {
+            envoi: { morceau: config.envoi.morceauOctets, tailleMax: config.envoi.tailleMax },
+            quota: ctx.quotas.etat(req.utilisateur.id),
+          }
+        : {}),
     };
   }
 

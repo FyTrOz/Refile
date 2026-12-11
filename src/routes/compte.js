@@ -10,7 +10,7 @@ import { nouveauSecret, uriTotp, verifierCode } from '../securite/totp.js';
 import { profil } from './auth.js';
 
 export function routesCompte(ctx) {
-  const { db, sessions, activite, chiffreur } = ctx;
+  const { db, sessions, activite, chiffreur, quotas } = ctx;
   const routes = Router();
   routes.use(exigerConnexion);
 
@@ -21,6 +21,10 @@ export function routesCompte(ctx) {
   const retirerTotp = db.prepare(
     'UPDATE utilisateurs SET totp_secret_chiffre = NULL, totp_actif = 0, totp_dernier_pas = NULL WHERE id = ?',
   );
+
+  routes.get('/quota', (req, res) => {
+    res.json({ quota: quotas.etat(req.utilisateur.id) });
+  });
 
   routes.post('/mot-de-passe', async (req, res) => {
     const { actuel, nouveau } = req.body ?? {};

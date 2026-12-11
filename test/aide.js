@@ -105,7 +105,8 @@ export function client(base) {
   const cookies = new Map();
   let csrf = null;
 
-  async function requete(methode, chemin, { corps, entetes = {}, brut = false } = {}) {
+  /** `octets` : corps binaire envoyé tel quel (envois tus). */
+  async function requete(methode, chemin, { corps, octets, entetes = {}, brut = false } = {}) {
     const h = { ...entetes };
     if (cookies.size > 0) h.cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
     if (corps !== undefined) h['content-type'] = 'application/json';
@@ -113,7 +114,7 @@ export function client(base) {
     const reponse = await fetch(base + chemin, {
       method: methode,
       headers: h,
-      body: corps === undefined ? undefined : JSON.stringify(corps),
+      body: octets ?? (corps === undefined ? undefined : JSON.stringify(corps)),
       redirect: 'manual',
     });
     for (const ligne of reponse.headers.getSetCookie()) {
@@ -139,6 +140,7 @@ export function client(base) {
     set csrf(v) {
       csrf = v;
     },
+    requete,
     get: (chemin, o) => requete('GET', chemin, o),
     post: (chemin, corps, o) => requete('POST', chemin, { ...o, corps }),
     async connecter(identifiant, mdp = MDP, extra = {}) {

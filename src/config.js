@@ -26,6 +26,8 @@ function entier(env, nom, defaut, min = -Infinity) {
   return Number.isFinite(valeur) ? Math.max(min, valeur) : defaut;
 }
 
+const MO = 1024 * 1024;
+
 function booleen(env, nom, defaut) {
   const valeur = texte(env, nom).toLowerCase();
   if (valeur === '') return defaut;
@@ -96,6 +98,16 @@ export function chargerConfig(env = process.env) {
     racines: lireRacines(texte(env, 'REFILE_RACINES')),
     montrerCaches: booleen(env, 'REFILE_MONTRER_CACHES', false),
     indexMinutes: entier(env, 'REFILE_INDEX_MINUTES', 60, 0),
+    corbeilleJours: entier(env, 'REFILE_CORBEILLE_JOURS', 30, 1),
+
+    envoi: {
+      // Morceaux tus : sous la limite de taille de requête du reverse proxy.
+      morceauOctets: entier(env, 'REFILE_ENVOI_MORCEAU_MO', 8, 1) * MO,
+      // Taille maximale d'un fichier envoyé (0 = illimitée).
+      tailleMax: entier(env, 'REFILE_ENVOI_TAILLE_MAX_MO', 0, 0) * MO || null,
+    },
+    // Quota des comptes non administrateurs sans quota propre (0 = illimité).
+    quotaDefaut: entier(env, 'REFILE_QUOTA_DEFAUT_GO', 0, 0) * 1024 * MO || null,
 
     sessionSecret: texte(env, 'SESSION_SECRET'),
     sessionDureeJours: entier(env, 'SESSION_DUREE_JOURS', 30, 1),

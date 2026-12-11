@@ -36,6 +36,7 @@ const serveur = app.listen(config.port, config.hote, () => {
     log.info(`Depuis le réseau local, aucun code n'est demandé. Sinon, code d'installation : ${ctx.codeInstallation}`);
   }
   ctx.index.demarrer();
+  ctx.taches.demarrer();
 });
 
 let arretEnCours = false;
@@ -47,6 +48,7 @@ async function arreter(signal) {
   serveur.close();
   serveur.closeIdleConnections?.();
   await ctx.index.arreter();
+  await ctx.taches.arreter();
   db.close();
   process.exit(0);
 }
