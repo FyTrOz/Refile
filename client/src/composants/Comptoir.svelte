@@ -4,6 +4,8 @@
   import { compte, taille, teinte } from '../lib/format.js';
   import { retrouver, telecharger } from '../lib/actions.svelte.js';
   import { rangerVers } from '../lib/fichiers.svelte.js';
+  import { ouvrirRefiler, partages, peutRefiler, refilerA } from '../lib/partages.svelte.js';
+  import Avatar from './Avatar.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -11,6 +13,47 @@
   let ouvert = $state(false);
   let rebond = $state(false);
   let profondeur = 0;
+  /** Personne survolée pendant un glisser, puis qui vient de recevoir. */
+  let cible = $state(/** @type {string | null} */ (null));
+  let recu = $state(/** @type {string | null} */ (null));
+  /** @type {HTMLInputElement | undefined} */
+  let champFichiers = $state();
+
+  const refile = $derived(peutRefiler());
+
+  /** @param {import('../lib/partages.svelte.js').Personne} p */
+  function libellePersonne(p) {
+    if (p.type === 'contact') return `Transférer par lien à ${p.nom} (${p.email}, sans compte)`;
+    if (p.type === 'groupe') return `Partager avec le groupe ${p.nom} (${compte(p.membres ?? 0, 'membre')})`;
+    return `Partager avec ${p.nom}`;
+  }
+
+  /** @param {import('../lib/partages.svelte.js').Personne} p @param {import('../lib/partages.svelte.js').ElementLot[]} [lot] */
+  async function donner(p, lot) {
+    const fait = await refilerA(p, lot, lot ? { duComptoir: false } : undefined);
+    if (fait) {
+      recu = p.id;
+      setTimeout(() => (recu = null), 1200);
+    }
+  }
+
+  /** Glisser des éléments de l'explorateur sur une personne. @param {DragEvent} ev @param {import('../lib/partages.svelte.js').Personne} p */
+  function deposerSur(ev, p) {
+    const brut = ev.dataTransfer?.getData('application/x-refile');
+    if (!brut) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    profondeur = 0;
+    survol = false;
+    cible = null;
+    ui.glisse = false;
+    try {
+      const elements = JSON.parse(brut);
+      if (Array.isArray(elements) && elements.length > 0) donner(p, elements);
+    } catch {
+      // Contenu glissé illisible.
+    }
+  }
 
   const n = $derived(comptoir.elements.length);
   const resume = $derived(
@@ -73,7 +116,7 @@
         // Contenu glissé illisible : ignoré.
       }
     } else if (ev.dataTransfer.files.length > 0) {
-      toast("L'envoi de fichiers depuis votre appareil arrive dans une prochaine version.", { ico: 'info' });
+      deposerLocaux([...ev.dataTransfer.files]);
     }
   }
 
@@ -87,6 +130,16 @@
       ev.preventDefault();
       retrouver(o);
     }
+  }
+
+  /** Fichiers de l'appareil : ils partent dans un transfert. @param {File[]} fichiers */
+  function deposerLocaux(fichiers) {
+    if (fichiers.length === 0) return;
+    if (!refile) {
+      toast('Les invités ne peuvent pas transférer de fichiers.', { ico: 'info' });
+      return;
+    }
+    ouvrirRefiler('transfert', { locaux: fichiers });
   }
 
   function retrouverPremier() {
@@ -132,8 +185,64 @@
       {/if}
       <div class="comptoir-bas">
         <button class="btn" aria-disabled={n === 0} onclick={() => n > 0 && comptoir.vider()}><Icone nom="croix" />Vider</button>
+        {#if refile}
+          <button class="btn" onclick={() => champFichiers?.click()}><Icone nom="plus" />Du bureau</button>
+          <input
+            bind:this={champFichiers}
+            type="file"
+            multiple
+            hidden
+            aria-hidden="true"
+            tabindex="-1"
+            onchange={(ev) => {
+              const c = /** @type {HTMLInputElement} */ (ev.currentTarget);
+              deposerLocaux([...(c.files ?? [])]);
+              c.value = '';
+            }}
+          />
+        {/if}
       </div>
     </div>
+
+    {#if refile}
+      <div class="personnes">
+        <span class="personnes-titre" id="t-personnes">Refiler à</span>
+        <div class="personnes-liste" role="list" aria-labelledby="t-personnes">
+          {#each partages.personnes as p (p.id)}
+            <div role="listitem">
+              <button
+                class="personne"
+                class:cible={cible === p.id}
+                class:recu={recu === p.id}
+                aria-label={libellePersonne(p)}
+                title={p.type === 'contact' ? p.email : p.nom}
+                onclick={() => donner(p)}
+                ondragenter={() => (cible = p.id)}
+                ondragleave={() => cible === p.id && (cible = null)}
+                ondragover={(ev) => {
+                  if (ev.dataTransfer?.types.includes('application/x-refile')) {
+                    ev.preventDefault();
+                    ev.dataTransfer.dropEffect = 'copy';
+                  }
+                }}
+                ondrop={(ev) => deposerSur(ev, p)}
+              >
+                <Avatar nom={p.nom} type={p.type} />
+                {#if p.type === 'contact'}<span class="marque-email" aria-hidden="true"><Icone nom="email" /></span>{/if}
+                <span class="bulle" aria-hidden="true">{p.type === 'contact' ? `${p.court} · par lien` : p.court}</span>
+                {#if recu === p.id}<span class="coche-recu" aria-hidden="true"><Icone nom="coche" /></span>{/if}
+              </button>
+            </div>
+          {/each}
+          <div role="listitem">
+            <button class="personne personne-ajout" aria-label="Refiler à quelqu'un d'autre, par e-mail" onclick={() => ouvrirRefiler('transfert', { focusEmail: true })}>
+              <span class="avatar" aria-hidden="true"><Icone nom="plus" classe="ico-s" /></span>
+              <span class="bulle" aria-hidden="true">Quelqu'un d'autre</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    {/if}
 
     <div class="plateau" class:serre={n > 7} role="list" aria-label="Fichiers posés sur le comptoir">
       {#if n === 0}
@@ -169,14 +278,17 @@
     </div>
 
     <div class="comptoir-actions" role="group" aria-label="Que faire du comptoir ?">
-      <button class="act act-principale" aria-disabled={n === 0} onclick={() => n > 0 && telecharger(comptoir.elements)}>
-        <Icone nom="archive" />{n === 1 && !comptoir.elements[0].dossier ? 'Télécharger' : 'Télécharger en zip'}
+      {#if refile}
+        <button class="act act-principale" aria-disabled={n === 0} onclick={() => n > 0 && ouvrirRefiler('lien')}><Icone nom="lien" />Créer un lien<kbd>L</kbd></button>
+        <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && ouvrirRefiler('transfert')}><Icone nom="envoyer" />Transférer</button>
+      {/if}
+      <button class="act" class:act-principale={!refile} aria-disabled={n === 0} onclick={() => n > 0 && telecharger(comptoir.elements)}>
+        <Icone nom={n === 1 && !comptoir.elements[0].dossier ? 'telecharger' : 'archive'} />Télécharger
       </button>
       <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && rangerVers(comptoir.elements, 'deplacer')}><Icone nom="deplacer" />Déplacer…</button>
       <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && rangerVers(comptoir.elements, 'copier')}><Icone nom="copier" />Copier…</button>
       <button class="act" aria-disabled={n === 0} onclick={retrouverPremier}><Icone nom="oeil" />Retrouver</button>
-      <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && comptoir.vider()}><Icone nom="croix" />Vider</button>
-      <p class="comptoir-bientot">Liens de partage et transferts : bientôt sur ce comptoir.</p>
+
     </div>
   </div>
 </section>

@@ -3,6 +3,7 @@
 import { categorie } from '../../../src/commun/types.js';
 import { telechargerUrl, urlContenu } from './api.js';
 import { comptoir } from './comptoir.svelte.js';
+import { ouvrirRefiler, peutRefiler } from './partages.svelte.js';
 import { toast, toastErreur, ui } from './etat.svelte.js';
 import { ex, parentDe, urlLieu } from './explorateur.svelte.js';
 import { commencerRenommage, mettreALaCorbeille, peutRenommer, peutSupprimer, rangerVers } from './fichiers.svelte.js';
@@ -129,6 +130,11 @@ export function entreesMenu(cibles) {
         ? { t: 'Retirer du comptoir', i: 'comptoir', faire: () => comptoir.retirer(cibles) }
         : { t: 'Poser sur le comptoir', i: 'comptoir', k: 'C', faire: () => poser(cibles) },
     );
+  }
+  if (!cibles.some((e) => e.estRacine) && peutRefiler()) {
+    const lot = cibles.map((e) => ({ racine: e.racine, chemin: e.chemin, nom: e.nom, dossier: e.dossier, taille: e.taille, modifie: e.modifie }));
+    entrees.push({ t: 'Créer un lien…', i: 'lien', faire: () => ouvrirRefiler('lien', { lot }) });
+    entrees.push({ t: 'Transférer…', i: 'envoyer', faire: () => ouvrirRefiler('transfert', { lot }) });
   }
   entrees.push({
     t: un && !un.dossier ? 'Télécharger' : 'Télécharger en zip',

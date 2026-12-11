@@ -67,6 +67,12 @@
           </button>
         </li>
       {/each}
+      <li>
+        <button class='lieu' onclick={() => ((ui.tiroir = false), (ui.recus = true))}>
+          <Icone nom='boite' classe='lieu-ico' />
+          <span class='lieu-texte'><span>Partagés avec moi</span></span>
+        </button>
+      </li>
       {#if ex.racines.length > 0}
         <li>
           <button class='lieu' onclick={() => ((ui.tiroir = false), (ui.corbeille = true))}>

@@ -161,6 +161,12 @@ export const ui = $state({
   /** @type {{ titre: string, verbe: string, exclure: { racine: string, chemin: string }[], resoudre: (d: { racine: string, chemin: string, nom: string } | null) => void } | null} */
   choix: null,
   corbeille: false,
+  /** Comptoir déplié (lien, transfert, File-moi) : lot figé à l'ouverture. */
+  /** @type {{ onglet: 'lien' | 'transfert' | 'filemoi', initial: string, lot: import('./partages.svelte.js').ElementLot[], duComptoir: boolean,
+   *   locaux: File[], focusEmail: boolean, jeton: number } | null} */
+  refiler: null,
+  /** « Partagés avec moi » ouvert. */
+  recus: false,
   /** Élément dont le nom est en cours de modification (`nouveau` : dossier qui vient d'être créé). */
   /** @type {{ cle: string, nouveau: boolean } | null} */
   edition: null,

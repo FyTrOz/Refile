@@ -2,7 +2,7 @@
 
 Explorateur de fichiers auto-hébergé pour le serveur Unraid « LaTour » : parcourir les partages depuis un navigateur, régler qui voit quoi, et refiler des fichiers à d'autres personnes, façon WeTransfer. Interface en français, pensée pour le clavier comme pour le téléphone.
 
-Le principe : **le comptoir**. On y pose des fichiers venus de n'importe quel dossier, il suit le compte d'un appareil à l'autre, puis on en fait quelque chose d'un seul geste (aujourd'hui : un zip ; bientôt : un lien de partage ou un transfert).
+Le principe : **le comptoir**. On y pose des fichiers venus de n'importe quel dossier, il suit le compte d'un appareil à l'autre, puis on en fait quelque chose d'un seul geste (un zip, un lien de partage, un transfert, ou directement une personne).
 
 ## Fonctionnalités
 
@@ -18,10 +18,15 @@ Disponibles :
 - **Gestion des fichiers** : nouveau dossier (`N`), renommer sur place (`F2`), déplacer et copier (choix du dossier dans un arbre, glisser sur un dossier, le fil d'Ariane ou un lieu, `Ctrl` pour copier), corbeille (`Suppr`) avec restauration. Chaque action propose « Annuler ».
 - **Droits appliqués partout** : héritage par dossier, déplacer exige « supprimer » sur tout le contenu, copier ne prend que ce qui est lisible ; les droits d'un dossier le suivent quand il est renommé ou déplacé.
 - **Quotas** par compte (ce qu'il a envoyé ou copié), affichés dans la barre des lieux.
+- **Liens de partage** (`L`) : un ou plusieurs éléments, expiration, mot de passe, nombre maximum de téléchargements, aperçu facultatif, QR code, révocation (avec « Annuler »). Le lien ne donne que les éléments listés ; il est révoqué de lui-même si son auteur perd le droit de partager ou est désactivé.
+- **Transferts** façon WeTransfer (`T`) : fichiers de l'appareil envoyés par morceaux et repris après une coupure, ou fichiers du serveur copiés ; destinataires par e-mail, petit mot, durée, mot de passe. Effacés du serveur à l'expiration.
+- **File-moi** : un lien public où n'importe qui dépose des fichiers, sans compte, directement dans un dossier choisi (taille maximale, durée, sans voir les dépôts des autres).
+- **Refiler à** : un clic (ou un glisser) sur une personne ou un groupe lui partage le lot, visible dans ses « Partagés avec moi » ; un contact sans compte reçoit un lien.
+- **Pages publiques** soignées (`/r`, `/t`, `/d`), historique « Refilé récemment » avec vues et téléchargements comptés.
 - **Palette de commandes** (`Ctrl K`) et raccourcis partout (`?` pour la liste).
 - Thème clair et sombre, mouvement réduit respecté, interface mobile (le comptoir devient une feuille).
 
-Prévu ensuite : liens de partage, transferts et dépôts publics (lot 3), administration des comptes, groupes et droits par dossier (lot 4).
+Prévu ensuite : administration des comptes, groupes et droits par dossier (lot 4).
 
 ## Sécurité
 
@@ -30,6 +35,7 @@ Prévu ensuite : liens de partage, transferts et dépôts publics (lot 3), admin
 - En-têtes stricts sur l'application (CSP sans script ni style en ligne, `frame-ancestors 'none'`, HSTS en https), limitation de débit sur la connexion et l'installation.
 - Ce qu'un compte n'a pas le droit de voir répond 404, comme s'il n'existait pas.
 - Envois : session et jeton CSRF exigés, un envoi n'est accessible qu'à son auteur, droits, nom, taille et quota vérifiés à la création puis à la fin. Les fichiers en cours (`.refile-envois`) et la corbeille (`.refile-corbeille`) sont invisibles et inaccessibles.
+- Partages : jetons aléatoires de 128 bits (seule leur empreinte sert à les retrouver), mot de passe Argon2id et cookie d'accès signé lié au partage, limitation de débit sur les routes publiques (10 essais de mot de passe par quart d'heure), `noindex` et `Referrer-Policy: no-referrer`. Les visiteurs d'un File-moi ne voient que leurs propres envois. Purge automatique des transferts expirés.
 
 ## Variables d'environnement
 
@@ -39,7 +45,7 @@ Toutes sont décrites dans [`.env.example`](.env.example). Les principales :
 | --- | --- | --- |
 | `SESSION_SECRET` | Signature des sessions, chiffrement des secrets TOTP. **Obligatoire**, 32 caractères au moins. | aucun |
 | `REFILE_RACINES` | Dossiers exposés : `Nom:/chemin[:ro\|rw];…` | aucun |
-| `REFILE_URL_PUBLIQUE` | Adresse publique, sans `/` final (https active `Secure` et HSTS). | `http://127.0.0.1:3000` |
+| `REFILE_URL_PUBLIQUE` | Adresse publique, sans `/` final (https active `Secure` et HSTS). Sert aussi aux liens de partage. | `http://127.0.0.1:<PORT>` |
 | `REFILE_DERRIERE_PROXY` | `true` derrière Zoraxy (adresse IP lue dans `X-Forwarded-For`). | `false` |
 | `REFILE_DOSSIER_DONNEES` | Base SQLite et cache des miniatures (le seul dossier à sauvegarder). | `data` (`/data` dans Docker) |
 | `REFILE_NOM_SERVEUR` | Nom affiché dans l'interface. | `LaTour` |
@@ -51,6 +57,9 @@ Toutes sont décrites dans [`.env.example`](.env.example). Les principales :
 | `REFILE_ENVOI_MORCEAU_MO` | Taille des morceaux d'un envoi (Mo). | `8` |
 | `REFILE_ENVOI_TAILLE_MAX_MO` | Taille maximale d'un fichier envoyé (Mo, 0 = sans limite). | `0` |
 | `REFILE_QUOTA_DEFAUT_GO` | Quota des comptes non administrateurs (Go, 0 = sans limite). | `0` |
+| `REFILE_TRANSFERT_JOURS` / `REFILE_TRANSFERT_JOURS_MAX` | Durée par défaut et maximale d'un transfert (jours). | `7` / `30` |
+| `REFILE_DEBIT_PUBLIC` | Requêtes par minute et par IP sur les pages publiques. | `120` |
+| `REFILE_SMTP_URL` / `REFILE_SMTP_EXPEDITEUR` | Envoi des e-mails (`smtps://…`) et expéditeur. Vide = pas d'e-mail. | vide |
 | `SESSION_DUREE_JOURS` | Durée d'une session « Rester connecté ». | `30` |
 | `REFILE_JOURNAL` | Niveau des journaux : `debug`, `info`, `avertissement`, `erreur`. | `info` |
 | `PUID` / `PGID` | Utilisateur du conteneur (Unraid : `99` / `100`). | `1000` / `1000` |

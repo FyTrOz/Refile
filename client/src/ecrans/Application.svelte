@@ -17,6 +17,10 @@
   import ChoixDossier from '../composants/ChoixDossier.svelte';
   import Corbeille from '../composants/Corbeille.svelte';
   import DepotGlobal from '../composants/DepotGlobal.svelte';
+  import Historique from '../composants/Historique.svelte';
+  import PartagesRecus from '../composants/PartagesRecus.svelte';
+  import Refiler from '../composants/Refiler.svelte';
+  import { chargerPartages, chargerPersonnes, ouvrirRefiler, peutRefiler } from '../lib/partages.svelte.js';
   import { nouveauDossier, peutEcrireIci } from '../lib/fichiers.svelte.js';
 
   onMount(() => {
@@ -24,6 +28,8 @@
     Promise.all([ex.chargerRacines(), comptoir.charger()])
       .catch(toastErreur)
       .finally(() => ex.ouvrir(racine, chemin, { historique: 'replace' }));
+    chargerPartages();
+    chargerPersonnes();
     const surRetour = () => {
       const lieu = lireUrl();
       ex.ouvrir(lieu.racine, lieu.chemin, { historique: null });
@@ -32,8 +38,10 @@
     return () => removeEventListener('popstate', surRetour);
   });
 
+  const refile = $derived(peutRefiler());
+
   const dialogueOuvert = () =>
-    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.choix !== null || apercu.index >= 0 || ui.menu !== null;
+    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.recus || ui.refiler !== null || ui.choix !== null || apercu.index >= 0 || ui.menu !== null;
 
   /** @param {EventTarget | null} cible */
   function estSaisie(cible) {
@@ -76,6 +84,20 @@
       case 'c':
         poser(ex.cibles());
         break;
+      case 'l':
+      case 'L':
+        if (peutRefiler()) {
+          e.preventDefault();
+          ouvrirRefiler('lien');
+        }
+        break;
+      case 't':
+      case 'T':
+        if (peutRefiler()) {
+          e.preventDefault();
+          ouvrirRefiler('transfert');
+        }
+        break;
       case 'n':
       case 'N':
         if (peutEcrireIci()) {
@@ -103,7 +125,7 @@
 
 <svelte:window onkeydown={surTouche} />
 
-<div class="app">
+<div class="app" class:sans-histo={!refile}>
   <Tete />
   <Lieux />
   {#if ui.tiroir}
@@ -112,6 +134,7 @@
   <main class="centre" id="centre" tabindex="-1">
     <Explorateur />
   </main>
+  {#if refile}<Historique />{/if}
   <Comptoir />
 </div>
 
@@ -122,4 +145,6 @@
 <Menu />
 <ChoixDossier />
 <Corbeille />
+<PartagesRecus />
+<Refiler />
 <DepotGlobal bloque={dialogueOuvert} />

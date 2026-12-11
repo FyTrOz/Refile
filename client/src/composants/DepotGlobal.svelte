@@ -3,6 +3,7 @@
   import { envoyer, lireDepot } from '../lib/envois.svelte.js';
   import { ex } from '../lib/explorateur.svelte.js';
   import { nomLieu, peutEcrireIci } from '../lib/fichiers.svelte.js';
+  import { ouvrirRefiler, peutRefiler } from '../lib/partages.svelte.js';
   import Icone from './Icone.svelte';
 
   /** @type {{ bloque: () => boolean }} */
@@ -51,7 +52,10 @@
     const ok = possible;
     fermer();
     if (choix === 'comptoir') {
-      toast('Poser des fichiers de votre appareil sur le comptoir arrive avec les liens de partage.', { ico: 'info' });
+      // Les fichiers du bureau partent dans un transfert (dossiers ignorés).
+      const { fichiers } = await lireDepot(ev.dataTransfer);
+      if (!peutRefiler()) toast('Les invités ne peuvent pas transférer de fichiers.', { ico: 'info' });
+      else if (fichiers.length > 0) ouvrirRefiler('transfert', { locaux: fichiers.map((f) => f.fichier) });
       return;
     }
     if (choix !== 'dossier' || !ok || !dest) return;

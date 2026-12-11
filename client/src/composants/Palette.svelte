@@ -8,6 +8,7 @@
   import { cleDe, ex, parentDe } from '../lib/explorateur.svelte.js';
   import { ouvrirElement, poser, retrouver } from '../lib/actions.svelte.js';
   import { choisirEtEnvoyer } from '../lib/envois.svelte.js';
+  import { ouvrirRefiler, peutRefiler } from '../lib/partages.svelte.js';
   import { nouveauDossier, peutEcrireIci, peutSupprimer, mettreALaCorbeille, rangerVers } from '../lib/fichiers.svelte.js';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
@@ -72,6 +73,14 @@
             { id: 'c-copier', groupe: 'Comptoir', t: 'Copier le comptoir vers…', i: 'copier', faire: () => rangerVers(comptoir.elements, 'copier') },
           ]
         : []),
+      ...(peutRefiler()
+        ? [
+            { id: 'lien', groupe: 'Refiler', t: 'Créer un lien pour le comptoir ou la sélection', i: 'lien', k: 'L', faire: () => ouvrirRefiler('lien') },
+            { id: 'transfert', groupe: 'Refiler', t: 'Transférer des fichiers', i: 'envoyer', k: 'T', faire: () => ouvrirRefiler('transfert') },
+            { id: 'filemoi', groupe: 'Refiler', t: 'Demander des fichiers (File-moi)', i: 'boite', faire: () => ouvrirRefiler('filemoi') },
+          ]
+        : []),
+      { id: 'recus', groupe: 'Refiler', t: 'Partagés avec moi', i: 'boite', faire: () => (ui.recus = true) },
       { id: 'zip', groupe: 'Comptoir', t: 'Télécharger le comptoir en zip', i: 'archive', faire: () => comptoir.zipper() },
       { id: 'vider', groupe: 'Comptoir', t: 'Vider le comptoir', i: 'croix', k: 'Maj C', faire: () => comptoir.vider() },
       { id: 'aide', groupe: 'Aide', t: 'Raccourcis clavier', i: 'clavier', k: '?', faire: () => (ui.aide = true) },

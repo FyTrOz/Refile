@@ -7,9 +7,10 @@
   /**
    * Vignette d'un élément : icône teintée par type, ou miniature de l'image.
    * @type {{ element: { racine: string, chemin: string, nom: string, dossier: boolean, modifie?: number | null,
-   *   estRacine?: boolean }, miniature?: boolean }}
+   *   estRacine?: boolean }, miniature?: boolean, source?: string }}
+   * source : adresse de la miniature quand elle ne vient pas de l'explorateur (page publique).
    */
-  let { element, miniature = true } = $props();
+  let { element, miniature = true, source } = $props();
 
   const ICONES = /** @type {Record<string, string>} */ ({
     image: 'image', video: 'video', audio: 'audio', pdf: 'pdf', texte: 'texte', code: 'code', markdown: 'texte',
@@ -32,7 +33,7 @@
 {:else if avecMiniature}
   <span class="vg vg-photo" style:--h={h}>
     <img
-      src={urlMiniature(element.racine, element.chemin, element.modifie)}
+      src={source ?? urlMiniature(element.racine, element.chemin, element.modifie)}
       alt=""
       loading="lazy"
       decoding="async"
