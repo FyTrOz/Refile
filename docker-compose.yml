@@ -1,0 +1,85 @@
+# =============================================================================
+# Refile : déploiement sur Unraid (LaTour) à partir de l'image publiée sur GHCR.
+#
+# Ce fichier ne construit rien : il tire l'image produite par le workflow
+# GitHub Actions (.github/workflows/publier.yml) à chaque push sur main.
+# Watchtower se charge ensuite de la mise à jour automatique.
+#
+# Les valeurs propres à l'installation (secret, partages, adresse publique)
+# viennent du fichier .env placé à côté de ce fichier : voir .env.example.
+#
+# Pour construire l'image en local, utiliser docker-compose.dev.yml.
+# =============================================================================
+
+services:
+  refile:
+    image: ghcr.io/fytroz/refile/refile:latest
+    container_name: refile
+    restart: unless-stopped
+
+    ports:
+      # 3050 (le-coin-lecture), 3051 (quitus) et 3052 (spotymation) sont pris.
+      - "${REFILE_PORT_HOTE:-3053}:3000"
+
+    volumes:
+      # LE dossier à sauvegarder : base SQLite (comptes, droits, comptoir,
+      # journal) et cache des miniatures.
+      - /mnt/user/appdata/refile:/data
+      # Partages exposés, en lecture seule par défaut. Un partage par ligne,
+      # monté sous /srv puis déclaré dans REFILE_RACINES (fichier .env).
+      # Adapter les noms aux partages réels de LaTour.
+      - /mnt/user/Documents:/srv/Documents:ro
+      - /mnt/user/Photos:/srv/Photos:ro
+      - /mnt/user/Medias:/srv/Medias:ro
+
+    environment:
+      # --- Utilisateur --- identifiants Unraid (nobody:users).
+      PUID: 99
+      PGID: 100
+
+      # --- Serveur ---
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      # Servi derrière Zoraxy : l'adresse IP du visiteur vient de X-Forwarded-For.
+      REFILE_DERRIERE_PROXY: "true"
+      REFILE_DOSSIER_DONNEES: /data
+      REFILE_URL_PUBLIQUE: ${REFILE_URL_PUBLIQUE:?définir REFILE_URL_PUBLIQUE dans .env}
+      REFILE_NOM_SERVEUR: ${REFILE_NOM_SERVEUR:-LaTour}
+
+      # --- Sécurité ---
+      SESSION_SECRET: ${SESSION_SECRET:?définir SESSION_SECRET dans .env}
+      SESSION_DUREE_JOURS: ${SESSION_DUREE_JOURS:-30}
+      REFILE_CONNEXION_ESSAIS: ${REFILE_CONNEXION_ESSAIS:-5}
+      REFILE_CONNEXION_BLOCAGE_MINUTES: ${REFILE_CONNEXION_BLOCAGE_MINUTES:-15}
+
+      # --- Fichiers ---
+      REFILE_RACINES: ${REFILE_RACINES:?définir REFILE_RACINES dans .env}
+      REFILE_MONTRER_CACHES: ${REFILE_MONTRER_CACHES:-false}
+      REFILE_INDEX_MINUTES: ${REFILE_INDEX_MINUTES:-60}
+
+      # --- Journaux : debug, info, avertissement, erreur ---
+      REFILE_JOURNAL: ${REFILE_JOURNAL:-info}
+
+      TZ: Europe/Paris
+
+    labels:
+      # Mise à jour automatique dès qu'une nouvelle image est poussée sur GHCR.
+      - "com.centurylinklabs.watchtower.enable=true"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/sante').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

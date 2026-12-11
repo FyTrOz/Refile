@@ -1,0 +1,3 @@
+# Scripts lus par le conteneur Linux : fins de ligne LF, même depuis Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf

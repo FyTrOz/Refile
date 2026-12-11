@@ -1,0 +1,22 @@
+# Rien de tout ceci n'a besoin d'entrer dans le contexte de build : cela
+# accélère la construction et évite d'embarquer des secrets ou des données.
+.git
+.github
+.idea
+.vscode
+.claude
+node_modules
+dist
+data
+test
+maquettes
+docs
+.env
+*.log
+npm-debug.log*
+*.md
+docker-compose*.yml
+Dockerfile
+.dockerignore
+eslint.config.js
+jsconfig.json
