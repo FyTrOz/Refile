@@ -1,0 +1,43 @@
+# =============================================================================
+# Refile : construction et essai local de l'image (tout hôte Docker).
+#
+#   docker compose -f docker-compose.dev.yml up -d --build
+#   puis http://127.0.0.1:3000
+#
+# Les données vont dans ./data ; le dossier ./exemples est exposé en lecture
+# seule comme racine « Exemples » (le créer et y mettre quelques fichiers).
+# SESSION_SECRET reste obligatoire : le définir dans .env.
+# =============================================================================
+
+services:
+  refile:
+    build: .
+    image: refile:dev
+    container_name: refile-dev
+    restart: "no"
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    volumes:
+      - ./data:/data
+      - ./exemples:/srv/Exemples:ro
+
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      REFILE_DOSSIER_DONNEES: /data
+      REFILE_URL_PUBLIQUE: http://127.0.0.1:3000
+      REFILE_RACINES: "Exemples:/srv/Exemples:ro"
+      SESSION_SECRET: ${SESSION_SECRET:?définir SESSION_SECRET dans .env}
+      REFILE_JOURNAL: ${REFILE_JOURNAL:-debug}
+      TZ: Europe/Paris
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

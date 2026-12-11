@@ -1,0 +1,185 @@
+# =============================================================================
+# Refile : vérification, puis publication (version, image Docker, release).
+#
+# Sur une pull request : seulement la vérification (lint, tests, build).
+#
+# Chaque poussée sur main, une fois vérifiée, publie une nouvelle version.
+# La version découle des Gitmojis des commits depuis la dernière étiquette :
+#
+#   💥 (:boom:) dans un commit           -> majeure    1.4.2 -> 2.0.0
+#   ✨ (:sparkles:) dans un commit        -> mineure    1.4.2 -> 1.5.0
+#   tout autre commit                     -> correctif  1.4.2 -> 1.4.3
+#
+# Aucun commit de version n'est créé : seule l'étiquette vX.Y.Z est poussée.
+# Un push qui ne touche que les maquettes, la documentation ou des fichiers
+# Markdown ne déclenche rien.
+#
+# Image : ghcr.io/<propriétaire>/refile/refile, étiquettes latest, X.Y.Z et
+# sha-<commit>. Watchtower (Unraid) tire latest automatiquement.
+# =============================================================================
+
+name: Publier Refile
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "maquettes/**"
+      - "docs/**"
+      - "**/*.md"
+  pull_request:
+    paths-ignore:
+      - "maquettes/**"
+      - "docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint (ESLint et svelte-check)
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+        env:
+          TZ: Europe/Paris
+
+      - name: Compiler l'interface
+        run: npm run build
+
+  publier:
+    needs: verifier
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    # Deux poussées rapprochées ne doivent pas calculer la même version :
+    # la seconde attend que la première ait posé son étiquette.
+    concurrency:
+      group: publier-refile
+      cancel-in-progress: false
+
+    steps:
+      - name: Récupérer le code (historique et étiquettes)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculer la version d'après les Gitmojis
+        id: version
+        run: |
+          derniere="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+          if [ -n "$derniere" ]; then
+            base="${derniere#v}"
+            plage="$derniere..HEAD"
+          else
+            base="0.0.0"
+            plage="HEAD"
+          fi
+
+          if [ -z "$(git log --no-merges --format=%H "$plage")" ]; then
+            echo "Aucun commit depuis $derniere : rien à publier."
+            echo "publier=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Pas de tube vers grep -q : avec pipefail, l'arrêt anticipé de grep
+          # ferait échouer la commande précédente et fausserait le test.
+          messages="$(git log --no-merges --format='%s%n%b' "$plage")"
+          if grep -qE '💥|:boom:' <<< "$messages"; then
+            partie=majeure
+          elif grep -qE '✨|:sparkles:' <<< "$messages"; then
+            partie=mineure
+          else
+            partie=correctif
+          fi
+
+          IFS=. read -r majeur mineur correctif <<< "$base"
+          case "$partie" in
+            majeure) majeur=$((majeur + 1)); mineur=0; correctif=0 ;;
+            mineure) mineur=$((mineur + 1)); correctif=0 ;;
+            *)       correctif=$((correctif + 1)) ;;
+          esac
+          version="$majeur.$mineur.$correctif"
+
+          echo "Dernière étiquette : ${derniere:-aucune} ; montée $partie -> $version"
+          {
+            echo "publier=oui"
+            echo "version=$version"
+            echo "etiquette=v$version"
+            echo "court=$(git rev-parse --short=7 HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+          # Notes de version : un commit par ligne.
+          git log --no-merges --format='- %s (%h)' "$plage" > notes.md
+
+      - name: Préparer le nom de l'image en minuscules
+        if: steps.version.outputs.publier == 'oui'
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/refile" >> "$GITHUB_ENV"
+
+      - name: Préparer Buildx (cache GitHub Actions)
+        if: steps.version.outputs.publier == 'oui'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Connexion au registre GitHub (GHCR)
+        if: steps.version.outputs.publier == 'oui'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build et push de l'image
+        if: steps.version.outputs.publier == 'oui'
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            REFILE_VERSION=${{ steps.version.outputs.version }}
+          # latest pour Watchtower, le numéro pour revenir à une version
+          # précise, le commit pour savoir exactement ce qui tourne.
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}:sha-${{ steps.version.outputs.court }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # L'étiquette n'est posée qu'une fois l'image publiée : un échec de build
+      # ne laisse pas de version sans image.
+      - name: Poser l'étiquette et créer la publication GitHub
+        if: steps.version.outputs.publier == 'oui'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${{ steps.version.outputs.etiquette }}" -m "Refile ${{ steps.version.outputs.version }}"
+          git push origin "${{ steps.version.outputs.etiquette }}"
+          gh release create "${{ steps.version.outputs.etiquette }}" \
+            --title "Refile ${{ steps.version.outputs.version }}" \
+            --notes-file notes.md
