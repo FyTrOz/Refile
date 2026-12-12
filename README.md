@@ -23,7 +23,7 @@ Disponibles :
 - **File-moi** : un lien public où n'importe qui dépose des fichiers, sans compte, directement dans un dossier choisi (taille maximale, durée, sans voir les dépôts des autres).
 - **Refiler à** : un clic (ou un glisser) sur une personne ou un groupe lui partage le lot, visible dans ses « Partagés avec moi » ; un contact sans compte reçoit un lien.
 - **Pages publiques** soignées (`/r`, `/t`, `/d`), historique « Refilé récemment » avec vues et téléchargements comptés.
-- **Palette de commandes** (`Ctrl K`) et raccourcis partout (`?` pour la liste).
+- **Palette de commandes** (`Ctrl K`) et raccourcis partout (`?` pour la liste), navigation par lettre dans la liste comme dans l'Explorateur Windows.
 - **Administration** (`/admin`, administrateurs seulement) : comptes (création avec mot de passe provisoire à changer à la première connexion, rôle, quota, désactivation, nouveau mot de passe, retrait de la double authentification), groupes et membres, matrice des droits par dossier (héritage visible, refus explicite, vérification des droits d'une personne), racines et espace disque, journal d'activité filtrable (type, personne, visiteurs, texte).
 - **Journal complet** : connexions, consultations, téléchargements, actions sur les fichiers, partages, dépôts et changements d'administration, gardés un an.
 - Thème clair et sombre, mouvement réduit respecté, vol en arc vers le comptoir, interface mobile (le comptoir devient une feuille, appui long pour le menu d'un élément).

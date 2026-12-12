@@ -119,13 +119,20 @@
 
   // Élément créé, renommé ou arrivé : ramené à l'écran.
   $effect(() => {
-    if (ex.revelation > 0) tick().then(() => assurerVisible(ex.focus));
+    if (ex.revelation > 0) tick().then(reveler);
   });
 
   // Rendre le focus à la liste sur demande (navigation clavier, fin d'un dialogue).
   $effect(() => {
     if (ui.focusListe > 0) tick().then(() => liste?.focus({ preventScroll: true }));
   });
+
+  /** Le panneau de détails a pu changer la largeur, donc les colonnes : on remesure avant de défiler. */
+  async function reveler() {
+    mesurer();
+    await tick();
+    assurerVisible(ex.focus);
+  }
 
   /** @param {number} i */
   function assurerVisible(i) {
@@ -349,7 +356,7 @@
     </h1>
     <div class="barre-outils">
       {#if ex.racine && !ex.recherche.active && ex.selection.size === 0}
-        <button class="btn btn-s btn-fantome" disabled={!peutEcrireIci()} title="Nouveau dossier (N)" onclick={nouveauDossier}
+        <button class="btn btn-s btn-fantome" disabled={!peutEcrireIci()} title="Nouveau dossier (Alt+N)" onclick={nouveauDossier}
           ><Icone nom="nouveau-dossier" /><span class="btn-texte">Nouveau dossier</span></button
         >
         <button class="btn btn-s btn-fantome" disabled={!peutEcrireIci()} title="Envoyer des fichiers ici" onclick={choisirEtEnvoyer}
@@ -361,7 +368,7 @@
           ><Icone nom="croix" /></button
         >
         <span class="selection-compte" aria-live="polite">{compte(ex.selection.size, 'sélectionné')}</span>
-        <button class="btn btn-s btn-fantome" title="Poser la sélection sur le comptoir (C)" onclick={() => poser(ex.cibles())}
+        <button class="btn btn-s btn-fantome" title="Poser la sélection sur le comptoir (Alt+C)" onclick={() => poser(ex.cibles())}
           ><Icone nom="comptoir" /><span class="btn-texte">Poser</span></button
         >
         <button class="btn btn-s btn-fantome" title="Télécharger la sélection" onclick={() => telecharger(ex.cibles())}
@@ -379,10 +386,10 @@
       {/if}
       <div class="bascule" role="group" aria-label="Affichage" data-v={ex.vue}>
         <span class="curseur" aria-hidden="true"></span>
-        <button aria-pressed={ex.vue === 'liste'} aria-label="Vue liste" title="Vue liste (G)" onclick={() => ex.changerVue('liste')}
+        <button aria-pressed={ex.vue === 'liste'} aria-label="Vue liste" title="Vue liste (Alt+G)" onclick={() => ex.changerVue('liste')}
           ><Icone nom="liste" /></button
         >
-        <button aria-pressed={ex.vue === 'grille'} aria-label="Vue grille" title="Vue grille (G)" onclick={() => ex.changerVue('grille')}
+        <button aria-pressed={ex.vue === 'grille'} aria-label="Vue grille" title="Vue grille (Alt+G)" onclick={() => ex.changerVue('grille')}
           ><Icone nom="grille" /></button
         >
       </div>
@@ -559,7 +566,7 @@
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
             <span class="col-actions" aria-hidden="true">
               {#if !e.estRacine}
-                <span class="mini" data-act="comptoir" title="Poser sur le comptoir (C)" onclick={(ev) => mini(ev, i, 'comptoir')}
+                <span class="mini" data-act="comptoir" title="Poser sur le comptoir (Alt+C)" onclick={(ev) => mini(ev, i, 'comptoir')}
                   ><Icone nom="comptoir" /></span
                 >
               {/if}

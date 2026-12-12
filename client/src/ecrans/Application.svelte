@@ -27,6 +27,7 @@
   import PanneauDetails from '../composants/PanneauDetails.svelte';
   import FicheDetails from '../composants/FicheDetails.svelte';
   import { ouvrirDetails } from '../lib/details.js';
+  import { creerFrappe, estFrappe } from '../lib/frappe.js';
 
   onMount(() => {
     const { racine, chemin } = lireUrl();
@@ -85,7 +86,19 @@
       ex.remonter();
       return;
     }
-    if (mod || e.altKey) return;
+    if (mod) return;
+    if (e.altKey) {
+      raccourciAlt(e);
+      return;
+    }
+    if (e.shiftKey && e.key.toLowerCase() === 'd') {
+      basculerTheme();
+      return;
+    }
+    if (e.shiftKey && e.key.toLowerCase() === 'c') {
+      comptoir.vider();
+      return;
+    }
     switch (e.key) {
       case '/':
         e.preventDefault();
@@ -94,49 +107,6 @@
       case '?':
         e.preventDefault();
         ui.aide = true;
-        break;
-      case 'D':
-        if (e.shiftKey) basculerTheme();
-        break;
-      case 'C':
-        if (e.shiftKey) comptoir.vider();
-        break;
-      case 'c':
-        poser(ex.cibles());
-        break;
-      case 'l':
-      case 'L':
-        if (peutRefiler()) {
-          e.preventDefault();
-          ouvrirRefiler('lien');
-        }
-        break;
-      case 't':
-      case 'T':
-        if (peutRefiler()) {
-          e.preventDefault();
-          ouvrirRefiler('transfert');
-        }
-        break;
-      case 'n':
-      case 'N':
-        if (peutEcrireIci()) {
-          e.preventDefault();
-          nouveauDossier();
-        }
-        break;
-      case 'i':
-      case 'I': {
-        const [cible] = ex.cibles();
-        if (cible) {
-          e.preventDefault();
-          ouvrirDetails(cible);
-        }
-        break;
-      }
-      case 'g':
-      case 'G':
-        ex.changerVue(ex.vue === 'liste' ? 'grille' : 'liste');
         break;
       case 'Backspace':
         e.preventDefault();
@@ -147,6 +117,57 @@
         else if (ui.tiroir) ui.tiroir = false;
         else if (ex.recherche.active) ex.fermerRecherche();
         else ex.deselectionner();
+        break;
+      default:
+        if (!ui.admin && estFrappe(e.key)) allerALaLettre(e);
+    }
+  }
+
+  const frapper = creerFrappe();
+
+  /** Une lettre seule va au prochain nom qui commence par elle. @param {KeyboardEvent} e */
+  function allerALaLettre(e) {
+    const courant = ex.elements[ex.focus];
+    const i = frapper(
+      e.key,
+      ex.elements.map((x) => x.nom),
+      { focus: ex.focus, choisi: Boolean(courant && ex.selection.has(courant.cle)), instant: e.timeStamp },
+    );
+    if (i < 0) return;
+    e.preventDefault();
+    ex.selectionner(i);
+    ex.revelation += 1;
+    ui.focusListe += 1;
+  }
+
+  /** Actions en Alt + lettre : les lettres seules servent à naviguer dans la liste. @param {KeyboardEvent} e */
+  function raccourciAlt(e) {
+    if (e.shiftKey) return;
+    // Sur Mac, Alt change le caractère écrit : on retombe sur la touche physique.
+    const lettre = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase();
+    switch (lettre) {
+      case 'c':
+        e.preventDefault();
+        poser(ex.cibles());
+        break;
+      case 'l':
+      case 't':
+        e.preventDefault();
+        if (peutRefiler()) ouvrirRefiler(lettre === 'l' ? 'lien' : 'transfert');
+        break;
+      case 'n':
+        e.preventDefault();
+        if (peutEcrireIci()) nouveauDossier();
+        break;
+      case 'i': {
+        e.preventDefault();
+        const [cible] = ex.cibles();
+        if (cible) ouvrirDetails(cible);
+        break;
+      }
+      case 'g':
+        e.preventDefault();
+        ex.changerVue(ex.vue === 'liste' ? 'grille' : 'liste');
         break;
       default:
     }

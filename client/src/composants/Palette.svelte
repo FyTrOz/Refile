@@ -43,8 +43,8 @@
           ]
         : []),
       { id: 'parent', groupe: 'Aller', t: 'Dossier parent', i: 'fleche-haut', k: 'Alt ↑', faire: () => ex.remonter() },
-      { id: 'liste', groupe: 'Affichage', t: 'Vue liste', i: 'liste', k: 'G', faire: () => ex.changerVue('liste') },
-      { id: 'grille', groupe: 'Affichage', t: 'Vue grille', i: 'grille', k: 'G', faire: () => ex.changerVue('grille') },
+      { id: 'liste', groupe: 'Affichage', t: 'Vue liste', i: 'liste', k: 'Alt G', faire: () => ex.changerVue('liste') },
+      { id: 'grille', groupe: 'Affichage', t: 'Vue grille', i: 'grille', k: 'Alt G', faire: () => ex.changerVue('grille') },
       { id: 'tri-nom', groupe: 'Affichage', t: 'Trier par nom', i: 'tri', faire: () => (ex.tri = { cle: 'nom', sens: 1 }) },
       { id: 'tri-date', groupe: 'Affichage', t: 'Trier par date de modification', i: 'tri', faire: () => (ex.tri = { cle: 'modifie', sens: -1 }) },
       { id: 'tri-taille', groupe: 'Affichage', t: 'Trier par taille', i: 'tri', faire: () => (ex.tri = { cle: 'taille', sens: -1 }) },
@@ -58,7 +58,7 @@
       },
       ...(peutEcrireIci()
         ? [
-            { id: 'nouveau', groupe: 'Fichiers', t: 'Nouveau dossier', sous: 'Dans le dossier ouvert', i: 'nouveau-dossier', k: 'N', faire: nouveauDossier },
+            { id: 'nouveau', groupe: 'Fichiers', t: 'Nouveau dossier', sous: 'Dans le dossier ouvert', i: 'nouveau-dossier', k: 'Alt N', faire: nouveauDossier },
             { id: 'envoyer', groupe: 'Fichiers', t: 'Envoyer des fichiers ici', i: 'envoi', faire: choisirEtEnvoyer },
           ]
         : []),
@@ -73,7 +73,7 @@
         : []),
       { id: 'corbeille', groupe: 'Fichiers', t: 'Ouvrir la corbeille', i: 'corbeille', faire: () => (ui.corbeille = true) },
       { id: 'tout', groupe: 'Sélection', t: 'Tout sélectionner', i: 'coche', k: 'Ctrl A', faire: () => ex.toutSelectionner() },
-      { id: 'poser', groupe: 'Comptoir', t: 'Poser la sélection sur le comptoir', i: 'comptoir', k: 'C', faire: () => poser(ex.cibles()) },
+      { id: 'poser', groupe: 'Comptoir', t: 'Poser la sélection sur le comptoir', i: 'comptoir', k: 'Alt C', faire: () => poser(ex.cibles()) },
       ...(comptoir.elements.length > 0
         ? [
             { id: 'c-deplacer', groupe: 'Comptoir', t: 'Déplacer le comptoir vers…', i: 'deplacer', faire: () => rangerVers(comptoir.elements, 'deplacer') },
@@ -82,8 +82,8 @@
         : []),
       ...(peutRefiler()
         ? [
-            { id: 'lien', groupe: 'Refiler', t: 'Créer un lien pour le comptoir ou la sélection', i: 'lien', k: 'L', faire: () => ouvrirRefiler('lien') },
-            { id: 'transfert', groupe: 'Refiler', t: 'Transférer des fichiers', i: 'envoyer', k: 'T', faire: () => ouvrirRefiler('transfert') },
+            { id: 'lien', groupe: 'Refiler', t: 'Créer un lien pour le comptoir ou la sélection', i: 'lien', k: 'Alt L', faire: () => ouvrirRefiler('lien') },
+            { id: 'transfert', groupe: 'Refiler', t: 'Transférer des fichiers', i: 'envoyer', k: 'Alt T', faire: () => ouvrirRefiler('transfert') },
             { id: 'filemoi', groupe: 'Refiler', t: 'Demander des fichiers (File-moi)', i: 'boite', faire: () => ouvrirRefiler('filemoi') },
           ]
         : []),

@@ -314,7 +314,7 @@
             ><Icone nom={el.dossier ? 'archive' : 'telecharger'} /></button
           >
         </div>
-        <button class="btn pd-tout" onclick={() => ouvrirDetails(el)}><Icone nom="info" classe="ico-s" />Tous les détails<kbd>I</kbd></button>
+        <button class="btn pd-tout" onclick={() => ouvrirDetails(el)}><Icone nom="info" classe="ico-s" />Tous les détails<kbd>Alt I</kbd></button>
       </div>
     {/key}
   {:else}

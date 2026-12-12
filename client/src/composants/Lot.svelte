@@ -16,7 +16,7 @@
   <div class="lot-vide">
     <Icone nom="comptoir" />
     <p>Le comptoir est vide.</p>
-    <p>Fermez ce panneau, posez des fichiers (touche <kbd>C</kbd>) ou sélectionnez-les, puis revenez.</p>
+    <p>Fermez ce panneau, posez des fichiers (<kbd>Alt C</kbd>) ou sélectionnez-les, puis revenez.</p>
   </div>
 {:else}
   <div class="lot">
