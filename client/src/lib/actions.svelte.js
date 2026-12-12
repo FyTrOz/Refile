@@ -144,7 +144,7 @@ export function entreesMenu(cibles) {
     entrees.push(
       tous
         ? { t: 'Retirer du comptoir', i: 'comptoir', faire: () => comptoir.retirer(cibles) }
-        : { t: 'Poser sur le comptoir', i: 'comptoir', k: 'C', faire: () => poser(cibles) },
+        : { t: 'Poser sur le comptoir', i: 'comptoir', k: 'Alt C', faire: () => poser(cibles) },
     );
   }
   if (!cibles.some((e) => e.estRacine) && peutRefiler()) {
@@ -167,7 +167,7 @@ export function entreesMenu(cibles) {
   if (un) {
     entrees.push('-');
     if (ex.recherche.active) entrees.push({ t: 'Afficher dans son dossier', i: 'dossier', faire: () => retrouver(un) });
-    entrees.push({ t: 'Tous les détails', i: 'info', k: 'I', faire: () => ouvrirDetails(un) });
+    entrees.push({ t: 'Tous les détails', i: 'info', k: 'Alt I', faire: () => ouvrirDetails(un) });
     entrees.push({ t: 'Copier le chemin', i: 'copier', faire: () => copierChemin(un) });
     entrees.push({ t: "Copier l'adresse dans Refile", i: 'lien', faire: () => copierLienInterne(un) });
   }

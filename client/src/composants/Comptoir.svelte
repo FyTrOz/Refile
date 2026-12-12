@@ -249,7 +249,7 @@
         <div class="plateau-vide" role="listitem">
           <Icone nom="main" />
           <div>
-            <strong>Le comptoir est libre</strong>Glissez un fichier ici, ou sélectionnez-le et appuyez sur <kbd>C</kbd>.
+            <strong>Le comptoir est libre</strong>Glissez un fichier ici, ou sélectionnez-le et appuyez sur <kbd>Alt C</kbd>.
           </div>
         </div>
       {:else}
@@ -280,7 +280,7 @@
 
     <div class="comptoir-actions" role="group" aria-label="Que faire du comptoir ?">
       {#if refile}
-        <button class="act act-principale" aria-disabled={n === 0} onclick={() => n > 0 && ouvrirRefiler('lien')}><Icone nom="lien" />Créer un lien<kbd>L</kbd></button>
+        <button class="act act-principale" aria-disabled={n === 0} onclick={() => n > 0 && ouvrirRefiler('lien')}><Icone nom="lien" />Créer un lien<kbd>Alt L</kbd></button>
         <button class="act" aria-disabled={n === 0} onclick={() => n > 0 && ouvrirRefiler('transfert')}><Icone nom="envoyer" />Transférer</button>
       {/if}
       <button class="act" class:act-principale={!refile} aria-disabled={n === 0} onclick={() => n > 0 && telecharger(comptoir.elements)}>
