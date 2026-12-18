@@ -427,7 +427,13 @@ p.lecteur-note { display: flex; gap: 6px; align-items: center; text-transform: n
 @media (prefers-reduced-motion: reduce) { .audio-pochette.joue { animation: none; } }
 
 /* ---------- Vignette : image d'un film ---------- */
-.vg-film { background: #111 !important; }
+/* En attendant l'image (produite par ffmpeg) : teinte de la vidéo qui pulse, puis fondu. */
+.vg-film { background: hsl(var(--h) 30% 16%) !important; }
+.vg-film:not(.charge) { animation: lueur 1.4s ease-in-out infinite; }
+.vg-film img { opacity: 0; transition: opacity .3s; }
+.vg-film.charge { background: #111 !important; }
+.vg-film.charge img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .vg-film:not(.charge) { animation: none; } }
 .vg-film .ico { position: absolute; width: 14px; height: 14px; right: 3px; bottom: 3px; padding: 2px; border-radius: 5px; color: #fff; fill: currentColor; background: rgba(0, 0, 0, .55); }
 .liste[data-vue="grille"] .vg-film .ico { width: 22px; height: 22px; right: 8px; bottom: 8px; padding: 4px; border-radius: 8px; }
 

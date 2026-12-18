@@ -54,10 +54,16 @@ export function routesMedias(ctx) {
     const o = await ouvrirMedia(req);
     const instant = nombre(req, 't');
     const largeur = nombre(req, 'taille') ?? 256;
+    // Le navigateur abandonne la demande (vignette sortie de l'écran, survol
+    // déplacé) : l'image encore en file d'attente n'est pas produite.
+    const controleur = new AbortController();
+    res.on('close', () => controleur.abort());
+    if (req.destroyed || res.destroyed) controleur.abort();
     let fichier;
     try {
-      fichier = await medias.image(o.reel, o.stat, { instant, largeur });
+      fichier = await medias.image(o.reel, o.stat, { instant, largeur, signal: controleur.signal });
     } catch {
+      if (controleur.signal.aborted) return;
       throw new ErreurChemin('Pas d’image pour ce fichier.', 415);
     }
     entetesContenu(res);
@@ -68,7 +74,10 @@ export function routesMedias(ctx) {
     });
   });
 
-  /** Le film en MP4 fragmenté, son converti en AAC, à partir de « debut » (s). */
+  /**
+   * Le film en MP4 fragmenté, son converti en AAC, à partir de « debut » (s).
+   * « video=convertir » : image réencodée en H.264 (navigateur sans décodeur HEVC).
+   */
   routes.get('/media/flux', async (req, res) => {
     const o = await ouvrirMedia(req);
     let analyse;
@@ -80,9 +89,10 @@ export function routesMedias(ctx) {
     const debut = nombre(req, 'debut') ?? 0;
     const piste = nombre(req, 'piste', { max: 64 });
     if (piste !== null && !analyse.pistes[piste]) throw new ErreurChemin('Piste son inconnue.', 400);
+    const convertir = req.query.video === 'convertir';
     if (debut === 0) activite.noter(req, 'consultation', { racine: o.racine.id, chemin: o.chemin, detail: { converti: true } });
     entetesContenu(res);
-    if (!medias.diffuser(o.reel, analyse, { debut, piste }, req, res)) {
+    if (!medias.diffuser(o.reel, analyse, { debut, piste, convertir }, req, res)) {
       throw new ErreurChemin('Trop de lectures converties en cours : réessayez dans un instant.', 503);
     }
   });
