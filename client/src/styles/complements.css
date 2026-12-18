@@ -235,22 +235,22 @@
 .recu-mot { font-style: italic; }
 
 /* ---------- Pages publiques ---------- */
-.pub-main { display: contents; }
-.pub-attente { flex: 1; min-height: 50vh; display: grid; place-items: center; }
+.dest-main { display: contents; }
+.dest-attente { flex: 1; min-height: 50vh; display: grid; place-items: center; }
 /* Visible seulement si le chargement dure : pas d'éclair sur une page rapide. */
-.pub-attente p { color: var(--encre-2); animation: fondu .4s .6s both; }
-.pub-secours-detail { font: 12px/1.5 var(--f-mono); color: var(--encre-2); overflow-wrap: anywhere; }
-.pub-scene-seule { grid-template-columns: minmax(0, 1fr); }
-.pub-scene-seule .depot-merci h1 { font-size: 34px; }
+.dest-attente p { color: var(--encre-2); animation: fondu .4s .6s both; }
+.dest-secours-detail { font: 12px/1.5 var(--f-mono); color: var(--encre-2); overflow-wrap: anywhere; }
+.dest-scene-seule { grid-template-columns: minmax(0, 1fr); }
+.dest-scene-seule .depot-merci h1 { font-size: 34px; }
 .depot-cote { padding-bottom: 36px; }
 .depot-fin { width: 100%; margin-top: 16px; }
-.pub-el-t { min-width: 0; }
-.pub-el.absent { opacity: .55; }
-.pub-fichiers h2 .btn-icone { align-self: center; }
+.dest-el-t { min-width: 0; }
+.dest-el.absent { opacity: .55; }
+.dest-fichiers h2 .btn-icone { align-self: center; }
 .lien-texte { all: unset; cursor: pointer; display: block; max-width: 100%; }
 .lien-texte:hover b { text-decoration: underline; }
 .lien-texte:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.pub-fin .cadenas .ico { width: 40px; height: 40px; }
+.dest-fin .cadenas .ico { width: 40px; height: 40px; }
 a.btn { text-decoration: none; }
 .ecran-public { overflow-x: hidden; }
 .fin-transfert { align-content: start; padding-top: 24px; }

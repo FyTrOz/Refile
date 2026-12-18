@@ -54,8 +54,8 @@
   const echouer = (statut, message) => (erreur = { statut, message });
 </script>
 
-<div class="pub">
-  <header class="pub-tete">
+<div class="dest">
+  <header class="dest-tete">
     <span class="marque"><Marque /></span>
     {#if partage?.serveur}
       <span class="serveur"><Icone nom="bouclier" />Transmis depuis {partage.serveur}, un serveur personnel</span>
@@ -70,11 +70,11 @@
       >
     </span>
   </header>
-  <main id="pub-main" class="pub-main">
+  <main id="dest-main" class="dest-main">
     <!-- Une erreur d'affichage donne un message, jamais une page vide. -->
     <svelte:boundary onerror={(e) => console.error(e)}>
       {#if chargement}
-        <div class="pub-attente" role="status"><p>Ouverture du partage…</p></div>
+        <div class="dest-attente" role="status"><p>Ouverture du partage…</p></div>
       {:else if erreur}
         <PubFin statut={erreur.statut} message={erreur.message} />
       {:else if partage.statut !== 'actif'}
@@ -92,6 +92,6 @@
       {/snippet}
     </svelte:boundary>
   </main>
-  <footer class="pub-pied"><span class="marque-mot">Re<span class="marque-deux">:</span>File</span> · partage auto-hébergé, sans publicité ni pisteur</footer>
+  <footer class="dest-pied"><span class="marque-mot">Re<span class="marque-deux">:</span>File</span> · partage auto-hébergé, sans publicité ni pisteur</footer>
 </div>
 <Toasts />

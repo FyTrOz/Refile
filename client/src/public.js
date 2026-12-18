@@ -12,13 +12,13 @@ import PagePublique from './public/PagePublique.svelte';
 const cible = /** @type {HTMLElement} */ (document.getElementById('app'));
 // Message de secours de public.html (voir /secours-public.js) : retiré une fois
 // l'interface affichée, montré tout de suite si elle plante au démarrage.
-const secours = document.getElementById('pub-secours');
+const secours = document.getElementById('dest-secours');
 try {
   mount(PagePublique, { target: cible });
   secours?.remove();
 } catch (erreur) {
   console.error(erreur);
-  const detail = document.getElementById('pub-secours-detail');
+  const detail = document.getElementById('dest-secours-detail');
   if (detail) {
     detail.textContent = `Détail technique : ${/** @type {Error} */ (erreur)?.message ?? erreur}`;
     detail.hidden = false;

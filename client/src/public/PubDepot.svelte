@@ -194,10 +194,10 @@
 />
 
 {#if merci}
-  <section class="pub-scene pub-scene-seule" aria-labelledby="pub-titre">
+  <section class="dest-scene dest-scene-seule" aria-labelledby="dest-titre">
     <div class="depot-merci">
       <span class="fin-badge"><Icone nom="coche" /></span>
-      <h1 id="pub-titre">Merci, c'est déposé !</h1>
+      <h1 id="dest-titre">Merci, c'est déposé !</h1>
       <p class="histo-sous">{compte(recus, 'fichier')} rangé{recus > 1 ? 's' : ''} chez {prenom}. Vous pouvez fermer cette page.</p>
       <button type="button" class="btn" onclick={() => ((merci = false), (depots = depots.filter((d) => d.etat !== 'fini')))}
         ><Icone nom="plus" />Déposer d'autres fichiers</button
@@ -205,15 +205,15 @@
     </div>
   </section>
 {:else}
-  <section class="pub-scene" aria-labelledby="pub-titre">
-    <div class="pub-intro">
-      <div class="pub-de">
+  <section class="dest-scene" aria-labelledby="dest-titre">
+    <div class="dest-intro">
+      <div class="dest-de">
         <Avatar nom={partage.auteur} />
         <div><b>{partage.auteur}</b>vous demande des fichiers</div>
       </div>
-      <h1 id="pub-titre">{partage.titre}<span class="doux">.</span></h1>
-      {#if partage.message}<blockquote class="pub-mot">{partage.message}<cite>{prenom}</cite></blockquote>{/if}
-      <div class="pub-faits">
+      <h1 id="dest-titre">{partage.titre}<span class="doux">.</span></h1>
+      {#if partage.message}<blockquote class="dest-mot">{partage.message}<cite>{prenom}</cite></blockquote>{/if}
+      <div class="dest-faits">
         <span><Icone nom="archive" />{#if partage.tailleMax}Jusqu'à&nbsp;<strong>{taille(partage.tailleMax)}</strong>&nbsp;par fichier{:else}Sans limite de taille{/if}</span>
         {#if partage.expire}<span><Icone nom="horloge" />Ouvert jusqu'au&nbsp;<strong>{jour(partage.expire)}</strong></span>{/if}
         <span><Icone nom="cadenas" />Vous ne voyez pas les dépôts des autres</span>
