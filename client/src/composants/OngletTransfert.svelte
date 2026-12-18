@@ -160,7 +160,7 @@
         <code title={p.url}>{p.url.replace(/^https?:\/\//, '')}</code>
         <BoutonCopier texte={p.url} />
       </div>
-      {#if p.message}<blockquote class="pub-mot fin-mot">{p.message}</blockquote>{/if}
+      {#if p.message}<blockquote class="dest-mot fin-mot">{p.message}</blockquote>{/if}
       <div class="fin-gestes">
         <button type="button" class="btn" onclick={nouveau}><Icone nom="plus" />Nouveau transfert</button>
         <a class="btn" href={p.url} target="_blank" rel="noopener noreferrer"><Icone nom="oeil" />Voir la page du destinataire</a>

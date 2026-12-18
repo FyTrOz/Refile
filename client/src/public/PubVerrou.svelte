@@ -41,24 +41,24 @@
   }
 </script>
 
-<section class="pub-verrou" class:ouvre aria-labelledby="pub-titre">
+<section class="dest-verrou" class:ouvre aria-labelledby="dest-titre">
   <span class="cadenas"><Icone nom="cadenas" /></span>
-  <h1 id="pub-titre">{partage.type === 'transfert' ? 'Un transfert protégé' : partage.type === 'demande' ? 'Une demande protégée' : 'Un lien protégé'}</h1>
+  <h1 id="dest-titre">{partage.type === 'transfert' ? 'Un transfert protégé' : partage.type === 'demande' ? 'Une demande protégée' : 'Un lien protégé'}</h1>
   <p>{partage.auteur} vous a refilé « {partage.titre} ». Saisissez le mot de passe qu'on vous a communiqué.</p>
   <form onsubmit={deverrouiller} novalidate>
-    <label for="pub-mdp" class="vh">Mot de passe</label>
+    <label for="dest-mdp" class="vh">Mot de passe</label>
     <input
       class="entree"
-      id="pub-mdp"
+      id="dest-mdp"
       type="password"
       placeholder="Mot de passe"
       autocomplete="off"
       aria-invalid={erreur !== null}
-      aria-describedby={erreur ? 'pub-mdp-erreur' : undefined}
+      aria-describedby={erreur ? 'dest-mdp-erreur' : undefined}
       bind:value={mdp}
       bind:this={champ}
     />
-    {#if erreur}<span class="message-erreur" id="pub-mdp-erreur" role="alert"><Icone nom="alerte" />{erreur}</span>{/if}
+    {#if erreur}<span class="message-erreur" id="dest-mdp-erreur" role="alert"><Icone nom="alerte" />{erreur}</span>{/if}
     <button class="btn btn-accent btn-l" type="submit" disabled={envoi}><Icone nom="cle" />Déverrouiller</button>
   </form>
   {#if partage.expire}<p class="histo-sous"><Icone nom="horloge" classe="ico-s" /> Expire {date(partage.expire)}</p>{/if}

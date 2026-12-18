@@ -116,7 +116,7 @@ describe('page publique servie avec ses fichiers', () => {
 
   test('un message de secours remplace la page noire si l’interface ne démarre pas', async () => {
     const html = await (await fetch(`${base}/r/${JETON}`)).text();
-    assert.match(html, /<section id="pub-secours"[^>]* hidden>/, 'secours présent et caché au départ');
+    assert.match(html, /<section id="dest-secours"[^>]* hidden>/, 'secours présent et caché au départ');
     assert.match(html, /<noscript>/);
     // Le secours est chargé avant le module, en script classique (pas de script en ligne : CSP).
     assert.ok(html.indexOf('/secours-public.js') < html.indexOf(SCRIPT_VITE));
@@ -125,7 +125,7 @@ describe('page publique servie avec ses fichiers', () => {
     const secours = fs.readFileSync(path.join(RACINE_PROJET, 'client', 'public', 'secours-public.js'), 'utf8');
     const code = secours.replace(/\/\/.*$/gm, '');
     assert.doesNotMatch(code, /=>|\blet\b|\bconst\b|`|\?\.|,\s*\)/);
-    assert.match(code, /getElementById\('pub-secours'\)/);
+    assert.match(code, /getElementById\('dest-secours'\)/);
   });
 });
 

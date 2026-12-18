@@ -39,8 +39,8 @@
   const icone = $derived(statut === 0 || statut === 429 ? 'horloge' : statut === -1 || statut >= 500 ? 'alerte' : 'lien');
 </script>
 
-<section class="pub-verrou pub-fin" aria-labelledby="pub-titre">
+<section class="dest-verrou dest-fin" aria-labelledby="dest-titre">
   <span class="cadenas"><Icone nom={icone} /></span>
-  <h1 id="pub-titre">{texte.titre}</h1>
+  <h1 id="dest-titre">{texte.titre}</h1>
   <p>{texte.sous}</p>
 </section>

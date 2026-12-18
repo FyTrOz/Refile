@@ -20,13 +20,13 @@
   const echouer = () => (echecUrl = objet?.url ?? null);
 </script>
 
-<dialog class="apercu" aria-labelledby="pub-apercu-titre" use:dialogue={{ ouvert: objet !== null, fermer }}>
+<dialog class="apercu" aria-labelledby="dest-apercu-titre" use:dialogue={{ ouvert: objet !== null, fermer }}>
   {#if objet?.url}
     <div class="apercu-boite">
       <div class="apercu-tete">
         <Vignette element={{ racine: '', chemin: '', nom: objet.nom, dossier: false }} miniature={false} />
         <div class="t">
-          <h2 id="pub-apercu-titre">{objet.nom}</h2>
+          <h2 id="dest-apercu-titre">{objet.nom}</h2>
           <p class="meta">{taille(objet.taille ?? 0)}</p>
         </div>
         <a class="btn-icone" href="{objet.url}&telecharger=1" download aria-label="Télécharger" title="Télécharger" onclick={telecharge}

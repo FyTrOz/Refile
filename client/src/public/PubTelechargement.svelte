@@ -136,37 +136,37 @@
   const jour = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 </script>
 
-<section class="pub-scene" aria-labelledby="pub-titre">
-  <div class="pub-intro">
-    <div class="pub-de">
+<section class="dest-scene" aria-labelledby="dest-titre">
+  <div class="dest-intro">
+    <div class="dest-de">
       <Avatar nom={partage.auteur} />
       <div><b>{partage.auteur}</b>vous refile {compte(presents.length, partage.type === 'transfert' ? 'fichier' : 'élément')}</div>
     </div>
-    <h1 id="pub-titre">{partage.titre}<span class="doux">.</span></h1>
+    <h1 id="dest-titre">{partage.titre}<span class="doux">.</span></h1>
     {#if partage.message}
-      <blockquote class="pub-mot">{partage.message}<cite>{prenom}, {date(partage.cree)}</cite></blockquote>
+      <blockquote class="dest-mot">{partage.message}<cite>{prenom}, {date(partage.cree)}</cite></blockquote>
     {/if}
-    <div class="pub-faits">
+    <div class="dest-faits">
       <span><Icone nom="archive" /><strong>{total > 0 || !avecDossiers ? `${taille(total)}${avecDossiers ? ' + dossiers' : ''}` : compte(presents.length, 'dossier')}</strong></span>
       <span><Icone nom="horloge" />{#if partage.expire}Disponible jusqu'au&nbsp;<strong>{jour(partage.expire)}</strong>{:else}Sans date d'expiration{/if}</span>
       <span><Icone nom="telecharger" />{compte(telechargements, 'téléchargement')}{partage.max ? ` sur ${partage.max}` : ''}</span>
     </div>
-    <div class="pub-cta">
+    <div class="dest-cta">
       {#if seul}
         <a class="btn btn-accent btn-l btn-dl" href="{seul.url}&telecharger=1" download onclick={compter}><Icone nom="telecharger" /><span>Télécharger</span></a>
       {:else if presents.length > 0}
         <a class="btn btn-accent btn-l btn-dl" href="{racineApi}/zip" download onclick={compter}><Icone nom="telecharger" /><span>Tout télécharger (.zip)</span></a>
       {/if}
       {#if presents.length > 1}
-        <a class="btn btn-l" href="#pub-fichiers"><Icone nom="liste" /><span>Voir les fichiers</span></a>
+        <a class="btn btn-l" href="#dest-fichiers"><Icone nom="liste" /><span>Voir les fichiers</span></a>
       {/if}
     </div>
   </div>
-  <div class="pub-comptoir" aria-hidden="true">
+  <div class="dest-comptoir" aria-hidden="true">
     <div class="plan"></div>
-    <div class="pub-pile">
+    <div class="dest-pile">
       {#each presents.slice(0, 4) as o, i (o.cle)}
-        <div class="pub-carte-f" style:left="{POSITIONS[i][0]}%" style:top="{POSITIONS[i][2]}%" style:--r="{POSITIONS[i][1]}deg" style:--d="{150 + i * 120}ms" style:z-index={i + 1}>
+        <div class="dest-carte-f" style:left="{POSITIONS[i][0]}%" style:top="{POSITIONS[i][2]}%" style:--r="{POSITIONS[i][1]}deg" style:--d="{150 + i * 120}ms" style:z-index={i + 1}>
           <Vignette element={vignette(o)} miniature={partage.apercu && Boolean(o.mini)} source={o.mini} />
           <b>{o.nom}</b><small>{o.dossier ? 'dossier' : taille(o.taille ?? 0)}</small>
         </div>
@@ -175,10 +175,10 @@
   </div>
 </section>
 
-<section class="pub-fichiers" id="pub-fichiers" aria-labelledby="pub-liste-titre">
-  <div class="pub-fichiers-in">
+<section class="dest-fichiers" id="dest-fichiers" aria-labelledby="dest-liste-titre">
+  <div class="dest-fichiers-in">
     <div>
-      <h2 id="pub-liste-titre">
+      <h2 id="dest-liste-titre">
         {#if nav}
           <button type="button" class="btn-icone" aria-label="Revenir au dossier parent" onclick={remonter}><Icone nom="retour" /></button>
           {nav.nom}
@@ -190,11 +190,11 @@
       {#if nav && nav.elements.length === 0}
         <p class="histo-sous">Ce dossier est vide.</p>
       {/if}
-      <ul class="pub-liste">
+      <ul class="dest-liste">
         {#each liste as o, i (o.cle)}
-          <li class="pub-el" class:absent={o.absent} style:--i={Math.min(i, 12)}>
+          <li class="dest-el" class:absent={o.absent} style:--i={Math.min(i, 12)}>
             <Vignette element={vignette(o)} miniature={partage.apercu && Boolean(o.mini) && aMiniature(o.nom)} source={o.mini} />
-            <div class="pub-el-t">
+            <div class="dest-el-t">
               {#if o.dossier}
                 <button type="button" class="lien-texte" onclick={o.ouvrir}><b>{o.nom}</b></button>
                 <small>Dossier</small>
@@ -222,12 +222,12 @@
         {/each}
       </ul>
     </div>
-    <aside class="pub-cote">
-      <div class="pub-encart">
+    <aside class="dest-cote">
+      <div class="dest-encart">
         <h3><Icone nom="bouclier" />En toute confiance</h3>
         <p>Ces fichiers viennent directement de chez {prenom}, sans passer par un service tiers. Le lien est privé{partage.expire ? ' et expire automatiquement' : ''}.</p>
       </div>
-      <div class="pub-encart">
+      <div class="dest-encart">
         <h3><Icone nom="envoi" />Lui répondre avec des fichiers ?</h3>
         <p>Demandez-lui un lien « File-moi » : vous pourrez déposer vos fichiers sans créer de compte.</p>
       </div>

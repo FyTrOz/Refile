@@ -11,7 +11,7 @@
   var affiche = false;
 
   function remplirDetail() {
-    var d = document.getElementById('pub-secours-detail');
+    var d = document.getElementById('dest-secours-detail');
     if (!d || details.length === 0) return;
     d.textContent = 'Détail technique : ' + details.join(' · ');
     d.hidden = false;
@@ -22,9 +22,9 @@
     if (affiche) remplirDetail();
   }
 
-  // L'interface retire #pub-secours dès qu'elle s'est affichée : plus rien à faire.
+  // L'interface retire #dest-secours dès qu'elle s'est affichée : plus rien à faire.
   function montrer() {
-    var secours = document.getElementById('pub-secours');
+    var secours = document.getElementById('dest-secours');
     if (!secours || affiche) return;
     affiche = true;
     var app = document.getElementById('app');
