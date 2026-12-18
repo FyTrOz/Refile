@@ -780,3 +780,29 @@ dialog.feuille-edition {
   .et-outils { gap: 4px; }
   .et-aide { display: none; }
 }
+
+/* Donner accès depuis la fiche de détails */
+.donner-acces { display: grid; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--ligne); }
+.da-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.da-ligne .select { flex: 1; min-width: 180px; }
+.da-droits .puce { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.da-droits .puce .ico { width: 14px; height: 14px; }
+.donner-acces .pd-gens .btn { min-height: 28px; }
+
+/* Liens existants : ouvrir, copier, détail dépliable */
+.carte-lien { grid-template-columns: 36px minmax(0, 1fr) auto; row-gap: 8px; }
+.carte-lien.revoque { opacity: 1; }
+.carte-lien.revoque .histo-ico, .carte-lien.revoque .partage-t { opacity: .55; }
+.cl-gestes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cl-gestes .btn-danger { margin-left: auto; }
+.cl-gestes .pastille { margin-right: auto; }
+.cl-detail { grid-column: 1 / -1; display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--ligne); animation: monte .3s var(--ressort-doux) both; }
+.cl-sous { font-size: 12px; font-weight: 650; color: var(--encre-2); }
+.cl-elements { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cl-elements li { min-width: 0; }
+.cl-elements .lien-texte { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-elements .lien-texte:hover { text-decoration: underline; }
+.cl-elements small { display: block; font-size: 11.5px; color: var(--encre-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-faits { font-size: 12.5px; gap: 4px 10px; }
+.cl-faits dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.cl-adresse code { font-size: 11.5px; word-break: break-all; }

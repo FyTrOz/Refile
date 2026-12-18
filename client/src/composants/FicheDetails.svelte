@@ -1,9 +1,9 @@
 <script>
   import { aMiniature } from '../../../src/commun/types.js';
-  import { urlImageMedia, urlMiniature } from '../lib/api.js';
+  import { api, urlImageMedia, urlMiniature } from '../lib/api.js';
   import { capacites } from '../lib/capacites.svelte.js';
   import { dialogue } from '../lib/dialogue.js';
-  import { ui } from '../lib/etat.svelte.js';
+  import { annoncer, toastErreur, ui } from '../lib/etat.svelte.js';
   import { compte, date, dateLongue, taille } from '../lib/format.js';
   import { aApercu, copierChemin, ouvrirApercu } from '../lib/actions.svelte.js';
   import { adm, ouvrirAdmin } from '../lib/admin.svelte.js';
@@ -21,11 +21,13 @@
     langue,
     lieuDe,
     niveau,
+    oublierDetails,
     typeLisible,
     viaTexte,
   } from '../lib/details.js';
   import Avatar from './Avatar.svelte';
   import BoutonCopier from './BoutonCopier.svelte';
+  import DonnerAcces from './DonnerAcces.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -38,10 +40,15 @@
   let d = $state(null);
   /** @type {string | null} */
   let erreur = $state(null);
+  /** Relecture après un accès donné ou retiré : l'affichage reste en place. */
+  let version = $state(0);
+  let vueVersion = 0;
 
   $effect(() => {
     const c = cible;
-    d = null;
+    const v = version;
+    if (v === vueVersion) d = null;
+    vueVersion = v;
     erreur = null;
     if (!c) return;
     const controleur = new AbortController();
@@ -76,6 +83,18 @@
     adm.droitsCible = { racine: el.racine.id, chemin };
     fermer();
     ouvrirAdmin('droits');
+  }
+
+  /** Retire une règle posée sur l'élément même (les héritées se gèrent sur leur dossier). @param {any} r */
+  async function retirerRegle(r) {
+    try {
+      await api(`/admin/droits/${r.id}`, { methode: 'DELETE' });
+      annoncer(`Règle de ${r.sujet.nom} retirée`);
+      oublierDetails();
+      version += 1;
+    } catch (e) {
+      toastErreur(e);
+    }
   }
 
   /** @param {any} h */
@@ -241,12 +260,16 @@
                         <Avatar nom={r.sujet.nom} type={r.sujet.type} classe="avatar-s" />
                         <span class="pd-qui">{r.sujet.nom}<small>{r.herite ? `héritée de ${lieuDe(el.racine.id, r.chemin)}` : 'posée ici'}</small></span>
                         <span class="pd-quoi">{niveau(r)}</span>
+                        {#if !r.herite}
+                          <button type="button" class="btn btn-s btn-fantome" aria-label="Retirer la règle de {r.sujet.nom}" onclick={() => retirerRegle(r)}>Retirer</button>
+                        {/if}
                       </li>
                     {/each}
                   </ul>
                 {/if}
-                <button class="btn btn-s" onclick={gererDroits}><Icone nom="cle" classe="ico-s" />Modifier dans l'administration</button>
+                <button class="btn btn-s btn-fantome" onclick={gererDroits}><Icone nom="cle" classe="ico-s" />Modifier dans l'administration</button>
               {/if}
+              <DonnerAcces {d} maj={() => (version += 1)} {fermer} />
             </section>
 
             <section class="fd-bloc" aria-labelledby="fd-consult">
