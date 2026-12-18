@@ -20,7 +20,7 @@ import { nomDe, segmentsDe } from '../securite/chemins.js';
 const CONSULTER = ['consultation', 'telechargement'];
 const PUBLIC = ['acces-public', 'telechargement-public'];
 const ACTIONS_FICHIERS = [
-  ...CONSULTER, 'envoi', 'creation', 'renommage', 'deplacement', 'copie', 'corbeille', 'restauration', 'suppression', 'droits', 'partage',
+  ...CONSULTER, 'envoi', 'creation', 'modification', 'renommage', 'deplacement', 'copie', 'corbeille', 'restauration', 'suppression', 'droits', 'partage',
 ];
 
 /** Chemins parents d'un chemin, lui compris : /a/b → [/a/b, /a, /]. */

@@ -26,6 +26,8 @@
   import Admin from '../composants/Admin.svelte';
   import PanneauDetails from '../composants/PanneauDetails.svelte';
   import FicheDetails from '../composants/FicheDetails.svelte';
+  import FeuilleEdition from '../composants/FeuilleEdition.svelte';
+  import { ed, estTexte, panneauLarge } from '../lib/edition.svelte.js';
   import { ouvrirDetails } from '../lib/details.js';
   import { creerFrappe, estFrappe } from '../lib/frappe.js';
 
@@ -60,9 +62,15 @@
   const refile = $derived(peutRefiler());
   /** Une sélection : son panneau de détails remplace « Refilé récemment » (pas pendant un lasso, voir ui.panneauFige). */
   const panneau = $derived((ui.panneauFige ?? ex.selection.size > 0) && !ui.admin);
+  /** Le panneau montre le contenu d'un fichier texte : plus large, réglable, agrandissable. */
+  const panneauTexte = $derived.by(() => {
+    if (!panneau || !panneauLarge.current || ed.onglet !== 'contenu' || ex.selection.size !== 1) return false;
+    const e = ex.elements.find((x) => ex.selection.has(x.cle));
+    return Boolean(e && !e.estRacine && estTexte(e));
+  });
 
   const dialogueOuvert = () =>
-    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.recus || ui.refiler !== null || ui.choix !== null || apercu.index >= 0 || ui.menu !== null || ui.details !== null;
+    ui.palette || ui.aide || ui.compte || ui.corbeille || ui.recus || ui.refiler !== null || ui.choix !== null || apercu.index >= 0 || ui.menu !== null || ui.details !== null || ed.feuille !== null;
 
   /** @param {EventTarget | null} cible */
   function estSaisie(cible) {
@@ -176,7 +184,15 @@
 
 <svelte:window onkeydown={surTouche} />
 
-<div class="app" class:sans-histo={!refile && !panneau} class:avec-panneau={panneau} class:mode-admin={ui.admin}>
+<div
+  class="app"
+  class:sans-histo={!refile && !panneau}
+  class:avec-panneau={panneau}
+  class:panneau-texte={panneauTexte}
+  class:panneau-grand={panneauTexte && ed.grand}
+  class:mode-admin={ui.admin}
+  style:--l-ed="{ed.largeur}px"
+>
   <Tete />
   <Lieux />
   {#if ui.tiroir}
@@ -202,4 +218,5 @@
 <PartagesRecus />
 <Refiler />
 <FicheDetails />
+{#if ed.feuille}<FeuilleEdition />{/if}
 <DepotGlobal bloque={dialogueOuvert} />

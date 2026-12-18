@@ -24,7 +24,7 @@ const QUOTA_MAX = 2 ** 53 - 1;
 /** Familles d'actions du journal (filtre « type »). */
 export const FAMILLES = {
   partages: ['partage', 'transfert', 'demande', 'revocation', 'acces-public', 'telechargement-public', 'depot'],
-  fichiers: ['consultation', 'telechargement', 'zip', 'envoi', 'creation', 'renommage', 'deplacement', 'copie', 'corbeille', 'restauration', 'suppression'],
+  fichiers: ['consultation', 'telechargement', 'zip', 'envoi', 'creation', 'modification', 'renommage', 'deplacement', 'copie', 'corbeille', 'restauration', 'suppression'],
   securite: [
     'connexion',
     'connexion_refusee',

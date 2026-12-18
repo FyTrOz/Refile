@@ -18,6 +18,7 @@ import { routesOperations } from './routes/operations.js';
 import { routesPartages } from './routes/partages.js';
 import { routesPubliques } from './routes/publiques.js';
 import { routesTeleversements } from './routes/televersements.js';
+import { routesTextes } from './routes/textes.js';
 import { ErreurChemin, Racines } from './securite/chemins.js';
 import { entetes } from './securite/entetes.js';
 import { creerChiffreur } from './securite/jetons.js';
@@ -36,6 +37,7 @@ import { creerPartages } from './services/partages.js';
 import { creerQuotas } from './services/quotas.js';
 import { creerTaches } from './services/taches.js';
 import { creerTeleversements } from './services/televersements.js';
+import { creerTextes, MAX_EDITION } from './services/textes.js';
 import { servirInterface } from './statique.js';
 
 const log = journal('http');
@@ -72,8 +74,9 @@ export async function creerContexte(config, db) {
   const televersements = creerTeleversements({ ...base, partages });
   const administration = creerAdministration(base);
   const details = creerDetails({ ...base, partages, administration });
+  const textes = creerTextes(base);
   await base.medias.pret;
-  return { ...base, administration, details, operations, partages, televersements, taches: creerTaches({ operations, televersements, partages }) };
+  return { ...base, administration, details, operations, partages, televersements, textes, taches: creerTaches({ operations, televersements, partages }) };
 }
 
 function journalHttp(req, res, next) {
@@ -129,7 +132,10 @@ export function creerApp(ctx) {
     next();
   });
   api.get('/sante', (req, res) => res.json({ ok: true, version: config.version }));
-  api.use(express.json({ limit: '256kb' }));
+  // Un fichier texte enregistré peut atteindre MAX_EDITION (plus l'échappement JSON).
+  const corpsCourt = express.json({ limit: '256kb' });
+  const corpsTexte = express.json({ limit: MAX_EDITION * 3 });
+  api.use((req, res, next) => (req.path === '/texte' ? corpsTexte : corpsCourt)(req, res, next));
   api.use(sessions.charger);
   api.use(sessions.verifierCsrf);
   api.use((req, res, next) => {
@@ -146,6 +152,7 @@ export function creerApp(ctx) {
   api.use(routesFichiers(ctx));
   api.use(routesMedias(ctx));
   api.use(routesOperations(ctx));
+  api.use(routesTextes(ctx));
   api.use((req, res) => res.status(404).json({ erreur: 'Route inconnue.' }));
   api.use(gererErreurs);
   app.use('/api', api);
