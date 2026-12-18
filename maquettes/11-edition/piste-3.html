@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Re:File · Édition, piste 3 : l'atelier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161513'/%3E%3Cpath d='M9 8h8.5a5 5 0 0 1 0 10H13l7 6' fill='none' stroke='%23f2b84b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23f2b84b'/%3E%3C/svg%3E">
+<script>try { var t = localStorage.getItem('refile-theme'); document.documentElement.dataset.theme = t === 'clair' || t === 'sombre' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair'); } catch (e) {}</script>
+<link rel="stylesheet" href="../09-comptoir/styles.css">
+<link rel="stylesheet" href="edition.css">
+</head>
+<body class="page-piste" data-fermeture="dialogue">
+
+<header class="mq-bandeau">
+  <a class="mq-retour" href="index.html"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg>Les trois pistes</a>
+  <div class="mq-titre"><b>3</b>L'atelier<small>Une fenêtre d'édition à part : onglets, arbre du dossier, plan, problèmes</small></div>
+  <nav class="mq-pistes" aria-label="Autres pistes"><a href="piste-1.html">1</a><a href="piste-2.html">2</a><a href="piste-3.html" aria-current="page">3</a></nav>
+  <button class="btn btn-s btn-theme-mq" type="button" data-action="theme" aria-pressed="false"><svg class="ico ico-s ico-soleil" aria-hidden="true"><use href="#i-soleil"/></svg><svg class="ico ico-s ico-lune" aria-hidden="true"><use href="#i-lune"/></svg><span class="theme-texte">Thème</span></button>
+  <nav class="mq-etats" role="tablist" aria-label="États de la maquette"></nav>
+</header>
+
+<main class="mq-scene">
+<!-- Fichier généré : la structure de l'atelier est la même dans chaque état. -->
+
+  <!-- ======================================================= Consulter -->
+  <section class="etat" data-etat="consulter" data-titre="Consulter">
+    <div class="mq-legende"><p><b>Un atelier à part, dans son propre onglet du navigateur.</b> « Ouvrir dans l'atelier » (menu du fichier, ou <kbd>Maj</kbd>+<kbd>Entrée</kbd>) ouvre les fichiers du dossier à gauche, en onglets au centre, avec le plan du fichier à droite. Les fichiers arrivent en lecture ; <kbd>E</kbd> passe en modification. Cliquez sur les onglets et sur le plan : ils marchent.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="consulter" data-bascule-zone data-vue="compose">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="docker-compose.yml" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p31-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p31-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p31-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p31-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="ed" id="p31-compose" data-panneau="compose" data-fichier="compose" data-editable></div>
+          <div class="split" id="p31-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p31-notes" data-fichier="notes" data-editable data-sans-guides></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p31-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p31-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-replis="18,23"></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose" data-actif="4"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+          <div data-plan="sauvegarde" data-panneau="json"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          
+          <span class="esp"></span>
+          <span>Ouvert en lecture · <kbd>E</kbd> pour modifier</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Markdown -->
+  <section class="etat" data-etat="markdown" data-titre="Markdown" hidden>
+    <div class="mq-legende"><p><b>Markdown : la source et le rendu côte à côte.</b> Le rendu suit chaque frappe en modification. La disposition se change en haut à droite (source seule, les deux, rendu seul) ; le plan à droite reprend les titres et fait défiler les deux colonnes.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="consulter" data-bascule-zone data-vue="notes">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="notes-serveur.md" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p32-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p32-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p32-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p32-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="ed" id="p32-compose" data-panneau="compose" data-fichier="compose" data-editable></div>
+          <div class="split" id="p32-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p32-notes" data-fichier="notes" data-editable data-sans-guides></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p32-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p32-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-replis="18,23"></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <div data-plan="notes" data-panneau="notes" data-actif="1"></div>
+          <div data-plan="sauvegarde" data-panneau="json"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          
+          <span class="esp"></span>
+          <span>Ouvert en lecture · <kbd>E</kbd> pour modifier</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= JSON -->
+  <section class="etat" data-etat="json" data-titre="JSON" hidden>
+    <div class="mq-legende"><p><b>JSON replié, plan par clés.</b> Le plan donne les clés du premier et du second niveau avec leur type (objet, liste) ; un clic y mène. Les blocs se replient dans la marge, le chemin de la clé survolée s'affiche en haut de l'éditeur.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="consulter" data-bascule-zone data-vue="json">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="sauvegarde.json" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p33-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p33-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p33-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p33-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="ed" id="p33-compose" data-panneau="compose" data-fichier="compose" data-editable></div>
+          <div class="split" id="p33-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p33-notes" data-fichier="notes" data-editable data-sans-guides></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p33-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p33-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-replis="18,23"></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+          <div data-plan="sauvegarde" data-panneau="json" data-actif="6"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          
+          <span class="esp"></span>
+          <span>Ouvert en lecture · <kbd>E</kbd> pour modifier</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Modifier -->
+  <section class="etat" data-etat="modifier" data-titre="Modifier" hidden>
+    <div class="mq-legende"><p><b>Plusieurs fichiers modifiés à la fois.</b> Chaque onglet modifié porte un point ambre à la place de sa croix, l'arbre aussi. <kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre l'onglet ouvert, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> enregistre tout. Les notes sont modifiées aussi : passez sur leur onglet pour voir le rendu suivre.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="modifier" data-bascule-zone data-vue="compose">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="docker-compose.yml" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json" data-modif="docker-compose.yml,notes-serveur.md"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p34-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p34-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p34-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p34-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="ed" id="p34-compose" data-panneau="compose" data-fichier="compose" data-editable data-texte="composeMoi" data-curseur="16:40" data-focus></div>
+          <div class="split" id="p34-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p34-notes" data-fichier="notes" data-editable data-sans-guides data-texte="notesMoi"></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p34-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p34-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-replis="18,23"></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose" data-actif="13"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+          <div data-plan="sauvegarde" data-panneau="json"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 16, colonne 40</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          <span style="color: var(--chaud); font-weight: 650">2 fichiers modifiés</span>
+          <span class="esp"></span>
+          <span><kbd>Ctrl S</kbd> enregistrer · <kbd>Ctrl Alt S</kbd> tout enregistrer</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= JSON invalide -->
+  <section class="etat" data-etat="json-invalide" data-titre="JSON invalide" hidden>
+    <div class="mq-legende"><p><b>Un panneau « Problèmes » sous l'éditeur.</b> Comme dans un éditeur de code : chaque erreur avec sa ligne, un clic y mène, la correction proposée s'applique d'un bouton. L'enregistrement est bloqué tant qu'il reste une erreur ; « Enregistrer quand même » reste possible depuis le panneau.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="modifier" data-bascule-zone data-vue="json">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="sauvegarde.json" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json" data-modif="sauvegarde.json"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p35-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p35-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p35-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p35-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="ed" id="p35-compose" data-panneau="compose" data-fichier="compose" data-editable></div>
+          <div class="split" id="p35-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p35-notes" data-fichier="notes" data-editable data-sans-guides></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p35-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p35-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-texte="sauvegardeInvalide" data-curseur="9:17"></div>
+          <div class="at-problemes" data-role="erreurs" hidden>
+            <div class="pb-tete">Problèmes <span class="compte" data-role="compte-erreurs">1</span><span class="esp"></span><button class="lien-btn" type="button" data-role="forcer" style="text-transform: none; letter-spacing: 0">Enregistrer quand même</button></div>
+            <div class="pb-el"><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg><div class="pb-t"><span data-role="erreur-texte"></span><small>sauvegarde.json</small></div><button class="btn btn-s btn-accent" type="button" data-role="correctif">Ajouter la virgule</button><button class="btn btn-s" type="button" data-role="aller-erreur">Aller à la ligne</button></div>
+          </div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+          <div data-plan="sauvegarde" data-panneau="json" data-actif="9"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 9, colonne 17</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          <span class="err-p" data-role="si-erreur"><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg>1 problème</span><span data-role="si-propre" hidden>JSON valide</span>
+          <span class="esp"></span>
+          <span><kbd>F8</kbd> problème suivant</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Conflit -->
+  <section class="etat" data-etat="conflit" data-titre="Conflit" hidden>
+    <div class="mq-legende"><p><b>Comparaison côte à côte, bloc par bloc.</b> À gauche la version enregistrée par Hugo sur LaTour, à droite la vôtre. Chaque bloc changé a son bouton « Garder » ; « Réunir les deux » garde tout quand rien ne se chevauche. Le plan et l'arbre restent là pour se repérer.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="modifier" data-bascule-zone data-vue="compose">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="docker-compose.yml" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json" data-modif="docker-compose.yml"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p36-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p36-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p36-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p36-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="at-vue" data-panneau="compose">
+            <div class="bandeau avert" data-avant>
+              <span class="avatar" style="--h:18">HM</span>
+              <div class="bd-t"><b>Hugo Martin a enregistré docker-compose.yml à 14:32</b>Vous l'aviez ouvert à 14:21. Vos changements et les siens ne se chevauchent pas.</div>
+              <div class="bd-actions">
+                <button class="btn btn-s btn-accent" type="button" data-conflit="reunir"><svg class="ico ico-s" aria-hidden="true"><use href="#i-fusion"/></svg>Réunir les deux</button>
+                <button class="btn btn-s" type="button" data-conflit="disque">Reprendre la sienne</button>
+                <button class="btn btn-s btn-danger" type="button" data-conflit="mienne">Écraser avec la mienne</button>
+              </div>
+            </div>
+            <div class="diff" data-avant data-vue="cote" data-gauche="composeDisque" data-droite="composeMoi" data-base="compose"></div>
+            <div class="bandeau info" data-apres="reunir" hidden><svg class="ico" aria-hidden="true"><use href="#i-fusion"/></svg><div class="bd-t"><b>Versions réunies, pas encore enregistrées</b>Les lignes de Hugo et les vôtres sont marquées dans la marge.</div></div>
+            <div class="ed" data-apres="reunir" data-fichier="composeDisque" data-texte="composeReuni" data-curseur="16:40" data-editable hidden></div>
+            <div class="bandeau neutre" data-apres="disque" hidden><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg><div class="bd-t"><b>Version de Hugo reprise</b>Vos modifications restent en brouillon 7 jours.</div></div>
+            <div class="ed" data-apres="disque" data-fichier="composeDisque" data-editable hidden></div>
+            <div class="ed" data-apres="mienne" data-fichier="composeMoi" data-editable hidden></div>
+          </div>
+          <div class="split" id="p36-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p36-notes" data-fichier="notes" data-editable data-sans-guides></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p36-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p36-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-replis="18,23"></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose" data-actif="8"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+          <div data-plan="sauvegarde" data-panneau="json"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          <span><span class="auteur autre">HM</span> 2 lignes</span><span><span class="auteur moi">Vous</span> 2 lignes</span>
+          <span class="esp"></span>
+          <span>Rien n'est écrit sur LaTour avant votre choix</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Fermer sans enregistrer -->
+  <section class="etat" data-etat="fermer" data-titre="Fermer sans enregistrer" hidden>
+    <div class="mq-legende"><p><b>Fermer l'atelier avec plusieurs fichiers modifiés.</b> Un seul dialogue liste tous les fichiers concernés, cochés par défaut, sauf celui dont le JSON est invalide. Les fichiers décochés gardent un brouillon 7 jours. Fermer un seul onglet modifié pose la même question pour ce fichier seul ; fermer l'onglet du navigateur déclenche l'alerte du navigateur.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="modifier" data-bascule-zone data-vue="compose">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="docker-compose.yml" data-ouverts="docker-compose.yml,notes-serveur.md,sauvegarde.json" data-modif="docker-compose.yml,notes-serveur.md,sauvegarde.json"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p37-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p37-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong modifie" role="tab" aria-selected="false" data-vue="json" data-onglet-de="p37-json"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>sauvegarde.json</span><button class="x" type="button" aria-label="Fermer l'onglet sauvegarde.json"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="at-chemin" data-panneau="json"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> sauvegarde.json</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p37-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier<kbd>E</kbd></button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="ed" id="p37-compose" data-panneau="compose" data-fichier="compose" data-editable data-texte="composeMoi" data-curseur="28:22"></div>
+          <div class="split" id="p37-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p37-notes" data-fichier="notes" data-editable data-sans-guides data-texte="notesMoi"></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p37-notes"></article></div></div>
+          </div>
+          <div class="ed" id="p37-json" data-panneau="json" data-fichier="sauvegarde" data-editable data-texte="sauvegardeInvalide"></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+          <div data-plan="sauvegarde" data-panneau="json"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 28, colonne 22</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          <span style="color: var(--chaud); font-weight: 650">3 fichiers modifiés</span>
+          <span class="esp"></span>
+          <span><kbd>Ctrl S</kbd> enregistrer · <kbd>Ctrl Alt S</kbd> tout enregistrer</span>
+        </footer>
+      </div>
+      <div class="couche" data-role="dlg-fermer">
+        <div class="carte-dlg" role="alertdialog" aria-modal="true" aria-labelledby="p37-titre">
+          <div class="dlg-tete"><span class="dlg-ico"><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg></span><h2 id="p37-titre">Fermer l'atelier ?</h2></div>
+          <div class="dlg-corps">
+            <p>3 fichiers ont des modifications non enregistrées. Cochez ceux à enregistrer avant de fermer.</p>
+            <div class="liste-fichiers">
+              <label><input type="checkbox" checked><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>docker-compose.yml<small>2 lignes</small></label>
+              <label><input type="checkbox" checked><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg>notes-serveur.md<small>2 lignes</small></label>
+              <label><input type="checkbox"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>sauvegarde.json<small style="color: var(--danger)">JSON invalide</small></label>
+            </div>
+            <p style="font-size: 13px">Les fichiers non cochés ne sont pas perdus : un brouillon est gardé 7 jours.</p>
+          </div>
+          <div class="dlg-pied"><button type="button" class="btn btn-fantome gauche" data-choix="annuler">Rester</button><button type="button" class="btn btn-danger" data-choix="jeter">Ne rien enregistrer</button><button type="button" class="btn btn-accent" data-choix="enregistrer">Enregistrer les 2 fichiers<kbd>Entrée</kbd></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Trop gros ou binaire -->
+  <section class="etat" data-etat="gros" data-titre="Trop gros ou binaire" hidden>
+    <div class="mq-legende"><p><b>Lecture seule, signalée sur l'onglet.</b> Un onglet en lecture seule a son nom en italique et un cadenas. Le journal s'ouvre par la fin avec « Suivre en direct » ; un fichier binaire ne s'ouvre pas en texte, l'arbre le grise déjà.</p>
+      <div class="mq-variantes" role="group" aria-label="Variante"><button type="button" data-variante="gros" aria-pressed="true">Journal de 184 Mo</button><button type="button" data-variante="binaire" aria-pressed="false">Fichier binaire</button></div></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="consulter" data-bascule-zone data-vue="log" data-verrou="Ce fichier fait 184 Mo : au-delà de 2 Mo, l'atelier l'affiche sans le modifier." data-variante-de="gros">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="refile.log" data-ouverts="docker-compose.yml,refile.log"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p38-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong lecture" role="tab" aria-selected="false" data-vue="log" data-onglet-de="p38-log"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>refile.log</span><svg class="ico ong-cad" aria-hidden="true"><use href="#i-cadenas"/></svg><button class="x" type="button" aria-label="Fermer l'onglet refile.log"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="log"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> refile.log</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" aria-pressed="false" aria-disabled="true" data-bulle="Trop gros pour être modifié ici (184 Mo, limite 2 Mo)"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Modifier</button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="at-vue" data-panneau="log">
+            <div class="bandeau info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="bd-t"><b>Fichier de 184 Mo, ouvert en lecture seule</b>Les 2 000 dernières lignes sont chargées. L'atelier modifie les fichiers jusqu'à 2 Mo.</div>
+              <div class="bd-actions"><div class="seg seg-s" role="group" aria-label="Partie affichée"><button type="button" data-role="debut" aria-pressed="false">Début</button><button type="button" data-role="fin" aria-pressed="true">Fin</button></div><button class="btn btn-s" type="button" data-role="suivre" aria-pressed="false"><svg class="ico ico-s" aria-hidden="true"><use href="#i-direct"/></svg>Suivre en direct</button></div></div>
+            <div class="ed" data-fichier="log" data-debut="1834081" data-fin></div>
+          </div>
+          <div class="ed" id="p38-compose" data-panneau="compose" data-fichier="compose" data-editable></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <p class="plan-vide" data-panneau="log">Pas de plan pour ce fichier.</p>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          
+          <span class="esp"></span>
+          <span>Lignes 1 832 123 à 1 834 122 · lecture seule</span>
+        </footer>
+      </div>
+      <div class="atelier" data-mode="consulter" data-bascule-zone data-vue="base" data-verrou="Fichier binaire : l'atelier ne l'ouvre pas comme du texte." data-variante-de="binaire" hidden>
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:262">CL</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="base.sqlite" data-ouverts="docker-compose.yml,base.sqlite"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p38b-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong lecture" role="tab" aria-selected="false" data-vue="base" data-onglet-de="p38b-base"><svg class="ico" aria-hidden="true"><use href="#i-fichier"/></svg><span>base.sqlite</span><svg class="ico ong-cad" aria-hidden="true"><use href="#i-cadenas"/></svg><button class="x" type="button" aria-label="Fermer l'onglet base.sqlite"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="base"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> base.sqlite</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" aria-pressed="false" aria-disabled="true" data-bulle="Fichier binaire : il ne s'ouvre pas en texte"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Modifier</button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="at-vue binaire-zone" data-panneau="base">
+            <div class="binaire">
+              <span class="vg avec-ext" style="--h:210"><svg class="ico" aria-hidden="true"><use href="#i-fichier"/></svg><span class="vg-ext">DB</span></span>
+              <h3>Ce fichier n'est pas du texte</h3>
+              <p>base.sqlite est une base de données SQLite. L'atelier ne l'ouvre pas en texte : l'enregistrer la rendrait illisible.</p>
+              <span class="octets-titre">Premiers octets</span>
+              <div class="octets" aria-label="Premiers octets du fichier">
+                <div><span class="o-ad">00000000</span><span>53 51 4c 69 74 65 20 66  6f 72 6d 61 74 20 33 00</span><span class="o-asc">SQLite format 3.</span></div>
+                <div><span class="o-ad">00000010</span><span>10 00 02 02 00 40 20 20  00 00 0b 3e 00 00 30 34</span><span class="o-asc">.....@  ...&gt;..04</span></div>
+                <div><span class="o-ad">00000020</span><span>00 00 00 00 00 00 00 00  00 00 00 2a 00 00 00 04</span><span class="o-asc">...........*....</span></div>
+              </div>
+              <div class="actions"><button class="btn btn-accent" type="button"><svg class="ico" aria-hidden="true"><use href="#i-telecharger"/></svg>Télécharger (48,2 Mo)</button></div>
+            </div>
+          </div>
+          <div class="ed" id="p38b-compose" data-panneau="compose" data-fichier="compose" data-editable></div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <p class="plan-vide" data-panneau="base">Pas de plan pour ce fichier.</p>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          
+          <span class="esp"></span>
+          <span>Binaire · 48,2 Mo</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Lecture seule -->
+  <section class="etat" data-etat="droits" data-titre="Lecture seule" hidden>
+    <div class="mq-legende"><p><b>Tout l'atelier en lecture seule, expliqué une fois.</b> Hugo n'a que le droit de lire dans Documents › Serveur : les onglets portent un cadenas, l'arbre aussi, le bandeau dit d'où vient la règle. « Modifier une copie » crée une copie dans son dossier et l'ouvre dans un nouvel onglet, modifiable.</p></div>
+    <div class="cadre">
+      <div class="atelier" data-mode="consulter" data-bascule-zone data-vue="compose" data-verrou="Vous n'avez pas le droit d'écrire dans Documents › Serveur.">
+        <header class="at-tete">
+          <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+          <span class="at-nom"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Atelier</span>
+          <span class="at-ariane">Documents <span>›</span> Serveur</span>
+          <div class="actions">
+            <button class="btn btn-s btn-fantome" type="button" data-toast="Explorateur|L'explorateur reste ouvert dans l'onglet d'à côté.|dossier"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Explorateur</button>
+            <button class="btn-icone" type="button" title="Ouvrir un fichier (Ctrl+P)" aria-label="Ouvrir un fichier" data-toast="Ouvrir un fichier|Ctrl+P cherche dans tout LaTour, comme la palette de l'explorateur.|recherche"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="avatar" style="--h:18">HM</span>
+          </div>
+        </header>
+        <div data-gabarit="arbre" data-sel="docker-compose.yml" data-ouverts="docker-compose.yml,notes-serveur.md" data-verrou="1"></div>
+        <div class="at-centre">
+          <div class="at-onglets" data-bascule role="tablist" aria-label="Fichiers ouverts">
+            <div class="ong lecture" role="tab" aria-selected="false" data-vue="compose" data-onglet-de="p39-compose"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>docker-compose.yml</span><svg class="ico ong-cad" aria-hidden="true"><use href="#i-cadenas"/></svg><button class="x" type="button" aria-label="Fermer l'onglet docker-compose.yml"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+            <div class="ong lecture" role="tab" aria-selected="false" data-vue="notes" data-onglet-de="p39-notes"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span>notes-serveur.md</span><svg class="ico ong-cad" aria-hidden="true"><use href="#i-cadenas"/></svg><button class="x" type="button" aria-label="Fermer l'onglet notes-serveur.md"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+          </div>
+          <div class="at-outils">
+            <span class="at-chemin" data-panneau="compose"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> docker-compose.yml</span>
+            <span class="at-chemin" data-panneau="notes"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg>Serveur <span>›</span> notes-serveur.md</span>
+            <span class="esp"></span>
+            <div class="seg seg-s" data-split="p39-split" data-panneau="notes" role="group" aria-label="Disposition du Markdown">
+              <button type="button" data-disposition-vers="source" aria-pressed="false">Source</button>
+              <button type="button" data-disposition-vers="deux" aria-pressed="true">Les deux</button>
+              <button type="button" data-disposition-vers="rendu" aria-pressed="false">Rendu</button>
+            </div>
+            <span class="outil-sep" data-panneau="notes"></span>
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" aria-pressed="false" aria-disabled="true" data-bulle="Lecture seule : règle posée par Camille Laurent"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Modifier</button>
+            </div>
+            
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher et remplacer (Ctrl+H)" aria-label="Rechercher et remplacer"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer<kbd>Ctrl S</kbd></button>
+          </div>
+          <div class="bandeau neutre"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg><div class="bd-t"><b>Lecture seule dans Documents › Serveur</b>Règle posée par Camille Laurent : <span class="droits-m" style="display: inline-flex; vertical-align: middle; margin-left: 4px"><span class="oui"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Lire</span><span>Écrire</span><span>Supprimer</span><span class="oui"><svg class="ico" aria-hidden="true"><use href="#i-partage"/></svg>Partager</span></span></div>
+            <div class="bd-actions"><button class="btn btn-s" type="button" data-toast="Copie créée|docker-compose (copie).yml dans Documents › Hugo, ouverte dans un nouvel onglet|copier"><svg class="ico ico-s" aria-hidden="true"><use href="#i-copier"/></svg>Modifier une copie…</button></div></div>
+          <div class="ed" id="p39-compose" data-panneau="compose" data-fichier="compose"></div>
+          <div class="split" id="p39-split" data-panneau="notes" data-disposition="deux">
+            <div><div class="ed" id="p39-notes" data-fichier="notes" data-sans-guides></div></div>
+            <div><div class="defile-feuille"><article class="feuille md" data-md-de="p39-notes"></article></div></div>
+          </div>
+        </div>
+        <aside class="at-plan" aria-label="Plan du fichier">
+          <p class="at-titre-col"><span>Plan</span></p>
+          <div data-plan="compose" data-panneau="compose"></div>
+          <div data-plan="notes" data-panneau="notes"></div>
+        </aside>
+        <footer class="at-etat">
+          <span data-role="position">Ligne 1, colonne 1</span>
+          <span data-role="langage-vue">YAML</span><span>UTF-8</span><span>LF</span><span>Espaces : 2</span>
+          
+          <span class="esp"></span>
+          <span>Lecture seule · Hugo Martin</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================= Téléphone -->
+  <section class="etat" data-etat="telephone" data-titre="Téléphone" hidden>
+    <div class="mq-legende"><p><b>Sur téléphone, l'atelier garde ses onglets en puces.</b> Pas d'arbre ni de plan à l'écran : ils passent dans le menu. Les fichiers ouverts deviennent des puces qui défilent, le point ambre signale ceux qui sont modifiés. Quitter l'atelier liste les fichiers à enregistrer, comme sur ordinateur.</p></div>
+    <div class="cadre libre">
+      <div class="tels">
+        <div class="tel-bloc">
+          <div class="tel"><div class="tel-ecran" data-mode="consulter">
+            <div data-gabarit="statut"></div>
+            <div class="tel-barre">
+              <button class="btn-icone" type="button" aria-label="Menu de l'atelier"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+              <div class="t"><b>Atelier</b><small>Documents › Serveur</small></div>
+              <button class="btn-icone" type="button" aria-label="Plan du fichier"><svg class="ico" aria-hidden="true"><use href="#i-plan"/></svg></button>
+            </div>
+            <div class="puces-tel"><span class="puce-tel actif">docker-compose.yml</span><span class="puce-tel">notes-serveur.md</span><span class="puce-tel">sauvegarde.json</span></div>
+            <div class="ed petit" data-fichier="compose" data-editable></div>
+            <div class="tel-bas"><div class="seg" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div></div>
+          </div></div>
+          <p><b>Consulter</b> : les fichiers ouverts en puces sous la barre, le plan à un bouton.</p>
+        </div>
+        <div class="tel-bloc">
+          <div class="tel"><div class="tel-ecran">
+            <div data-gabarit="statut"></div>
+            <div class="tel-barre">
+              <button class="btn btn-s btn-fantome" type="button" data-toast="Retour en consultation|Les modifications restent dans l'onglet.|oeil">Terminé</button>
+              <div class="t"><b>notes-serveur.md</b><small style="color: var(--chaud); font-weight: 650">Modifié · 2 lignes</small></div>
+              <button class="btn btn-s btn-accent" type="button" data-toast="notes-serveur.md enregistré|La version précédente reste 30 jours dans l'historique.|coche">Enregistrer</button>
+            </div>
+            <div class="puces-tel"><span class="puce-tel"><i class="point-modif"></i>docker-compose.yml</span><span class="puce-tel actif"><i class="point-modif"></i>notes-serveur.md</span><span class="puce-tel">sauvegarde.json</span></div>
+            <div class="ed petit" data-fichier="notes" data-texte="notesMoi" data-curseur="7:47" data-defiler="7" data-editable data-sans-guides></div>
+            <div class="accessoire" aria-hidden="true"><span>#</span><span>**</span><span>-</span><span>[ ]</span><span>`</span><span>[]()</span><span class="acc-sep"></span><span><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-clavier-bas"/></svg></span></div>
+            <div data-gabarit="clavier"></div>
+          </div></div>
+          <p><b>Modifier</b> : touches Markdown au-dessus du clavier (titre, gras, liste, case, code, lien).</p>
+        </div>
+        <div class="tel-bloc">
+          <div class="tel"><div class="tel-ecran">
+            <div data-gabarit="statut"></div>
+            <div class="tel-barre">
+              <button class="btn-icone" type="button" aria-label="Menu de l'atelier"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+              <div class="t"><b>Atelier</b><small>Documents › Serveur</small></div>
+              <button class="btn-icone" type="button" aria-label="Plan du fichier"><svg class="ico" aria-hidden="true"><use href="#i-plan"/></svg></button>
+            </div>
+            <div class="puces-tel"><span class="puce-tel actif"><i class="point-modif"></i>docker-compose.yml</span><span class="puce-tel"><i class="point-modif"></i>notes-serveur.md</span></div>
+            <div class="ed petit" data-fichier="compose" data-texte="composeMoi" data-defiler="16"></div>
+            <div class="voile-tel"></div>
+            <div class="feuille-tel" role="alertdialog" aria-labelledby="p3-tel-f">
+              <span class="poignee-f"></span>
+              <h3 id="p3-tel-f">Quitter l'atelier ?</h3>
+              <p>2 fichiers ont des modifications. Cochez ceux à enregistrer.</p>
+              <div class="liste-fichiers">
+                <label><input type="checkbox" checked>docker-compose.yml<small>2 lignes</small></label>
+                <label><input type="checkbox" checked>notes-serveur.md<small>2 lignes</small></label>
+              </div>
+              <button class="btn btn-accent" type="button" data-toast="2 fichiers enregistrés||coche">Enregistrer et quitter</button>
+              <button class="btn btn-fantome" type="button" data-toast="Brouillons gardés|Les modifications vous attendent 7 jours.|crayon">Quitter, garder en brouillon</button>
+            </div>
+          </div></div>
+          <p><b>Quitter</b> : une feuille avec la liste des fichiers modifiés ; rien n'est perdu sans le dire.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="edition.js"></script>
+</body>
+</html>

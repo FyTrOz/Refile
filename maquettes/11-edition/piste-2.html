@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Re:File · Édition, piste 2 : le panneau d'édition</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161513'/%3E%3Cpath d='M9 8h8.5a5 5 0 0 1 0 10H13l7 6' fill='none' stroke='%23f2b84b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23f2b84b'/%3E%3C/svg%3E">
+<script>try { var t = localStorage.getItem('refile-theme'); document.documentElement.dataset.theme = t === 'clair' || t === 'sombre' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair'); } catch (e) {}</script>
+<link rel="stylesheet" href="../09-comptoir/styles.css">
+<link rel="stylesheet" href="edition.css">
+</head>
+<body class="page-piste" data-fermeture="barre">
+
+<header class="mq-bandeau">
+  <a class="mq-retour" href="index.html"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg>Les trois pistes</a>
+  <div class="mq-titre"><b>2</b>Le panneau d'édition<small>Le fichier s'ouvre à droite de la liste, qui reste visible</small></div>
+  <nav class="mq-pistes" aria-label="Autres pistes"><a href="piste-1.html">1</a><a href="piste-2.html" aria-current="page">2</a><a href="piste-3.html">3</a></nav>
+  <button class="btn btn-s btn-theme-mq" type="button" data-action="theme" aria-pressed="false"><svg class="ico ico-s ico-soleil" aria-hidden="true"><use href="#i-soleil"/></svg><svg class="ico ico-s ico-lune" aria-hidden="true"><use href="#i-lune"/></svg><span class="theme-texte">Thème</span></button>
+  <nav class="mq-etats" role="tablist" aria-label="États de la maquette"></nav>
+</header>
+
+<main class="mq-scene">
+
+  <!-- ======================================================= 1. Consulter -->
+  <section class="etat" data-etat="consulter" data-titre="Consulter">
+    <div class="mq-legende"><p><b>Le panneau de détails devient un panneau de lecture.</b> Un clic sur un fichier texte l'ouvre à droite, sans quitter la liste : flèches haut et bas pour passer d'un fichier à l'autre, le panneau suit. La poignée entre les deux se tire pour l'élargir (essayez), le bouton en haut l'ouvre en grand. « Détails » et « Historique » restent à un onglet.</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="docker-compose.yml"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="consulter" aria-label="docker-compose.yml">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+            <div class="t"><b>docker-compose.yml</b><small>1,1 Ko · modifié il y a 3 jours par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <nav class="pe-onglets" role="tablist" aria-label="Panneau">
+            <button type="button" role="tab" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg>Contenu</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Détails|Taille, dates, droits et liens : le panneau de détails d'aujourd'hui.|info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Détails</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Historique|Les enregistrements des 30 derniers jours, avec qui et quand.|historique"><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg>Historique</button>
+          </nav>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div>
+            <span class="outil-sep si-modif"></span>
+            <button class="outil si-modif" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil si-modif" type="button" title="Rechercher (Ctrl+F)" aria-label="Rechercher"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="esp"></span>
+            <button class="outil si-consult" type="button" title="Copier le contenu" aria-label="Copier le contenu" data-toast="Contenu copié|28 lignes dans le presse-papiers|copier"><svg class="ico" aria-hidden="true"><use href="#i-copier"/></svg></button>
+            <button class="outil si-consult" type="button" title="Télécharger" aria-label="Télécharger"><svg class="ico" aria-hidden="true"><use href="#i-telecharger"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps"><div class="ed compact" data-fichier="compose" data-editable></div></div>
+          <footer class="pe-pied">
+            <span class="si-consult" data-role="chemin">services › refile</span>
+            <span class="si-modif" data-role="position">Ligne 1, colonne 1</span>
+            <span>YAML</span><span>28 lignes</span><span>UTF-8</span>
+            <span class="esp"></span>
+            <span class="si-consult"><kbd>E</kbd> modifier · <kbd>↑</kbd> <kbd>↓</kbd> fichier voisin</span>
+            <span class="si-modif"><kbd>Ctrl S</kbd> enregistrer · <kbd>Échap</kbd> consulter</span>
+          </footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><span class="objet-m"><span class="vg" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg></span>Photos de Noël</span><small>1 objet posé · glissez ici pour refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 2. Markdown -->
+  <section class="etat" data-etat="markdown" data-titre="Markdown" hidden>
+    <div class="mq-legende"><p><b>Les notes se lisent rendues, à côté de la liste.</b> La bascule Rendu / Source est dans la barre du panneau. En modification, le panneau montre la source ; une case « Aperçu dessous » (pas dans cette maquette) pourrait empiler le rendu sous la source quand le panneau est élargi.</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="notes-serveur.md"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="consulter" data-bascule-zone data-vue="rendu" aria-label="notes-serveur.md">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span class="vg-ext">MD</span></span>
+            <div class="t"><b>notes-serveur.md</b><small>1,4 Ko · modifié hier par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <nav class="pe-onglets" role="tablist" aria-label="Panneau">
+            <button type="button" role="tab" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg>Contenu</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Détails|Taille, dates, droits et liens.|info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Détails</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Historique|Les enregistrements des 30 derniers jours.|historique"><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg>Historique</button>
+          </nav>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div>
+            <span class="outil-sep"></span>
+            <div class="seg seg-s si-consult" data-bascule role="group" aria-label="Affichage du Markdown">
+              <button type="button" data-vue="rendu" aria-pressed="true">Rendu</button>
+              <button type="button" data-vue="source" aria-pressed="false">Source</button>
+            </div>
+            <button class="outil si-modif" type="button" title="Gras (Ctrl+B)" aria-label="Gras"><svg class="ico" aria-hidden="true"><use href="#i-gras"/></svg></button>
+            <button class="outil si-modif" type="button" title="Liste" aria-label="Liste"><svg class="ico" aria-hidden="true"><use href="#i-liste-puces"/></svg></button>
+            <button class="outil si-modif" type="button" title="Case à cocher" aria-label="Case à cocher"><svg class="ico" aria-hidden="true"><use href="#i-case-cochee"/></svg></button>
+            <span class="esp"></span>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps">
+            <div class="defile-feuille" data-panneau="rendu"><article class="feuille md" data-md-de="p2-md"></article></div>
+            <div class="ed compact" id="p2-md" data-panneau="source" data-fichier="notes" data-editable data-sans-guides></div>
+          </div>
+          <footer class="pe-pied">
+            <span>Markdown</span><span>30 lignes</span><span>UTF-8</span>
+            <span class="esp"></span>
+            <span class="si-consult"><kbd>E</kbd> modifier · <kbd>M</kbd> rendu ou source</span>
+            <span class="si-modif" data-role="position">Ligne 1, colonne 1</span>
+          </footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 3. JSON -->
+  <section class="etat" data-etat="json" data-titre="JSON" hidden>
+    <div class="mq-legende"><p><b>JSON replié dans un panneau étroit.</b> Dans un panneau de 560 px, replier compte plus que dans une grande fenêtre : les blocs se replient dans la marge, « Tout replier » ne laisse que les clés du premier niveau. Le chemin de la clé survolée s'affiche en bas.</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="sauvegarde.json"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="consulter" aria-label="sauvegarde.json">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">JSON</span></span>
+            <div class="t"><b>sauvegarde.json</b><small>812 o · modifié le 28 nov. par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <nav class="pe-onglets" role="tablist" aria-label="Panneau">
+            <button type="button" role="tab" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg>Contenu</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Détails|Taille, dates, droits et liens.|info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Détails</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Historique|Les enregistrements des 30 derniers jours.|historique"><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg>Historique</button>
+          </nav>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div>
+            <span class="outil-sep si-consult"></span>
+            <button class="lien-btn si-consult" type="button" data-role="replier-tout">Tout replier</button>
+            <button class="lien-btn si-consult" type="button" data-role="deplier-tout" style="margin-left: 10px">Tout déplier</button>
+            <button class="outil si-modif" type="button" title="Remettre en forme (Maj+Alt+F)" aria-label="Remettre en forme"><svg class="ico" aria-hidden="true"><use href="#i-indenter"/></svg></button>
+            <span class="esp"></span>
+            <button class="outil si-consult" type="button" title="Copier le contenu" aria-label="Copier le contenu" data-toast="Contenu copié|31 lignes dans le presse-papiers|copier"><svg class="ico" aria-hidden="true"><use href="#i-copier"/></svg></button>
+            <span class="etat-p si-modif" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent si-modif" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps"><div class="ed compact" data-fichier="sauvegarde" data-replis="18,23" data-editable></div></div>
+          <footer class="pe-pied">
+            <span class="si-consult">Chemin : <b data-role="chemin">destination.port</b></span>
+            <span class="si-modif" data-role="position">Ligne 1, colonne 1</span>
+            <span>JSON valide</span><span>31 lignes</span>
+          </footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 4. Modifier -->
+  <section class="etat" data-etat="modifier" data-titre="Modifier" hidden>
+    <div class="mq-legende"><p><b>On modifie en gardant la liste sous les yeux.</b> La ligne du fichier dans la liste porte « modifié » tant que rien n'est enregistré. Changer de fichier ne perd rien : les modifications restent en brouillon (voir la version téléphone) et le panneau les retrouve en revenant. Tapez dans le fichier, <kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre.</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="docker-compose.yml" data-modif="docker-compose.yml"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="modifier" aria-label="docker-compose.yml">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+            <div class="t"><b>docker-compose.yml</b><small>1,1 Ko · modifié il y a 3 jours par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <nav class="pe-onglets" role="tablist" aria-label="Panneau">
+            <button type="button" role="tab" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg>Contenu</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Détails|Taille, dates, droits et liens.|info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Détails</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Historique|Les enregistrements des 30 derniers jours.|historique"><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg>Historique</button>
+          </nav>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div>
+            <span class="outil-sep"></span>
+            <button class="outil" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+            <button class="outil" type="button" title="Rechercher (Ctrl+F)" aria-label="Rechercher"><svg class="ico" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+            <span class="esp"></span>
+            <span class="etat-p" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps"><div class="ed compact" data-fichier="compose" data-texte="composeMoi" data-curseur="16:40" data-editable data-focus></div></div>
+          <footer class="pe-pied">
+            <span data-role="position">Ligne 16, colonne 40</span><span>YAML</span><span>UTF-8</span>
+            <span class="esp"></span>
+            <span><kbd>Ctrl S</kbd> enregistrer · <kbd>Échap</kbd> consulter</span>
+          </footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 5. JSON invalide -->
+  <section class="etat" data-etat="json-invalide" data-titre="JSON invalide" hidden>
+    <div class="mq-legende"><p><b>Ici, l'enregistrement est bloqué tant que le JSON est faux.</b> Le bouton « Enregistrer » est grisé, la marge et la ligne disent où est l'erreur, le bandeau du bas propose la correction. Pour un cas voulu (fichier à finir plus tard), un lien discret « Enregistrer quand même » reste disponible.</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="sauvegarde.json" data-modif="sauvegarde.json"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="modifier" aria-label="sauvegarde.json">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">JSON</span></span>
+            <div class="t"><b>sauvegarde.json</b><small>812 o · modifié le 28 nov. par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <nav class="pe-onglets" role="tablist" aria-label="Panneau">
+            <button type="button" role="tab" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg>Contenu</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Détails|Taille, dates, droits et liens.|info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Détails</button>
+            <button type="button" role="tab" aria-selected="false" data-toast="Historique|Les enregistrements des 30 derniers jours.|historique"><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg>Historique</button>
+          </nav>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div>
+            <span class="outil-sep"></span>
+            <button class="outil" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+            <button class="outil" type="button" title="Remettre en forme (Maj+Alt+F)" aria-label="Remettre en forme"><svg class="ico" aria-hidden="true"><use href="#i-indenter"/></svg></button>
+            <span class="esp"></span>
+            <span class="etat-p" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent" type="button" data-role="enregistrer" data-bulle="Corrigez l'erreur pour enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps">
+            <div class="ed compact" data-fichier="sauvegarde" data-texte="sauvegardeInvalide" data-curseur="9:17" data-editable></div>
+            <div class="bandeau erreur bas" data-role="erreurs" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg>
+              <div class="bd-t"><b>JSON invalide, enregistrement bloqué</b><span data-role="erreur-texte"></span></div>
+              <div class="bd-actions">
+                <button class="btn btn-s btn-accent" type="button" data-role="correctif">Ajouter la virgule</button>
+                <button class="btn btn-s" type="button" data-role="aller-erreur">Aller à la ligne</button>
+                <button class="lien-btn" type="button" data-role="forcer" style="margin-left: 6px">Enregistrer quand même</button>
+              </div>
+            </div>
+          </div>
+          <footer class="pe-pied">
+            <span data-role="position">Ligne 9, colonne 17</span>
+            <span data-role="si-erreur" style="color: var(--danger); font-weight: 650">1 erreur</span>
+            <span data-role="si-propre" hidden>JSON valide</span>
+            <span class="esp"></span>
+            <span><kbd>F8</kbd> erreur suivante</span>
+          </footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 6. Conflit -->
+  <section class="etat" data-etat="conflit" data-titre="Conflit" hidden>
+    <div class="mq-legende"><p><b>Conflit : le panneau s'élargit pour comparer.</b> Hugo a enregistré le fichier pendant la modification. Le panneau passe en grand d'office, montre les lignes de chacun avec leur auteur, et propose de réunir les deux versions. Rien n'est écrit sur LaTour avant un choix.</p></div>
+    <div class="cadre">
+      <div class="app-m p2 large">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="docker-compose.yml" data-modif="docker-compose.yml"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="modifier" aria-label="docker-compose.yml">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+            <div class="t"><b>docker-compose.yml</b><small>Ouvert à 14:21 · enregistré par Hugo Martin à 14:32</small></div>
+            <button class="btn-icone" type="button" title="Réduire le panneau" aria-label="Réduire le panneau" aria-pressed="true" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-reduire"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <div class="pe-outils">
+            <span class="outil-texte"><svg class="ico" aria-hidden="true"><use href="#i-comparer"/></svg>Sa version et la vôtre</span>
+            <span class="esp"></span>
+            <span class="etat-p" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps">
+            <div class="bandeau avert" data-avant>
+              <span class="avatar" style="--h:18">HM</span>
+              <div class="bd-t"><b>Hugo Martin a enregistré ce fichier pendant que vous le modifiiez</b>Vos changements ne touchent pas les mêmes lignes que les siens.</div>
+              <div class="bd-actions">
+                <button class="btn btn-s btn-accent" type="button" data-conflit="reunir"><svg class="ico ico-s" aria-hidden="true"><use href="#i-fusion"/></svg>Réunir les deux</button>
+                <button class="btn btn-s" type="button" data-conflit="disque">Reprendre la sienne</button>
+                <button class="btn btn-s btn-danger" type="button" data-conflit="mienne">Écraser avec la mienne</button>
+              </div>
+            </div>
+            <div class="diff" data-avant data-gauche="composeDisque" data-droite="composeMoi" data-base="compose"></div>
+            <div class="bandeau info" data-apres="reunir" hidden><svg class="ico" aria-hidden="true"><use href="#i-fusion"/></svg><div class="bd-t"><b>Versions réunies, pas encore enregistrées</b>Relisez les lignes marquées puis enregistrez.</div></div>
+            <div class="ed compact" data-apres="reunir" data-fichier="composeDisque" data-texte="composeReuni" data-curseur="16:40" data-editable hidden></div>
+            <div class="bandeau neutre" data-apres="disque" hidden><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg><div class="bd-t"><b>Version de Hugo reprise</b>Vos modifications restent en brouillon 7 jours.</div></div>
+            <div class="ed compact" data-apres="disque" data-fichier="composeDisque" data-editable hidden></div>
+            <div class="ed compact" data-apres="mienne" data-fichier="composeMoi" data-editable hidden></div>
+          </div>
+          <footer class="pe-pied">
+            <span><span class="auteur autre">HM</span> 2 lignes</span><span><span class="auteur moi">Vous</span> 2 lignes</span>
+            <span class="esp"></span><span>Aucun chevauchement</span>
+          </footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 7. Fermer -->
+  <section class="etat" data-etat="fermer" data-titre="Fermer sans enregistrer" data-demander-fermeture hidden>
+    <div class="mq-legende"><p><b>Pas de grand dialogue : une question dans le panneau.</b> Fermer le panneau avec des modifications ouvre cette barre, la liste reste utilisable. Changer de fichier dans la liste, lui, ne demande rien : les modifications passent en brouillon et la ligne affiche « brouillon ».</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="docker-compose.yml" data-modif="docker-compose.yml"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="modifier" aria-label="docker-compose.yml">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+            <div class="t"><b>docker-compose.yml</b><small>1,1 Ko · modifié il y a 3 jours par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" data-mode-vers="modifier" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+            </div>
+            <span class="esp"></span>
+            <span class="etat-p" data-role="pastille">Aucune modification</span>
+            <button class="btn btn-s btn-accent" type="button" data-role="enregistrer"><svg class="ico ico-s" aria-hidden="true"><use href="#i-disquette"/></svg>Enregistrer</button>
+          </div>
+          <div class="pe-corps"><div class="ed compact" data-fichier="compose" data-texte="composeMoi" data-curseur="28:22" data-editable></div></div>
+          <footer class="pe-pied"><span data-role="position">Ligne 28, colonne 22</span><span>YAML</span><span>UTF-8</span></footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 8. Trop gros ou binaire -->
+  <section class="etat" data-etat="gros" data-titre="Trop gros ou binaire" hidden>
+    <div class="mq-legende"><p><b>Consultation seule, dans le même panneau.</b> Un journal de 184 Mo s'affiche par la fin, en lecture seule, avec « Suivre en direct » (qui marche). Un fichier binaire montre ce qu'il est et ses premiers octets, sans jamais être ouvert comme du texte.</p>
+      <div class="mq-variantes" role="group" aria-label="Variante"><button type="button" data-variante="gros" aria-pressed="true">Journal de 184 Mo</button><button type="button" data-variante="binaire" aria-pressed="false">Fichier binaire</button></div></div>
+    <div class="cadre">
+      <div class="app-m p2" data-variante-de="gros">
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="refile.log"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="consulter" data-verrou="Ce fichier fait 184 Mo : au-delà de 2 Mo, Refile l'affiche sans le modifier." aria-label="refile.log">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:40"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span class="vg-ext">LOG</span></span>
+            <div class="t"><b>refile.log</b><small>184 Mo · modifié à l'instant · 1 834 122 lignes</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" aria-pressed="false" aria-disabled="true" data-bulle="Trop gros pour être modifié ici (limite 2 Mo)"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Modifier</button>
+            </div>
+            <span class="esp"></span>
+            <div class="seg seg-s" role="group" aria-label="Partie affichée"><button type="button" data-role="debut" aria-pressed="false">Début</button><button type="button" data-role="fin" aria-pressed="true">Fin</button></div>
+            <button class="btn btn-s" type="button" data-role="suivre" aria-pressed="false"><svg class="ico ico-s" aria-hidden="true"><use href="#i-direct"/></svg>Suivre</button>
+          </div>
+          <div class="pe-corps">
+            <div class="bandeau info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="bd-t"><b>184 Mo : la fin du fichier, en lecture seule</b>Les 2 000 dernières lignes. Téléchargez-le pour tout lire.</div></div>
+            <div class="ed compact" data-fichier="log" data-debut="1834081" data-fin></div>
+          </div>
+          <footer class="pe-pied"><span>Journal</span><span>Lignes 1 832 123 à 1 834 122</span></footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+      <div class="app-m p2" data-variante-de="binaire" hidden>
+        <div data-gabarit="tete"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="base.sqlite"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="consulter" data-verrou="Fichier binaire : Refile ne l'ouvre pas comme du texte." aria-label="base.sqlite">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:210"><svg class="ico" aria-hidden="true"><use href="#i-fichier"/></svg><span class="vg-ext">DB</span></span>
+            <div class="t"><b>base.sqlite</b><small>48,2 Mo · base de données SQLite</small></div>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <div class="pe-corps">
+            <div class="binaire">
+              <span class="vg avec-ext" style="--h:210"><svg class="ico" aria-hidden="true"><use href="#i-fichier"/></svg><span class="vg-ext">DB</span></span>
+              <h3>Pas un fichier texte</h3>
+              <p>Base de données SQLite. L'ouvrir en texte puis l'enregistrer la rendrait illisible : Refile ne le propose pas.</p>
+              <span class="octets-titre">Premiers octets</span>
+              <div class="octets" aria-label="Premiers octets du fichier">
+                <div><span class="o-ad">00000000</span><span>53 51 4c 69 74 65 20 66  6f 72 6d 61 74 20 33 00</span><span class="o-asc">SQLite format 3.</span></div>
+                <div><span class="o-ad">00000010</span><span>10 00 02 02 00 40 20 20  00 00 0b 3e 00 00 30 34</span><span class="o-asc">.....@  ...&gt;..04</span></div>
+              </div>
+              <div class="actions"><button class="btn btn-accent" type="button"><svg class="ico" aria-hidden="true"><use href="#i-telecharger"/></svg>Télécharger (48,2 Mo)</button></div>
+            </div>
+          </div>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 9. Lecture seule -->
+  <section class="etat" data-etat="droits" data-titre="Lecture seule" hidden>
+    <div class="mq-legende"><p><b>Lecture seule annoncée avant même d'essayer.</b> Hugo n'a que le droit de lire dans Documents › Serveur : la liste l'indique en haut, le panneau remplace « Modifier » par un cadenas et dit d'où vient la règle. « Modifier une copie » crée une copie là où il peut écrire et l'ouvre en modification. Un partage monté en lecture seule sur LaTour s'affiche de la même façon, avec un autre texte.</p></div>
+    <div class="cadre">
+      <div class="app-m p2">
+        <div data-gabarit="tete" data-qui="HM"></div>
+        <div data-gabarit="lieux"></div>
+        <div data-gabarit="liste" data-sel="docker-compose.yml" data-verrou="1"></div>
+        <div class="poignee-p" title="Glisser pour élargir le panneau" aria-hidden="true"></div>
+        <aside class="panneau-ed" data-mode="consulter" data-verrou="Vous n'avez pas le droit d'écrire dans Documents › Serveur." aria-label="docker-compose.yml">
+          <header class="pe-tete">
+            <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+            <div class="t"><b>docker-compose.yml</b><small>1,1 Ko · modifié il y a 3 jours par Camille</small></div>
+            <button class="btn-icone" type="button" title="Ouvrir en grand" aria-label="Ouvrir en grand" aria-pressed="false" data-role="elargir"><svg class="ico" aria-hidden="true"><use href="#i-agrandir"/></svg></button>
+            <button class="btn-icone" type="button" title="Fermer le panneau (Échap)" aria-label="Fermer le panneau" data-role="fermer"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg></button>
+          </header>
+          <div class="pe-outils">
+            <div class="seg seg-s" role="group" aria-label="Mode">
+              <button type="button" data-mode-vers="consulter" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Consulter</button>
+              <button type="button" aria-pressed="false" aria-disabled="true" data-bulle="Lecture seule : règle posée par Camille Laurent"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Modifier</button>
+            </div>
+            <span class="esp"></span>
+            <span class="etat-p lecture"><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Lecture seule</span>
+          </div>
+          <div class="pe-corps">
+            <div class="bandeau neutre">
+              <svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>
+              <div class="bd-t"><b>Vous pouvez lire ce fichier, pas le modifier</b>Vos droits sur Documents › Serveur, posés par Camille Laurent :</div>
+              <div class="bd-actions">
+                <span class="droits-m"><span class="oui"><svg class="ico" aria-hidden="true"><use href="#i-oeil"/></svg>Lire</span><span>Écrire</span><span>Supprimer</span><span class="oui"><svg class="ico" aria-hidden="true"><use href="#i-partage"/></svg>Partager</span></span>
+                <button class="btn btn-s" type="button" data-toast="Copie créée|docker-compose (copie).yml dans Documents › Hugo, ouverte en modification|copier"><svg class="ico ico-s" aria-hidden="true"><use href="#i-copier"/></svg>Modifier une copie…</button>
+              </div>
+            </div>
+            <div class="ed compact" data-fichier="compose"></div>
+          </div>
+          <footer class="pe-pied"><span>YAML</span><span>28 lignes</span><span>UTF-8</span></footer>
+        </aside>
+        <div class="comptoir-m" aria-hidden="true"><b><svg class="ico" aria-hidden="true"><use href="#i-comptoir"/></svg>Comptoir</b><small>Vide · glissez des fichiers ici pour les refiler</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 10. Téléphone -->
+  <section class="etat" data-etat="telephone" data-titre="Téléphone" hidden>
+    <div class="mq-legende"><p><b>Sur téléphone, le panneau devient une feuille.</b> Elle monte à mi-hauteur au-dessus de la liste pour lire, se tire vers le haut pour modifier. La redescendre avec des modifications ne pose pas de question : un brouillon est gardé et une bulle propose de le reprendre.</p></div>
+    <div class="cadre libre">
+      <div class="tels">
+        <div class="tel-bloc">
+          <div class="tel"><div class="tel-ecran">
+            <div data-gabarit="statut"></div>
+            <div class="tel-barre">
+              <button class="btn-icone" type="button" aria-label="Retour"><svg class="ico" aria-hidden="true"><use href="#i-chevron-g"/></svg></button>
+              <div class="t"><b>Serveur</b><small>Documents · 8 éléments</small></div>
+              <button class="btn-icone" type="button" aria-label="Plus d'actions"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></button>
+            </div>
+            <div class="tel-liste">
+              <div class="tl-rg"><span class="vg vg-dossier" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg></span><div class="t"><b><span>scripts</span></b><small>4 éléments</small></div></div>
+              <div class="tl-rg sel"><span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span><div class="t"><b><span>docker-compose.yml</span></b><small>1,1 Ko · il y a 3 jours</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">ENV</span></span><div class="t"><b><span>.env</span></b><small>412 o · il y a 3 jours</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span class="vg-ext">MD</span></span><div class="t"><b><span>notes-serveur.md</span></b><small>1,4 Ko · hier</small></div></div>
+            </div>
+            <div class="feuille-ed" data-mode="consulter">
+              <span class="poignee-f"></span>
+              <div class="fe-tete">
+                <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+                <div class="t"><b>docker-compose.yml</b><small>Tirez vers le haut pour modifier</small></div>
+                <button class="btn btn-s" type="button" data-mode-vers="modifier"><svg class="ico ico-s" aria-hidden="true"><use href="#i-crayon"/></svg>Modifier</button>
+              </div>
+              <div class="ed petit" data-fichier="compose" data-editable></div>
+            </div>
+          </div></div>
+          <p><b>Lire</b> : une feuille à mi-hauteur, la liste reste visible au-dessus. Toucher un autre fichier change le contenu de la feuille.</p>
+        </div>
+        <div class="tel-bloc">
+          <div class="tel"><div class="tel-ecran">
+            <div data-gabarit="statut"></div>
+            <div class="tel-liste" aria-hidden="true"></div>
+            <div class="feuille-ed haute" data-mode="modifier">
+              <span class="poignee-f"></span>
+              <div class="fe-tete">
+                <span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span>
+                <div class="t"><b>docker-compose.yml</b><small style="color: var(--chaud); font-weight: 650">Modifié · 2 lignes</small></div>
+                <button class="btn btn-s btn-accent" type="button" data-toast="docker-compose.yml enregistré|La version précédente reste 30 jours dans l'historique.|coche">Enregistrer</button>
+              </div>
+              <div class="ed petit" data-fichier="compose" data-texte="composeMoi" data-curseur="16:40" data-defiler="16" data-editable></div>
+              <div class="accessoire" aria-hidden="true"><span>⇥</span><span>-</span><span>:</span><span>"</span><span>#</span><span>{</span><span>}</span><span class="acc-sep"></span><span><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-clavier-bas"/></svg></span></div>
+              <div data-gabarit="clavier"></div>
+            </div>
+          </div></div>
+          <p><b>Modifier</b> : la feuille monte en plein écran, « Enregistrer » prend la place du bouton « Modifier ».</p>
+        </div>
+        <div class="tel-bloc">
+          <div class="tel"><div class="tel-ecran">
+            <div data-gabarit="statut"></div>
+            <div class="tel-barre">
+              <button class="btn-icone" type="button" aria-label="Retour"><svg class="ico" aria-hidden="true"><use href="#i-chevron-g"/></svg></button>
+              <div class="t"><b>Serveur</b><small>Documents · 8 éléments</small></div>
+              <button class="btn-icone" type="button" aria-label="Plus d'actions"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></button>
+            </div>
+            <div class="tel-liste">
+              <div class="tl-rg"><span class="vg vg-dossier" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-dossier"/></svg></span><div class="t"><b><span>scripts</span></b><small>4 éléments</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">YML</span></span><div class="t"><b><span>docker-compose.yml</span><span class="pastille-modif">brouillon</span></b><small>2 lignes non enregistrées</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">ENV</span></span><div class="t"><b><span>.env</span></b><small>412 o · il y a 3 jours</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span class="vg-ext">MD</span></span><div class="t"><b><span>notes-serveur.md</span></b><small>1,4 Ko · hier</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:30"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span class="vg-ext">MD</span></span><div class="t"><b><span>README.md</span></b><small>2,3 Ko · 12 nov.</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:262"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span class="vg-ext">JSON</span></span><div class="t"><b><span>sauvegarde.json</span></b><small>812 o · 28 nov.</small></div></div>
+              <div class="tl-rg"><span class="vg avec-ext" style="--h:40"><svg class="ico" aria-hidden="true"><use href="#i-texte"/></svg><span class="vg-ext">LOG</span></span><div class="t"><b><span>refile.log</span></b><small>184 Mo · à l'instant</small></div></div>
+            </div>
+            <div class="bulle-brouillon" role="status">
+              <svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg>
+              <span><b>Brouillon gardé</b>docker-compose.yml, 2 lignes</span>
+              <button class="btn btn-s" type="button" data-toast="Brouillon repris|La feuille remonte sur la ligne 16.|crayon">Reprendre</button>
+            </div>
+          </div></div>
+          <p><b>Fermer</b> : glisser la feuille vers le bas garde un brouillon (7 jours), sans question. La ligne de la liste le rappelle.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="edition.js"></script>
+</body>
+</html>

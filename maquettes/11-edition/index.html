@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Re:File · Maquettes 11 : consulter et modifier les fichiers texte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161513'/%3E%3Cpath d='M9 8h8.5a5 5 0 0 1 0 10H13l7 6' fill='none' stroke='%23f2b84b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23f2b84b'/%3E%3C/svg%3E">
+<script>try { var t = localStorage.getItem('refile-theme'); document.documentElement.dataset.theme = t === 'clair' || t === 'sombre' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair'); } catch (e) {}</script>
+<link rel="stylesheet" href="../09-comptoir/styles.css">
+<link rel="stylesheet" href="edition.css">
+</head>
+<body class="page-accueil">
+
+<div class="acc">
+  <header class="acc-tete">
+    <a class="mq-retour" href="../index.html"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg>Toutes les maquettes</a>
+    <span class="esp"></span>
+    <span class="marque-r"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="8" class="ms-fond-r"/><path d="M9.5 8.5H18a5 5 0 0 1 0 10h-4.5l7 6.5" class="ms-r"/><circle cx="13.5" cy="13.5" r="1.5" class="ms-point"/></svg><span>Re<i>:</i>File</span></span>
+    <span class="esp"></span>
+    <button class="btn btn-s btn-theme-mq" type="button" data-action="theme" aria-pressed="false"><svg class="ico ico-s ico-soleil" aria-hidden="true"><use href="#i-soleil"/></svg><svg class="ico ico-s ico-lune" aria-hidden="true"><use href="#i-lune"/></svg><span class="theme-texte">Thème</span></button>
+  </header>
+
+  <h1>Consulter et modifier les fichiers texte</h1>
+  <div class="intro">
+    <p>Notes, JSON, YAML, Markdown, journaux : aujourd'hui Refile les montre dans l'aperçu, sans pouvoir les modifier. Trois pistes pour lire <b>et</b> modifier ces fichiers depuis Refile, chacune poussée jusqu'aux cas qui fâchent.</p>
+    <p>Chaque piste montre les mêmes dix états : consultation (coloration, numéros de ligne), Markdown rendu ou source, JSON replié, modification, JSON invalide, conflit avec une version plus récente sur LaTour, fermeture avec des modifications, fichier trop gros ou binaire, droits insuffisants, et la version téléphone. Thème clair et sombre (bouton en haut). Les éditeurs sont de vraies zones de saisie : on peut taper, enregistrer avec <kbd>Ctrl</kbd>+<kbd>S</kbd>, sortir avec <kbd>Échap</kbd>.</p>
+  </div>
+
+  <div class="pistes-acc">
+    <!-- Piste 1 -->
+    <article class="carte-piste reco">
+      <span class="pastille accent badge-reco">Recommandée</span>
+      <div class="vp" aria-hidden="true">
+        <span class="lat" style="left:0;top:0;bottom:0;width:18%"></span>
+        <span class="f" style="left:22%;top:22px;width:46%"></span><span class="f" style="left:22%;top:40px;width:52%"></span><span class="f" style="left:22%;top:58px;width:40%"></span><span class="f" style="left:22%;top:76px;width:50%"></span><span class="f" style="left:22%;top:94px;width:44%"></span><span class="f" style="left:22%;top:112px;width:48%"></span><span class="f" style="left:22%;top:130px;width:38%"></span>
+        <span class="voile"></span>
+        <span class="bloc" style="left:13%;right:13%;top:12px;bottom:12px"></span>
+        <span class="f" style="left:17%;top:24px;width:24%;height:6px"></span>
+        <span class="acc-b" style="right:17%;top:21px;width:16%;height:11px"></span>
+        <span class="code c3" style="left:17%;top:46px;width:34%"></span>
+        <span class="code c1" style="left:17%;top:58px;width:20%"></span>
+        <span class="code c1" style="left:20%;top:70px;width:16%"></span>
+        <span class="code c2" style="left:23%;top:82px;width:40%"></span>
+        <span class="code c1" style="left:23%;top:94px;width:28%"></span>
+        <span class="code c4" style="left:23%;top:106px;width:12%"></span>
+        <span class="code c2" style="left:26%;top:118px;width:36%"></span>
+        <span class="code c3" style="left:26%;top:130px;width:30%"></span>
+        <span class="code c2" style="left:26%;top:142px;width:42%"></span>
+      </div>
+      <div class="cp-corps">
+        <a class="cp-titre" href="piste-1.html"><b>1</b><span>L'aperçu qui s'édite</span></a>
+        <p>La fenêtre d'aperçu actuelle gagne une bascule Consulter / Modifier. Même endroit, mêmes raccourcis : on lit, on appuie sur <kbd>E</kbd>, on modifie, <kbd>Ctrl</kbd>+<kbd>S</kbd>.</p>
+        <ul class="cp-liste plus">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Rien à apprendre : c'est l'aperçu d'aujourd'hui, avec une barre d'outils en plus.</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Le moins de travail : l'aperçu lit déjà le texte, le colore et rend le Markdown.</li>
+        </ul>
+        <ul class="cp-liste moins">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg>Un fichier à la fois, la liste est masquée pendant l'édition.</li>
+        </ul>
+        <div class="cp-etats"><a href="piste-1.html?etat=consulter">Consulter</a><a href="piste-1.html?etat=markdown">Markdown</a><a href="piste-1.html?etat=json">JSON</a><a href="piste-1.html?etat=modifier">Modifier</a><a href="piste-1.html?etat=json-invalide">JSON invalide</a><a href="piste-1.html?etat=conflit">Conflit</a><a href="piste-1.html?etat=fermer">Fermer</a><a href="piste-1.html?etat=gros">Trop gros</a><a href="piste-1.html?etat=droits">Lecture seule</a><a href="piste-1.html?etat=telephone">Téléphone</a></div>
+        <a class="btn btn-accent btn-s cp-ouvrir" href="piste-1.html">Ouvrir la piste 1</a>
+      </div>
+    </article>
+
+    <!-- Piste 2 -->
+    <article class="carte-piste">
+      <div class="vp" aria-hidden="true">
+        <span class="lat" style="left:0;top:0;bottom:0;width:14%"></span>
+        <span class="f" style="left:17%;top:22px;width:24%"></span>
+        <span class="sel" style="left:15.5%;top:51px;width:38%;height:15px"></span>
+        <span class="f" style="left:17%;top:40px;width:30%"></span><span class="f" style="left:17%;top:56px;width:26%"></span><span class="f" style="left:17%;top:72px;width:32%"></span><span class="f" style="left:17%;top:88px;width:22%"></span><span class="f" style="left:17%;top:104px;width:30%"></span><span class="f" style="left:17%;top:120px;width:27%"></span>
+        <span class="bloc" style="left:56%;right:-10px;top:-10px;bottom:16px;border-radius:0"></span>
+        <span class="f" style="left:60%;top:12px;width:20%;height:6px"></span>
+        <span class="acc-b" style="left:60%;top:28px;width:15%;height:10px"></span>
+        <span class="code c3" style="left:60%;top:50px;width:26%"></span>
+        <span class="code c1" style="left:60%;top:62px;width:14%"></span>
+        <span class="code c1" style="left:63%;top:74px;width:12%"></span>
+        <span class="code c2" style="left:66%;top:86px;width:26%"></span>
+        <span class="code c4" style="left:66%;top:98px;width:10%"></span>
+        <span class="code c2" style="left:66%;top:110px;width:22%"></span>
+        <span class="code c3" style="left:66%;top:122px;width:18%"></span>
+        <span class="lat" style="left:0;right:0;bottom:0;height:16px;background:var(--chaud-doux)"></span>
+      </div>
+      <div class="cp-corps">
+        <a class="cp-titre" href="piste-2.html"><b>2</b><span>Le panneau d'édition</span></a>
+        <p>Le panneau de droite (celui des détails) devient un panneau de lecture et d'édition. La liste reste visible ; changer de fichier garde un brouillon des modifications.</p>
+        <ul class="cp-liste plus">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>On garde la liste et le comptoir sous les yeux.</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Brouillons automatiques, panneau que l'on tire pour l'élargir.</li>
+        </ul>
+        <ul class="cp-liste moins">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg>Étroit pour le YAML et les longues lignes ; le panneau sert à deux choses.</li>
+        </ul>
+        <div class="cp-etats"><a href="piste-2.html?etat=consulter">Consulter</a><a href="piste-2.html?etat=markdown">Markdown</a><a href="piste-2.html?etat=json">JSON</a><a href="piste-2.html?etat=modifier">Modifier</a><a href="piste-2.html?etat=json-invalide">JSON invalide</a><a href="piste-2.html?etat=conflit">Conflit</a><a href="piste-2.html?etat=fermer">Fermer</a><a href="piste-2.html?etat=gros">Trop gros</a><a href="piste-2.html?etat=droits">Lecture seule</a><a href="piste-2.html?etat=telephone">Téléphone</a></div>
+        <a class="btn btn-s cp-ouvrir" href="piste-2.html">Ouvrir la piste 2</a>
+      </div>
+    </article>
+
+    <!-- Piste 3 -->
+    <article class="carte-piste">
+      <div class="vp" aria-hidden="true">
+        <span class="lat" style="left:0;right:0;top:0;height:22px"></span>
+        <span class="f" style="left:4%;top:9px;width:18%"></span>
+        <span class="lat" style="left:0;top:22px;bottom:14px;width:18%"></span>
+        <span class="f" style="left:3%;top:34px;width:11%"></span><span class="f" style="left:5%;top:48px;width:10%"></span><span class="sel" style="left:2%;top:58px;width:15%;height:12px"></span><span class="f" style="left:5%;top:62px;width:9%"></span><span class="f" style="left:5%;top:76px;width:11%"></span><span class="f" style="left:5%;top:90px;width:8%"></span>
+        <span class="bloc" style="left:20%;top:27px;width:17%;height:13px;border-radius:6px 6px 0 0"></span>
+        <span class="f" style="left:39%;top:32px;width:13%"></span><span class="ch" style="left:53%;top:31px;width:6px;height:6px"></span>
+        <span class="f" style="left:58%;top:32px;width:12%"></span>
+        <span class="code c3" style="left:21%;top:52px;width:30%"></span>
+        <span class="code c1" style="left:21%;top:64px;width:16%"></span>
+        <span class="code c1" style="left:24%;top:76px;width:13%"></span>
+        <span class="code c2" style="left:27%;top:88px;width:34%"></span>
+        <span class="code c4" style="left:27%;top:100px;width:10%"></span>
+        <span class="code c2" style="left:27%;top:112px;width:28%"></span>
+        <span class="code c3" style="left:27%;top:124px;width:24%"></span>
+        <span class="lat" style="right:0;top:22px;bottom:14px;width:16%"></span>
+        <span class="f" style="right:5%;top:34px;width:8%"></span><span class="f" style="right:3%;top:48px;width:9%"></span><span class="f" style="right:4%;top:62px;width:8%"></span><span class="f" style="right:3%;top:76px;width:10%"></span>
+        <span class="lat" style="left:0;right:0;bottom:0;height:14px"></span>
+      </div>
+      <div class="cp-corps">
+        <a class="cp-titre" href="piste-3.html"><b>3</b><span>L'atelier</span></a>
+        <p>Une fenêtre d'édition à part, dans son propre onglet : arbre du dossier, fichiers en onglets, plan, panneau des problèmes, Markdown côte à côte, comparaison bloc par bloc.</p>
+        <ul class="cp-liste plus">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Plusieurs fichiers ouverts et modifiés à la fois.</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Le plus confortable pour une longue session d'édition.</li>
+        </ul>
+        <ul class="cp-liste moins">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg>Le plus long à construire, un second écran à maintenir.</li>
+        </ul>
+        <div class="cp-etats"><a href="piste-3.html?etat=consulter">Consulter</a><a href="piste-3.html?etat=markdown">Markdown</a><a href="piste-3.html?etat=json">JSON</a><a href="piste-3.html?etat=modifier">Modifier</a><a href="piste-3.html?etat=json-invalide">JSON invalide</a><a href="piste-3.html?etat=conflit">Conflit</a><a href="piste-3.html?etat=fermer">Fermer</a><a href="piste-3.html?etat=gros">Trop gros</a><a href="piste-3.html?etat=droits">Lecture seule</a><a href="piste-3.html?etat=telephone">Téléphone</a></div>
+        <a class="btn btn-s cp-ouvrir" href="piste-3.html">Ouvrir la piste 3</a>
+      </div>
+    </article>
+  </div>
+
+  <h2>Commun aux trois pistes (proposé)</h2>
+  <div class="communs">
+    <div class="commun"><b><svg class="ico" aria-hidden="true"><use href="#i-clavier"/></svg>Raccourcis</b><span><kbd>E</kbd> passe en modification, <kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre, <kbd>Échap</kbd> revient en consultation ou demande quoi faire des modifications. Fermer l'onglet du navigateur déclenche son alerte.</span></div>
+    <div class="commun"><b><svg class="ico" aria-hidden="true"><use href="#i-comparer"/></svg>Conflits</b><span>Refile retient la version ouverte et refuse d'écraser une version plus récente. Il montre qui a changé quoi et propose de réunir les deux quand les changements ne se chevauchent pas.</span></div>
+    <div class="commun"><b><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg>Validation</b><span>JSON vérifié à chaque frappe : la ligne fautive est marquée, la correction évidente (virgule manquante) est proposée, l'enregistrement est confirmé ou bloqué.</span></div>
+    <div class="commun"><b><svg class="ico" aria-hidden="true"><use href="#i-disque"/></svg>Limites</b><span>Modification jusqu'à 2 Mo. Au-delà, lecture du début ou de la fin, avec « Suivre en direct » pour un journal. Un binaire (octet nul au début) n'est jamais ouvert en texte.</span></div>
+    <div class="commun"><b><svg class="ico" aria-hidden="true"><use href="#i-cadenas"/></svg>Droits</b><span>Modifier demande le droit d'écrire sur le dossier ; un partage monté en lecture seule bloque tout le monde. La raison est toujours affichée, avec « Modifier une copie ».</span></div>
+    <div class="commun"><b><svg class="ico" aria-hidden="true"><use href="#i-historique"/></svg>Historique et brouillons</b><span>La version remplacée part dans l'historique du fichier (30 jours). Des modifications abandonnées ou mises de côté restent en brouillon 7 jours.</span></div>
+  </div>
+
+  <h2>Comparaison</h2>
+  <table class="compare">
+    <thead><tr><th></th><th>1 · L'aperçu qui s'édite</th><th>2 · Le panneau d'édition</th><th>3 · L'atelier</th></tr></thead>
+    <tbody>
+      <tr><th>Travail à prévoir</th><td><span class="bien">Faible</span> : on prolonge l'aperçu existant.</td><td><span class="moyen">Moyen</span> : nouveau panneau, brouillons.</td><td><span class="moyen">Élevé</span> : nouvel écran complet, onglets, plan.</td></tr>
+      <tr><th>Plusieurs fichiers</th><td>Un à la fois.</td><td>Un à la fois, brouillons en changeant de fichier.</td><td><span class="bien">Onglets</span>, tout enregistrer d'un coup.</td></tr>
+      <tr><th>Contexte visible</th><td>Liste masquée par la fenêtre.</td><td><span class="bien">Liste et comptoir visibles.</span></td><td>Arbre du dossier, sans le reste de l'explorateur.</td></tr>
+      <tr><th>Confort d'édition</th><td>Bon : grande fenêtre.</td><td>Moyen : panneau étroit, à élargir.</td><td><span class="bien">Très bon</span> : plan, problèmes, côte à côte.</td></tr>
+      <tr><th>Conflit</th><td>Comparaison unifiée, trois choix.</td><td>Comparaison unifiée, panneau élargi.</td><td><span class="bien">Côte à côte</span>, choix bloc par bloc.</td></tr>
+      <tr><th>Téléphone</th><td><span class="bien">Plein écran</span>, bascule en bas.</td><td>Feuille à mi-hauteur puis plein écran.</td><td>Onglets en puces, plan dans un menu.</td></tr>
+      <tr><th>Cohérence avec l'existant</th><td><span class="bien">Très forte</span> (même fenêtre).</td><td>Forte (reprend le panneau de détails).</td><td>Nouvel écran à part.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="reco-bloc">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-etincelle"/></svg>Recommandation : la piste 1, avec deux emprunts</h3>
+    <p><b>Partir de l'aperçu qui s'édite.</b> C'est la même fenêtre qu'aujourd'hui avec une bascule : rien à réapprendre, et le moins de travail, puisque l'aperçu lit déjà le texte, le colore et rend le Markdown.</p>
+    <p><b>Lui ajouter</b> les brouillons automatiques de la piste 2 (rien n'est perdu en fermant par erreur) et, pour les conflits, la comparaison côte à côte avec « Garder » par bloc de la piste 3. L'atelier pourra venir plus tard si l'édition devient un usage quotidien.</p>
+  </div>
+
+  <p class="acc-pied">Maquettes statiques : aucune donnée réelle, rien n'est enregistré. Elles s'ouvrent d'un double-clic ; le thème est partagé avec les autres maquettes.</p>
+</div>
+
+<script src="edition.js"></script>
+</body>
+</html>
