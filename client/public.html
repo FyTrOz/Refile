@@ -7,11 +7,15 @@
     <meta name="theme-color" content="#F6F2EA" />
     <meta name="description" content="Des fichiers transmis depuis un serveur personnel Re:File." />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="referrer" content="no-referrer" />
+    <!-- Le jeton de l'adresse ne part jamais vers un autre site ; les requêtes vers
+         Refile lui-même gardent leur Referer, comme dans l'application. -->
+    <meta name="referrer" content="same-origin" />
     <title>Re:File</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Thème appliqué avant le premier rendu (pas de script en ligne : CSP stricte). -->
     <script src="/theme.js"></script>
+    <!-- Message lisible si l'interface ne se charge pas (au lieu d'une page vide). -->
+    <script src="/secours-public.js"></script>
   </head>
   <body>
     <!-- Icônes maison (trait arrondi, 24 x 24), reprises de la maquette -->
@@ -78,6 +82,22 @@
     <symbol id="i-etincelle" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.3 5.6 1.7-5.6 1.7L12 17.5l-1.9-5.3-5.6-1.7 5.6-1.7z"/></symbol>
     <symbol id="i-main" viewBox="0 0 24 24"><path d="M7 12.5V7a1.5 1.5 0 0 1 3 0v4.5M10 11V5.5a1.5 1.5 0 0 1 3 0V11M13 11V6.5a1.5 1.5 0 0 1 3 0V12M16 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L3.6 15.3a1.5 1.5 0 0 1 2.3-1.9L7 14.6"/></symbol>
     </svg>
+    <noscript>
+      <section class="pub-verrou pub-fin">
+        <h1>JavaScript est désactivé</h1>
+        <p>Activez-le pour ouvrir ce partage, puis rechargez la page.</p>
+      </section>
+    </noscript>
+    <!-- Affiché par /secours-public.js si l'interface ne s'affiche pas ; retiré dès qu'elle s'affiche. -->
+    <section id="pub-secours" class="pub-verrou pub-fin pub-secours" role="alert" hidden>
+      <h1>Cette page ne s'affiche pas</h1>
+      <p>
+        Le partage n'a pas pu s'ouvrir dans ce navigateur. Rechargez la page. Si rien ne change, essayez un autre
+        navigateur, ou désactivez un éventuel bloqueur de contenu pour ce site.
+      </p>
+      <p><a class="btn btn-accent" href="">Recharger la page</a></p>
+      <p id="pub-secours-detail" class="pub-secours-detail" hidden></p>
+    </section>
     <div id="app" class="ecran-public"></div>
     <script type="module" src="/src/public.js"></script>
   </body>

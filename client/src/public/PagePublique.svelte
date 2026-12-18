@@ -18,6 +18,7 @@
    */
   const jeton = location.pathname.match(/^\/[rtd]\/([A-Za-z0-9_-]{22})\/?$/)?.[1] ?? null;
   const base = `/public/${jeton}`;
+  const DELAI_MS = 45_000;
 
   /** @type {any} */
   let partage = $state(null);
@@ -32,11 +33,16 @@
       return;
     }
     try {
-      partage = (await api(base)).partage;
+      // Délai large : des disques en veille peuvent mettre plusieurs secondes à répondre.
+      const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(DELAI_MS) : undefined;
+      const reponse = await api(base, { signal });
+      if (!reponse?.partage) throw new Error('Réponse inattendue du serveur.');
+      partage = reponse.partage;
       if (partage.titre) document.title = `${partage.titre} · Re:File`;
     } catch (e) {
       const x = /** @type {import('../lib/api.js').ErreurApi} */ (e);
-      erreur = { statut: x.statut, message: x.message };
+      // Statut -1 : pas une réponse de l'API (réponse d'un proxy, erreur du navigateur).
+      erreur = { statut: Number.isInteger(x?.statut) ? x.statut : -1, message: x?.message };
     } finally {
       chargement = false;
     }
@@ -65,19 +71,26 @@
     </span>
   </header>
   <main id="pub-main" class="pub-main">
-    {#if chargement}
-      <div class="pub-attente" role="status"><span class="vh">Chargement…</span></div>
-    {:else if erreur}
-      <PubFin statut={erreur.statut} message={erreur.message} />
-    {:else if partage.statut !== 'actif'}
-      <PubFin statut={410} {partage} />
-    {:else if partage.verrouille}
-      <PubVerrou {partage} {base} ouvert={mettreAJour} />
-    {:else if partage.type === 'demande'}
-      <PubDepot {partage} {jeton} {echouer} />
-    {:else}
-      <PubTelechargement {partage} {base} {echouer} />
-    {/if}
+    <!-- Une erreur d'affichage donne un message, jamais une page vide. -->
+    <svelte:boundary onerror={(e) => console.error(e)}>
+      {#if chargement}
+        <div class="pub-attente" role="status"><p>Ouverture du partage…</p></div>
+      {:else if erreur}
+        <PubFin statut={erreur.statut} message={erreur.message} />
+      {:else if partage.statut !== 'actif'}
+        <PubFin statut={410} {partage} />
+      {:else if partage.verrouille}
+        <PubVerrou {partage} {base} ouvert={mettreAJour} />
+      {:else if partage.type === 'demande'}
+        <PubDepot {partage} {jeton} {echouer} />
+      {:else}
+        <PubTelechargement {partage} {base} {echouer} />
+      {/if}
+
+      {#snippet failed()}
+        <PubFin statut={-1} />
+      {/snippet}
+    </svelte:boundary>
   </main>
   <footer class="pub-pied"><span class="marque-mot">Re<span class="marque-deux">:</span>File</span> · partage auto-hébergé, sans publicité ni pisteur</footer>
 </div>

@@ -236,7 +236,10 @@
 
 /* ---------- Pages publiques ---------- */
 .pub-main { display: contents; }
-.pub-attente { flex: 1; min-height: 50vh; }
+.pub-attente { flex: 1; min-height: 50vh; display: grid; place-items: center; }
+/* Visible seulement si le chargement dure : pas d'éclair sur une page rapide. */
+.pub-attente p { color: var(--encre-2); animation: fondu .4s .6s both; }
+.pub-secours-detail { font: 12px/1.5 var(--f-mono); color: var(--encre-2); overflow-wrap: anywhere; }
 .pub-scene-seule { grid-template-columns: minmax(0, 1fr); }
 .pub-scene-seule .depot-merci h1 { font-size: 34px; }
 .depot-cote { padding-bottom: 36px; }

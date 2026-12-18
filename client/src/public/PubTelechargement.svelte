@@ -1,13 +1,14 @@
 <script>
   import { onMount } from 'svelte';
 
-  import { aMiniature, extension, typeEnLigne } from '../../../src/commun/types.js';
+  import { aMiniature, categorie, extension, typeEnLigne } from '../../../src/commun/types.js';
   import { api } from '../lib/api.js';
   import { toast } from '../lib/etat.svelte.js';
   import { compte, date, taille } from '../lib/format.js';
   import Avatar from '../composants/Avatar.svelte';
   import Icone from '../composants/Icone.svelte';
   import Vignette from '../composants/Vignette.svelte';
+  import PubApercu from './PubApercu.svelte';
 
   /**
    * Lien ou transfert vu par le destinataire : le comptoir de l'expéditeur
@@ -125,6 +126,10 @@
 
   /** @param {Objet} o */
   const apercu = (o) => partage.apercu && !o.dossier && o.url && typeEnLigne(o.nom) !== null;
+  /** Image, vidéo ou son : aperçu dans la page (le texte s'ouvre dans un onglet). @param {Objet} o */
+  const dansLaPage = (o) => ['image', 'video', 'audio'].includes(categorie(o.nom));
+  /** @type {Objet | null} */
+  let enApercu = $state(null);
   /** @param {Objet} o */
   const vignette = (o) => ({ racine: '', chemin: '', nom: o.nom, dossier: o.dossier, modifie: o.modifie });
   /** @param {number} ms */
@@ -203,7 +208,11 @@
                 <button type="button" class="btn btn-fantome" aria-label="Ouvrir {o.nom}" onclick={o.ouvrir}><Icone nom="dossier" /><span class="btn-texte">Ouvrir</span></button>
                 <a class="btn btn-dl" href={o.zip} download aria-label="Télécharger {o.nom} en zip" onclick={compter}><Icone nom="archive" /><span class="btn-texte">Zip</span></a>
               {:else if !o.absent}
-                {#if apercu(o)}
+                {#if apercu(o) && dansLaPage(o)}
+                  <button type="button" class="btn btn-fantome" aria-label="Aperçu de {o.nom}" onclick={() => (enApercu = o)}
+                    ><Icone nom="oeil" /><span class="btn-texte">Aperçu</span></button
+                  >
+                {:else if apercu(o)}
                   <a class="btn btn-fantome" href={o.url} target="_blank" rel="noopener noreferrer" aria-label="Aperçu de {o.nom}"><Icone nom="oeil" /><span class="btn-texte">Aperçu</span></a>
                 {/if}
                 <a class="btn btn-dl" href="{o.url}&telecharger=1" download aria-label="Télécharger {o.nom}" onclick={compter}><Icone nom="telecharger" /><span class="btn-texte">Télécharger</span></a>
@@ -225,3 +234,5 @@
     </aside>
   </div>
 </section>
+
+<PubApercu objet={enApercu} fermer={() => (enApercu = null)} telecharge={compter} />

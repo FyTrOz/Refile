@@ -28,6 +28,12 @@ import { routeurTus } from './televersements.js';
 
 const ACCES_SECONDES = 12 * 3600;
 const INTROUVABLE = "Ce lien n'existe pas, ou plus.";
+/** Message d'un partage fermé, selon son statut. */
+const FERME = {
+  revoque: 'Ce lien a été révoqué.',
+  expire: 'Ce lien a expiré.',
+  epuise: 'Ce lien a atteint son nombre maximum de téléchargements.',
+};
 
 function limiteur(windowMs, limit, options = {}) {
   return rateLimit({
@@ -95,9 +101,7 @@ export function routesPubliques(ctx) {
       const p = charger(req);
       if (!types.includes(p.type)) throw new ErreurChemin('Introuvable.', 404);
       const s = partages.statut(p);
-      if (s !== 'actif') {
-        throw new ErreurChemin(s === 'epuise' ? 'Ce lien a atteint son nombre maximum de téléchargements.' : "Ce lien n'est plus actif.", 410);
-      }
+      if (s !== 'actif') throw new ErreurChemin(FERME[s] ?? "Ce lien n'est plus actif.", 410);
       if (!aAcces(req, p)) return res.status(401).json({ erreur: 'Mot de passe requis.', verrouille: true });
       req.partage = p;
       return next();

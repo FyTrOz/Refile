@@ -66,8 +66,10 @@ export function servirInterface(dossier) {
     let entree = fichiers.get(req.path);
     if (!entree && publique && PAGE_PUBLIQUE.test(req.path)) {
       entree = publique;
-      // Le jeton est dans l'adresse : jamais transmis à un autre site, jamais indexé.
-      res.setHeader('Referrer-Policy', 'no-referrer');
+      // Le jeton est dans l'adresse : jamais transmis à un autre site, jamais
+      // indexé. « same-origin » comme le reste de l'application : les fichiers
+      // de l'interface et l'API sont demandés exactement comme pour index.html.
+      res.setHeader('Referrer-Policy', 'same-origin');
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }
     if (!entree) {
