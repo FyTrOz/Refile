@@ -131,6 +131,9 @@
           p.push(`${nomSujet(d.sujet)} : ${d.retire ? 'règle retirée' : droits.length ? droits.join(', ').replace('ecrire', 'écrire') : 'accès refusé'}`);
         }
         break;
+      case 'modification':
+        if (typeof d.taille === 'number') p.push(taille(d.taille));
+        break;
       case 'renommage':
         if (d.ancien) p.push(`était ${d.ancien.split('/').at(-1)}`);
         break;

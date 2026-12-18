@@ -24,7 +24,9 @@
     typeLisible,
     viaTexte,
   } from '../lib/details.js';
+  import { ed, estTexte, garderLargeur, LARGEUR_MIN, panneauLarge } from '../lib/edition.svelte.js';
   import Avatar from './Avatar.svelte';
+  import EditeurTexte from './EditeurTexte.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
 
@@ -116,16 +118,77 @@
   }
 
   const typeEl = $derived(el ? typeLisible(el.nom, el.dossier, /** @type {string} */ (cat)) : '');
+
+  /** Fichier texte : le panneau s'ouvre sur son contenu (onglet « Contenu »), les détails à côté. */
+  const texteEl = $derived(Boolean(el && !el.estRacine && estTexte(el)));
+  // Panneau caché sous 1241 px : ne rien charger (ni noter de consultation) pour rien.
+  const contenu = $derived(texteEl && ed.onglet === 'contenu' && panneauLarge.current);
+  let sale = $state(false);
+  let demandeFermeture = $state(false);
+  $effect(() => {
+    void el?.cle;
+    sale = false;
+    demandeFermeture = false;
+  });
+
+  function fermer() {
+    if (contenu && sale) demandeFermeture = true;
+    else ex.deselectionner();
+  }
+
+  /** Poignée : tirer le bord gauche élargit le panneau. @param {PointerEvent} ev */
+  function tirer(ev) {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    const poignee = /** @type {HTMLElement} */ (ev.currentTarget);
+    poignee.setPointerCapture(ev.pointerId);
+    ed.grand = false;
+    const depart = ev.clientX;
+    const largeurDepart = ed.largeur;
+    /** @param {PointerEvent} e */
+    const bouger = (e) => {
+      const max = Math.max(LARGEUR_MIN, window.innerWidth - 560);
+      ed.largeur = Math.round(Math.min(max, Math.max(LARGEUR_MIN, largeurDepart + depart - e.clientX)));
+    };
+    const finir = () => {
+      poignee.removeEventListener('pointermove', bouger);
+      garderLargeur(ed.largeur);
+    };
+    poignee.addEventListener('pointermove', bouger);
+    poignee.addEventListener('pointerup', finir, { once: true });
+    poignee.addEventListener('pointercancel', finir, { once: true });
+  }
 </script>
 
-<aside class="panneau-details" aria-labelledby="titre-details">
+<aside class="panneau-details" class:pd-texte={contenu} aria-labelledby={contenu ? undefined : 'titre-details'} aria-label={contenu && el ? el.nom : undefined}>
+  {#if contenu}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pd-poignee" title="Glisser pour élargir le panneau" onpointerdown={tirer}></div>
+  {/if}
   <div class="pd-tete">
-    <p class="pd-sur">{choisis.length > 1 ? 'Sélection' : 'Détails'}</p>
-    <button class="btn-icone btn-s" aria-label="Fermer le panneau (Échap)" title="Fermer (Échap)" onclick={() => ex.deselectionner()}><Icone nom="croix" /></button>
+    {#if texteEl}
+      <div class="pd-onglets" role="tablist" aria-label="Panneau">
+        <button type="button" role="tab" aria-selected={ed.onglet === 'contenu'} onclick={() => (ed.onglet = 'contenu')}><Icone nom="texte" classe="ico-s" />Contenu</button>
+        <button type="button" role="tab" aria-selected={ed.onglet === 'details'} onclick={() => (ed.onglet = 'details')}><Icone nom="info" classe="ico-s" />Détails</button>
+      </div>
+    {:else}
+      <p class="pd-sur">{choisis.length > 1 ? 'Sélection' : 'Détails'}</p>
+    {/if}
+    <span class="pd-boutons">
+      {#if contenu}
+        <button class="btn-icone btn-s" aria-label={ed.grand ? 'Réduire le panneau' : 'Ouvrir en grand'} title={ed.grand ? 'Réduire le panneau' : 'Ouvrir en grand'} aria-pressed={ed.grand} onclick={() => (ed.grand = !ed.grand)}
+          ><Icone nom={ed.grand ? 'reduire' : 'agrandir'} /></button
+        >
+      {/if}
+      <button class="btn-icone btn-s" aria-label="Fermer le panneau (Échap)" title="Fermer (Échap)" onclick={fermer}><Icone nom="croix" /></button>
+    </span>
   </div>
 
   {#if el}
     {#key el.cle}
+      {#if contenu}
+        <EditeurTexte fichier={el} bind:sale bind:demandeFermeture surFermer={() => ex.deselectionner()} />
+      {:else}
       <div class="pd-contenu">
         <div class="pd-visuel" class:sombre={video || cat === 'audio'} class:dossier={el.dossier}>
           {#if visuel && !visuelEchec}
@@ -316,6 +379,7 @@
         </div>
         <button class="btn pd-tout" onclick={() => ouvrirDetails(el)}><Icone nom="info" classe="ico-s" />Tous les détails<kbd>Alt I</kbd></button>
       </div>
+      {/if}
     {/key}
   {:else}
     <div class="pd-contenu">

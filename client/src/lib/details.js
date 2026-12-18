@@ -143,6 +143,7 @@ export const ACTIONS = /** @type {Record<string, [string, string]>} */ ({
   telechargement: ['a téléchargé', 'telecharger'],
   envoi: ['a envoyé', 'envoi'],
   creation: ['a créé', 'nouveau-dossier'],
+  modification: ['a modifié', 'crayon'],
   renommage: ['a renommé', 'texte'],
   deplacement: ['a déplacé', 'deplacer'],
   copie: ['a copié', 'copier'],

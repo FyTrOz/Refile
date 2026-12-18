@@ -22,6 +22,7 @@
   } from '../lib/fichiers.svelte.js';
   import { appuiLong } from '../lib/appui-long.js';
   import { lasso, synchroniser } from '../lib/lasso.js';
+  import { brouillons } from '../lib/edition.svelte.js';
   import ChampNom from './ChampNom.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
@@ -619,6 +620,7 @@
               {:else}
                 <span class="nom-t">{e.nom}</span>
               {/if}
+              {#if !e.dossier && brouillons.has(e.cle)}<span class="pastille-brouillon" title="Modifications non enregistrées, gardées en brouillon">brouillon</span>{/if}
               {#if e.sous}<span class="nom-sous">{e.sous}</span>{/if}
               {#if !e.estRacine}<span class="nom-meta" aria-hidden="true">{[date(e.modifie), texteTaille(e)].filter(Boolean).join(' · ')}</span>{/if}
             </span>

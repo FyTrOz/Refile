@@ -253,6 +253,7 @@ export const ACTIONS = /** @type {Record<string, [string, string, boolean?]>} */
   zip: ['Téléchargement zip', 'archive'],
   envoi: ['Envoi', 'envoi'],
   creation: ['Création', 'nouveau-dossier'],
+  modification: ['Modification', 'crayon'],
   renommage: ['Renommage', 'texte'],
   deplacement: ['Déplacement', 'deplacer'],
   copie: ['Copie', 'copier'],

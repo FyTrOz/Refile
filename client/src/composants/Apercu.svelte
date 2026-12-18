@@ -3,8 +3,11 @@
   import { urlContenu, urlMiniature } from '../lib/api.js';
   import { comptoir } from '../lib/comptoir.svelte.js';
   import { dialogue } from '../lib/dialogue.js';
+  import { rendreMarkdown } from '../lib/markdown.js';
   import { date, taille } from '../lib/format.js';
   import { apercu, fermerApercu, poser, telecharger } from '../lib/actions.svelte.js';
+  import { ed, panneauLarge } from '../lib/edition.svelte.js';
+  import { ex } from '../lib/explorateur.svelte.js';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
   import ApercuPdf from './ApercuPdf.svelte';
@@ -57,29 +60,7 @@
     const contenu = new TextDecoder('utf-8').decode(octets, { stream: true });
     const tronque = (f.taille ?? 0) > octets.byteLength;
     if (c === 'markdown') {
-      const [{ Marked }, { default: DOMPurify }] = await Promise.all([import('marked'), import('dompurify')]);
-      // Chrome signale une violation CSP (sans rien exécuter) dès qu'il analyse
-      // un attribut on…=, même dans le document inerte de DOMPurify. On renomme
-      // ces attributs dans le HTML brut du Markdown pour garder la console
-      // propre ; DOMPurify reste la vraie barrière et retire le reste.
-      const marked = new Marked({
-        gfm: true,
-        async: false,
-        walkTokens(jeton) {
-          if (jeton.type === 'html') jeton.text = jeton.text.replace(/([\s/])on([a-z]+\s*=)/gi, '$1x-on$2');
-        },
-      });
-      DOMPurify.addHook('afterSanitizeAttributes', (noeud) => {
-        if (noeud.tagName === 'A') {
-          noeud.setAttribute('target', '_blank');
-          noeud.setAttribute('rel', 'noopener noreferrer');
-        }
-      });
-      const html = DOMPurify.sanitize(/** @type {string} */ (marked.parse(contenu)), {
-        USE_PROFILES: { html: true },
-        FORBID_TAGS: ['style', 'form', 'input', 'button'],
-      });
-      DOMPurify.removeHook('afterSanitizeAttributes');
+      const html = await rendreMarkdown(contenu);
       if (!signal.aborted) texte = { html, tronque };
     } else if (c === 'code' && contenu.length <= 120_000) {
       const { default: hljs } = await import('highlight.js/lib/common');
@@ -114,6 +95,22 @@
     }
   }
 
+  /** « Modifier » : le panneau d'édition à côté de la liste, ou la feuille sur écran étroit. */
+  function modifier() {
+    const f = fichier;
+    if (!f) return;
+    fermerApercu();
+    ed.demande = 'modifier';
+    const i = ex.elements.findIndex((x) => x.cle === f.cle);
+    if (i >= 0 && panneauLarge.current) {
+      ed.onglet = 'contenu';
+      ex.selectionner(i);
+      ex.revelation += 1;
+    } else {
+      ed.feuille = f;
+    }
+  }
+
   const urlImage = $derived(
     fichier && cat === 'image'
       ? aMiniature(fichier.nom) && (extension(fichier.nom) !== 'gif' || imageOriginale)
@@ -139,6 +136,9 @@
         <button class="btn btn-s" aria-pressed={comptoir.contient(fichier)} onclick={(ev) => fichier && poser([fichier], { depuis: ev.currentTarget })}
           ><Icone nom="comptoir" classe="ico-s" /><span class="cache-mobile">{comptoir.contient(fichier) ? 'Sur le comptoir' : 'Poser sur le comptoir'}</span></button
         >
+        {#if cat === 'texte' || cat === 'code' || cat === 'markdown'}
+          <button class="btn btn-s" onclick={modifier}><Icone nom="crayon" classe="ico-s" /><span class="cache-mobile">Modifier</span></button>
+        {/if}
         <button class="btn-icone" aria-label="Télécharger" title="Télécharger" onclick={() => fichier && telecharger([fichier])}
           ><Icone nom="telecharger" /></button
         >
