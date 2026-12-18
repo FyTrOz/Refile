@@ -96,15 +96,17 @@ export function urlMiniature(racine, chemin, modifie, taille = 256) {
  * @param {{ t?: number | null, taille?: number }} [options]
  */
 export function urlImageMedia(racine, chemin, modifie, { t = null, taille = 256 } = {}) {
-  return `/api/media/image?racine=${enc(racine)}&chemin=${enc(chemin)}&taille=${taille}${t === null ? '' : `&t=${Math.round(t)}`}&v=${modifie ?? 0}`;
+  // « r » : version des images du serveur, pour ne pas garder d'anciennes images en cache.
+  return `/api/media/image?racine=${enc(racine)}&chemin=${enc(chemin)}&taille=${taille}${t === null ? '' : `&t=${Math.round(t)}`}&v=${modifie ?? 0}&r=2`;
 }
 
 /**
  * Flux converti (son AAC) à partir de `debut` (s), avec la piste son `piste`.
- * @param {string} racine @param {string} chemin @param {{ debut?: number, piste?: number | null }} [options]
+ * `convertir` : image réencodée en H.264 (le navigateur ne décode pas l'original).
+ * @param {string} racine @param {string} chemin @param {{ debut?: number, piste?: number | null, convertir?: boolean }} [options]
  */
-export function urlFlux(racine, chemin, { debut = 0, piste = null } = {}) {
-  return `/api/media/flux?racine=${enc(racine)}&chemin=${enc(chemin)}&debut=${Math.max(0, Math.floor(debut))}${piste === null ? '' : `&piste=${piste}`}`;
+export function urlFlux(racine, chemin, { debut = 0, piste = null, convertir = false } = {}) {
+  return `/api/media/flux?racine=${enc(racine)}&chemin=${enc(chemin)}&debut=${Math.max(0, Math.floor(debut))}${piste === null ? '' : `&piste=${piste}`}${convertir ? '&video=convertir' : ''}`;
 }
 
 /** Lance un téléchargement par le navigateur (gestionnaire de téléchargements, pas de mémoire). */

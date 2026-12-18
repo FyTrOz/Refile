@@ -3,6 +3,7 @@
 
   import { api, urlContenu, urlFlux, urlImageMedia } from '../lib/api.js';
   import { capacites } from '../lib/capacites.svelte.js';
+  import { lireFlux, mseDisponible, typeFlux } from '../lib/flux-mse.js';
   import Icone from './Icone.svelte';
 
   /**
@@ -33,7 +34,14 @@
   let decalage = $state(0);
   /** @type {number | null} */
   let piste = $state(null);
+  /** Image réencodée par le serveur : le navigateur ne décode pas l'original (HEVC). */
+  let convertirImage = $state(false);
   let source = $state('');
+  /** Flux lu par MediaSource (voir lib/flux-mse.js) ; sinon donné tel quel à la vidéo. */
+  /** @type {{ arreter: () => void } | null} */
+  let fluxMse = null;
+  let sansMse = false;
+  let reprisesFlux = 0;
 
   let enLecture = $state(false);
   let attente = $state(true);
@@ -122,6 +130,21 @@
     return [p.titre ?? (langue ? langue.charAt(0).toUpperCase() + langue.slice(1) : `Piste ${p.index + 1}`), `${p.codec.toUpperCase()} ${canaux}`.trim()].join(' · ');
   }
 
+  /**
+   * Le navigateur décode-t-il du HEVC en MP4 ? (Chrome et Edge : selon la carte
+   * graphique ; Safari : oui ; Firefox : rarement.)
+   * @param {{ profil?: string | null, hauteur?: number | null }} v
+   */
+  function decodeHevc(v) {
+    const profil = /10/.test(String(v.profil ?? '')) ? '2.4' : '1.6';
+    const niveau = (v.hauteur ?? 0) > 1080 ? 153 : 123;
+    try {
+      return document.createElement('video').canPlayType(`video/mp4; codecs="hvc1.${profil}.L${niveau}.B0"`) !== '';
+    } catch {
+      return false;
+    }
+  }
+
   /** Démarre la lecture en flux converti à l'instant `t`. */
   function versFlux(t, { annoncer = true } = {}) {
     if (!capacites.medias) return;
@@ -132,10 +155,21 @@
     tampon = 0;
     attente = true;
     erreur = null;
-    source = urlFlux(fichier.racine, fichier.chemin, { debut: decalage, piste });
+    const url = urlFlux(fichier.racine, fichier.chemin, { debut: decalage, piste, convertir: convertirImage });
+    fluxMse?.arreter();
+    fluxMse = null;
+    const type = analyse ? typeFlux(analyse, { convertir: convertirImage }) : '';
+    if (video && analyse && !sansMse && mseDisponible(type)) {
+      const lecture = lireFlux(video, url, { type, duree: analyse.duree ? analyse.duree - decalage : null, surEchec: echecFlux });
+      fluxMse = lecture;
+      source = lecture.adresse;
+    } else {
+      source = url;
+    }
     if (annoncer && analyse) {
       const p = analyse.pistes[piste ?? analyse.piste ?? 0];
-      if (p && !p.directe) annonce = `Son ${p.codec.toUpperCase()} converti pour le navigateur`;
+      if (convertirImage) annonce = `Image ${analyse.video?.codec?.toUpperCase() ?? ''} convertie pour ce navigateur`;
+      else if (p && !p.directe) annonce = `Son ${p.codec.toUpperCase()} converti pour le navigateur`;
       else if (analyse.video && !analyse.video.copiable) annonce = 'Vidéo convertie pour le navigateur';
     }
     tick().then(() => {
@@ -143,7 +177,30 @@
     });
   }
 
+  /** Le flux lu par MediaSource a échoué. @param {Error & { statut?: number | null }} e */
+  function echecFlux(e) {
+    // Erreur de la vidéo elle-même (décodage) : surErreur s'en charge.
+    if (video?.error) return;
+    if (e.name === 'NotSupportedError') {
+      // Type refusé par la MediaSource : image réencodée, sinon flux donné tel quel.
+      if (peutConvertirImage()) convertirImage = true;
+      else sansMse = true;
+      versFlux(temps, { annoncer: false });
+      return;
+    }
+    if (e.name !== 'ErreurFlux' && reprisesFlux < 3) {
+      // Coupure réseau (proxy, veille) : on reprend où on en était.
+      reprisesFlux += 1;
+      versFlux(temps, { annoncer: false });
+      return;
+    }
+    attente = false;
+    erreur = e.statut === 503 ? e.message : 'La conversion a échoué ou le serveur est occupé.';
+  }
+
   function versDirect(t) {
+    fluxMse?.arreter();
+    fluxMse = null;
     mode = 'direct';
     decalage = 0;
     source = urlContenu(fichier.racine, fichier.chemin);
@@ -169,6 +226,7 @@
         .then((a) => {
           analyse = a;
           piste = a.piste;
+          convertirImage = !audio && a.video?.codec === 'hevc' && !decodeHevc(a.video);
           if (a.direct) versDirect(depart);
           else versFlux(depart);
         })
@@ -183,6 +241,7 @@
     document.addEventListener('fullscreenchange', surPlein);
     return () => {
       controleur.abort();
+      fluxMse?.arreter();
       memoriser(true);
       document.removeEventListener('fullscreenchange', surPlein);
       clearTimeout(minuteurActif);
@@ -224,8 +283,11 @@
     const cible = Math.max(0, duree ? Math.min(t, duree - 0.5) : t);
     if (mode === 'flux') {
       const local = cible - decalage;
-      const charge = video.buffered.length > 0 ? video.buffered.end(video.buffered.length - 1) : 0;
-      if (local >= 0 && local <= charge) video.currentTime = local;
+      // Déjà chargé (le début peut avoir été libéré) : on s'y place ; sinon le flux repart de là.
+      const b = video.buffered;
+      let charge = false;
+      for (let i = 0; i < b.length; i++) if (local >= b.start(i) && local <= b.end(i)) charge = true;
+      if (charge) video.currentTime = local;
       else versFlux(cible, { annoncer: false });
     } else {
       video.currentTime = cible;
@@ -300,10 +362,25 @@
     }, 2500);
   }
 
+  /** L'image copiée telle quelle peut encore être réencodée par le serveur. */
+  const peutConvertirImage = () => mode === 'flux' && !audio && !convertirImage && Boolean(analyse?.video?.copiable);
+
+  /** Filet de sécurité : le son joue mais l'image copiée n'est pas décodée (écran noir). */
+  function verifierImage() {
+    if (!video || !peutConvertirImage() || video.videoWidth > 0) return;
+    convertirImage = true;
+    versFlux(decalage + (video.currentTime || 0));
+  }
+
   function surErreur() {
     if (!video?.error) return;
     if (mode === 'direct' && capacites.medias) {
       versFlux(video.currentTime || 0);
+      return;
+    }
+    if (peutConvertirImage()) {
+      convertirImage = true;
+      versFlux(decalage + (video.currentTime || 0));
       return;
     }
     attente = false;
@@ -444,12 +521,19 @@
       actif = true;
     }}
     onwaiting={() => (attente = true)}
-    onplaying={() => (attente = false)}
+    onplaying={() => {
+      attente = false;
+      reprisesFlux = 0;
+    }}
     oncanplay={() => (attente = false)}
     ontimeupdate={surTemps}
     onprogress={surTemps}
     ondurationchange={() => video && (dureeVideo = video.duration)}
-    onloadedmetadata={() => video && (dureeVideo = video.duration)}
+    onloadedmetadata={() => {
+      if (!video) return;
+      dureeVideo = video.duration;
+      verifierImage();
+    }}
     onerror={surErreur}
     onclick={() => !audio && basculerLecture()}
     ondblclick={() => !audio && basculerPleinEcran()}
@@ -533,7 +617,7 @@
       </span>
       <span class="lecteur-heure">{horloge(temps)} <span>/ {horloge(duree)}</span></span>
       <span class="esp"></span>
-      {#if mode === 'flux'}<span class="lecteur-puce" title="Son converti par le serveur pour ce navigateur">converti</span>{/if}
+      {#if mode === 'flux'}<span class="lecteur-puce" title={convertirImage ? 'Image et son convertis par le serveur pour ce navigateur' : 'Son converti par le serveur pour ce navigateur'}>converti</span>{/if}
       <span class="lecteur-menu">
         <button class="lb lecteur-btn-reglages" class:on={reglages} aria-label="Vitesse et pistes son" aria-expanded={reglages} title="Vitesse et pistes son" onclick={() => (reglages = !reglages)}
           >{#if vitesse !== 1}<b class="lecteur-vitesse">{String(vitesse).replace('.', ',')}×</b>{:else}<Icone nom="reglages" />{/if}</button

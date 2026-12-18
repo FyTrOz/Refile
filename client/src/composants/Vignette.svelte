@@ -23,6 +23,8 @@
   });
 
   let echec = $state(false);
+  // Image du film reçue : jusque-là, fond teinté qui pulse (pas de carré noir).
+  let filmCharge = $state(false);
   const cat = $derived(element.dossier ? 'dossier' : categorie(element.nom));
   const h = $derived(element.dossier ? 150 + (teinte(element.nom) % 20) : TEINTES[cat] ?? 35);
   const ext = $derived(element.dossier ? '' : extension(element.nom).slice(0, 4).toUpperCase());
@@ -45,13 +47,14 @@
     />
   </span>
 {:else if imageVideo}
-  <span class="vg vg-photo vg-film" style:--h={h}>
+  <span class="vg vg-photo vg-film" class:charge={filmCharge} style:--h={h}>
     <img
       src={urlImageMedia(element.racine, element.chemin, element.modifie)}
       alt=""
       loading="lazy"
       decoding="async"
       draggable="false"
+      onload={() => (filmCharge = true)}
       onerror={() => (echec = true)}
     />
     <Icone nom="lecture" />
