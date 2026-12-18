@@ -161,6 +161,9 @@ export const ui = $state({
   focusRecherche: 0,
   /** Un glisser depuis la liste est en cours (le comptoir s'éclaire). */
   glisse: false,
+  /** Lasso en cours : le panneau de droite garde l'état du départ, la liste ne se réorganise pas sous le pointeur. */
+  /** @type {boolean | null} */
+  panneauFige: null,
   /** Choix d'un dossier en cours (déplacer, copier) : résolu par le dialogue. */
   /** @type {{ titre: string, verbe: string, exclure: { racine: string, chemin: string }[], resoudre: (d: { racine: string, chemin: string, nom: string } | null) => void } | null} */
   choix: null,

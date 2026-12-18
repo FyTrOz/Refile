@@ -83,6 +83,9 @@
 .liste[data-vue="grille"] .espaceur { grid-column: 1 / -1; }
 .el.sur-comptoir .mini[data-act="comptoir"] { color: var(--accent); }
 .liste[data-vue="grille"] .vg-photo img { aspect-ratio: 4 / 3; }
+/* Lasso en cours : les éléments ne réagissent plus au survol (ni soulèvement, ni actions) */
+.zone-liste.en-lasso { -webkit-user-select: none; user-select: none; }
+.zone-liste.en-lasso .el { pointer-events: none; }
 
 /* Miniatures réelles dans les vignettes */
 .vg-photo { background: var(--surface-2); }
