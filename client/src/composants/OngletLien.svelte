@@ -1,9 +1,10 @@
 <script>
   import { comptoir } from '../lib/comptoir.svelte.js';
   import { session, toast } from '../lib/etat.svelte.js';
-  import { compte, date, dateLongue } from '../lib/format.js';
+  import { compte, dateLongue } from '../lib/format.js';
   import { copier, creerLien, partages, revoquer } from '../lib/partages.svelte.js';
   import BoutonCopier from './BoutonCopier.svelte';
+  import CarteLien from './CarteLien.svelte';
   import Icone from './Icone.svelte';
   import Lot from './Lot.svelte';
   import PucesEmail from './PucesEmail.svelte';
@@ -116,16 +117,6 @@
       },
     });
   }
-
-  /** @param {import('../lib/partages.svelte.js').Partage} p */
-  function resumeLien(p) {
-    if (p.statut === 'revoque') return 'Révoqué';
-    if (p.statut === 'expire') return 'Expiré';
-    const morceaux = [p.expire ? `expire ${date(p.expire)}` : 'sans expiration', `${p.telechargements}${p.max ? `/${p.max}` : ''} tél.`];
-    if (p.protege) morceaux.push('protégé');
-    if (p.statut === 'epuise') morceaux.push('épuisé');
-    return morceaux.join(' · ');
-  }
 </script>
 
 <div class="depliant-grille">
@@ -229,18 +220,7 @@
         <div class="lot-vide">Aucun lien pour l'instant. Le premier sera le bon.</div>
       {:else}
         {#each liens.slice(0, 30) as p (p.id)}
-          <div class="partage-el" class:revoque={p.statut !== 'actif'}>
-            <span class="histo-ico"><Icone nom="lien" /></span>
-            <div class="partage-t">
-              <b title={p.titre}>{p.titre}</b>
-              <small>{resumeLien(p)}</small>
-            </div>
-            {#if p.statut === 'actif' || p.statut === 'epuise'}
-              <button type="button" class="btn btn-s btn-danger" aria-label="Révoquer le lien vers {p.titre}" onclick={() => revoquer(p)}>Révoquer</button>
-            {:else}
-              <span class="pastille neutre">inactif</span>
-            {/if}
-          </div>
+          <CarteLien {p} />
         {/each}
       {/if}
     </div>

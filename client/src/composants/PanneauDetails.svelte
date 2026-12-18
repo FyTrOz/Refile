@@ -281,6 +281,9 @@
               {:else if d.droits.herite}Hérités de <b>{lieuDe(el.racine, d.droits.herite)}</b>.
               {/if}
             </p>
+            {#if (d.admin || partager) && !el.estRacine}
+              <button class="btn btn-s btn-fantome pd-lien" onclick={() => ouvrirDetails(el)}><Icone nom="utilisateur" classe="ico-s" />Donner accès</button>
+            {/if}
           </section>
 
           {#if d.acces}

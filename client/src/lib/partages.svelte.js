@@ -10,7 +10,7 @@ import { compte } from './format.js';
 
 /**
  * @typedef {{ id: number, type: 'lien' | 'transfert' | 'demande', titre: string, message: string | null, url: string,
- *   cree: number, expire: number | null, statut: 'actif' | 'expire' | 'revoque' | 'epuise', motif: string | null,
+ *   cree: number, expire: number | null, statut: 'actif' | 'expire' | 'revoque' | 'epuise', motif: string | null, revoque?: number | null,
  *   protege: boolean, max: number | null, telechargements: number, vues: number, apercu: boolean,
  *   emails: { email: string, envoye: number | null, erreur: string | null }[],
  *   comptes: { type: string, id: number, nom: string }[],
