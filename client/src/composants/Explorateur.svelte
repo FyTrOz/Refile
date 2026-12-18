@@ -21,6 +21,7 @@
     peutSupprimer,
   } from '../lib/fichiers.svelte.js';
   import { appuiLong } from '../lib/appui-long.js';
+  import { lasso, synchroniser } from '../lib/lasso.js';
   import ChampNom from './ChampNom.svelte';
   import Icone from './Icone.svelte';
   import Vignette from './Vignette.svelte';
@@ -344,6 +345,64 @@
   function clicVide(ev) {
     if (ev.target === zone || ev.target === liste) ex.deselectionner();
   }
+
+  /* ---------- Lasso : sélection par zone (glisser au clic droit, ou au clic gauche depuis le vide) ---------- */
+
+  /** Rectangle affiché, en coordonnées du contenu de la zone. @type {import('../lib/lasso.js').Rectangle | null} */
+  let cadre = $state(null);
+  /** Sélection d'avant le lasso : gardée avec Ctrl ou Maj, rendue par Échap. @type {Set<string>} */
+  let selectionDepart = new Set();
+  /** Ctrl ou Maj au départ : le lasso ajoute à la sélection au lieu de la remplacer. */
+  let ajoutLasso = false;
+
+  /** @returns {import('../lib/lasso.js').Geometrie | null} */
+  function geometrieLasso() {
+    if (!liste) return null;
+    mesurer();
+    const style = getComputedStyle(liste);
+    const gaucheInterieur = Number.parseFloat(style.paddingLeft) || 0;
+    const interieur = liste.clientWidth - gaucheInterieur - (Number.parseFloat(style.paddingRight) || 0);
+    let largeur = interieur;
+    let pasColonne = interieur;
+    if (grille) {
+      const pistes = style.gridTemplateColumns.split(' ').map(Number.parseFloat).filter((n) => n > 0);
+      largeur = pistes[0] ?? interieur;
+      pasColonne = largeur + (Number.parseFloat(style.columnGap) || 0);
+    }
+    return { haut, pas, hauteur: pas - ecart, gauche: liste.offsetLeft + gaucheInterieur, largeur, pasColonne, colonnes, total };
+  }
+
+  /** @type {import('../lib/lasso.js').OptionsLasso} */
+  const optionsLasso = {
+    actif: () => total > 0 && Boolean(liste),
+    geometrie: geometrieLasso,
+    commencer(ajout) {
+      ajoutLasso = ajout;
+      selectionDepart = new Set(ex.selection);
+      // Le panneau de détails ne doit pas apparaître ou disparaître sous le pointeur (la grille changerait de colonnes).
+      ui.panneauFige = ex.selection.size > 0;
+      if (!ajout) ex.selection.clear();
+    },
+    changer(indices) {
+      const touchees = indices.map((i) => ex.elements[i]?.cle).filter(Boolean);
+      synchroniser(ex.selection, new Set([...(ajoutLasso ? selectionDepart : []), ...touchees]));
+    },
+    terminer(indices) {
+      ui.panneauFige = null;
+      if (indices.length > 0) {
+        ex.focus = indices[0];
+        ex.ancre = indices[0];
+      } else if (ex.selection.size === 0) ex.ancre = null;
+      liste?.focus({ preventScroll: true });
+    },
+    annuler() {
+      ui.panneauFige = null;
+      synchroniser(ex.selection, selectionDepart);
+    },
+    dessiner(r) {
+      cadre = r;
+    },
+  };
 </script>
 
 <section class="explorateur" class:vue-grille={grille} aria-labelledby="titre-dossier">
@@ -436,7 +495,9 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
     class="zone-liste"
+    class:en-lasso={cadre !== null}
     bind:this={zone}
+    use:lasso={optionsLasso}
     onscroll={() => (defilement = zone?.scrollTop ?? 0)}
     onclick={clicVide}
     aria-busy={ex.chargement}
@@ -581,6 +642,16 @@
         {/each}
         {#if apres > 0}<div class="espaceur" role="presentation" style:height="{apres - ecart}px"></div>{/if}
       </div>
+    {/if}
+    {#if cadre}
+      <div
+        class="lasso"
+        aria-hidden="true"
+        style:left="{cadre.gauche}px"
+        style:top="{cadre.haut}px"
+        style:width="{cadre.droite - cadre.gauche}px"
+        style:height="{cadre.bas - cadre.haut}px"
+      ></div>
     {/if}
   </div>
 </section>

@@ -58,8 +58,8 @@
   });
 
   const refile = $derived(peutRefiler());
-  /** Une sélection : son panneau de détails remplace « Refilé récemment ». */
-  const panneau = $derived(ex.selection.size > 0 && !ui.admin);
+  /** Une sélection : son panneau de détails remplace « Refilé récemment » (pas pendant un lasso, voir ui.panneauFige). */
+  const panneau = $derived((ui.panneauFige ?? ex.selection.size > 0) && !ui.admin);
 
   const dialogueOuvert = () =>
     ui.palette || ui.aide || ui.compte || ui.corbeille || ui.recus || ui.refiler !== null || ui.choix !== null || apercu.index >= 0 || ui.menu !== null || ui.details !== null;
