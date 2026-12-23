@@ -11,8 +11,8 @@
 #   tout autre commit                     -> correctif  1.4.2 -> 1.4.3
 #
 # Aucun commit de version n'est créé : seule l'étiquette vX.Y.Z est poussée.
-# Un push qui ne touche que les maquettes, la documentation ou des fichiers
-# Markdown ne déclenche rien.
+# Un push qui ne touche que la documentation ou des fichiers Markdown ne
+# déclenche rien.
 #
 # Image : ghcr.io/<propriétaire>/refile/refile, étiquettes latest, X.Y.Z et
 # sha-<commit>. Watchtower (Unraid) tire latest automatiquement.
@@ -25,12 +25,10 @@ on:
     branches:
       - main
     paths-ignore:
-      - "maquettes/**"
       - "docs/**"
       - "**/*.md"
   pull_request:
     paths-ignore:
-      - "maquettes/**"
       - "docs/**"
       - "**/*.md"
   workflow_dispatch:

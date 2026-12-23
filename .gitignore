@@ -8,3 +8,9 @@ data/
 .DS_Store
 Thumbs.db
 exemples/
+
+# Notes de travail : gardées en local, pas dans le dépôt.
+/maquettes/
+/docs/plan-technique.md
+/CLAUDE.md
+.claude/
