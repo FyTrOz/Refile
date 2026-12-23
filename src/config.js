@@ -89,7 +89,7 @@ export function chargerConfig(env = process.env) {
     // Cookies Secure dès que l'adresse publique est en HTTPS.
     cookiesSecure: booleen(env, 'REFILE_COOKIES_SECURISES', urlPublique.startsWith('https://')),
 
-    nomServeur: texte(env, 'REFILE_NOM_SERVEUR', 'LaTour'),
+    nomServeur: texte(env, 'REFILE_NOM_SERVEUR', 'Mon serveur'),
     version: texte(env, 'REFILE_VERSION', 'dev'),
 
     dossierDonnees,

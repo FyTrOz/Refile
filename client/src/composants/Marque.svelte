@@ -1,7 +1,7 @@
 <script>
   /**
    * Le signe (R ambre sur un carré couleur d'encre) et le wordmark « Re:File »,
-   * repris de la page d'index des maquettes. Dessiné sur une grille de 32,
+   * dessinés sur une grille de 32,
    * la taille où il s'affiche : trait de 3 centré sur des demi-pixels, pour
    * que les bords tombent sur des pixels entiers et restent nets.
    */

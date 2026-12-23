@@ -1,4 +1,4 @@
-// @ts-nocheck -- algorithme repris tel quel de la maquette.
+// @ts-nocheck -- algorithme repris tel quel, sans typage.
 /* =============================================================================
    Refile : encodeur QR code minimal, sans dépendance.
    Mode octets (UTF-8), versions 1 à 10, correction L ou M, choix du masque.
@@ -7,7 +7,7 @@
      matrice('otpauth://…', { ecc: 'M' }) -> { taille, version, modules: [[bool]] }
      cheminSvg(matrice, marge)            -> attribut d d'un <path> (un carré par module)
 
-   Repris de maquettes/_commun/qr.js, en module ES.
+   Module ES.
    ============================================================================= */
 var ECC_PAR_BLOC = { L: [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18], M: [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26] };
 var NB_BLOCS = { L: [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4], M: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5] };

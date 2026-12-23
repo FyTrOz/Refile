@@ -13,7 +13,7 @@ export const session = $state({
   utilisateur: null,
   installation: false,
   installationLocale: true,
-  serveur: 'LaTour',
+  serveur: 'Mon serveur',
   version: '',
   /** Envois : taille des morceaux et taille maximale d'un fichier (null : sans limite). */
   envoi: { morceau: 8 * 1024 * 1024, /** @type {number | null} */ tailleMax: null },
